@@ -1,0 +1,44 @@
+# Build output (Qt Creator puts it in build/ by default)
+build/
+build-*/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+*_autogen/
+
+# Qt Creator / IDE per-user settings
+.qtcreator/
+*.user
+*.user.*
+.vscode/
+.idea/
+.vs/
+
+# Compiled objects and binaries
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.pdb
+*.ilk
+*.so
+*.dylib
+
+# Qt generated
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# Deployment DLLs are kept only in libs/
+*.dll
+!libs/*.dll
+
+# Misc
+_to_delete/
+*.log
+.DS_Store
+Thumbs.db
