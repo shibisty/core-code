@@ -76,7 +76,10 @@ Theme ThemeManager::load(bool dark)
     Theme fallback = dark ? builtinDark() : builtinLight();
 
     QString fileName = dark ? "dark.ini" : "light.ini";
+    // Сначала — правимая копия рядом с программой, иначе — встроенная в ресурсы
     QString path = QApplication::applicationDirPath() + "/themes/" + fileName;
+    if (!QFile::exists(path))
+        path = ":/themes/" + fileName;
     if (!QFile::exists(path))
         return fallback;
 

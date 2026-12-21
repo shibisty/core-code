@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QIcon>
 #include <cstring>
 #include "mainwindow.h"
 #include "backendregistry.h"
@@ -106,6 +107,15 @@ int main(int argc, char *argv[])
     // Имена для QSettings не меняем — иначе пропадут сохранённые подключения и настройки
     QApplication::setApplicationName("SSH Editor");
     QApplication::setOrganizationName("SshEditor");
+#ifdef CORECODE_VERSION
+    QApplication::setApplicationVersion(QStringLiteral(CORECODE_VERSION));
+#endif
+    QApplication::setDesktopFileName(QStringLiteral("corecode")); // Linux: связь окна с corecode.desktop
+
+    QIcon appIcon;
+    for (int s : {16, 24, 32, 48, 64, 128, 256, 512})
+        appIcon.addFile(QStringLiteral(":/icons/corecode-%1.png").arg(s), QSize(s, s));
+    QApplication::setWindowIcon(appIcon);
 
     registerBuiltinBackends();
     registerBuiltinViewers();

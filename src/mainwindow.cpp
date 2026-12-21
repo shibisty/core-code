@@ -19,6 +19,9 @@
 #include "bottompanel.h"
 #include "backendworker.h"
 #include "toolregistry.h"
+#include "aitools.h"
+#include <QDesktopServices>
+#include <QUrl>
 
 #include <QApplication>
 #include <QTranslator>
@@ -40,6 +43,7 @@
 #include <QWidgetAction>
 #include <QFrame>
 #include <QFileDialog>
+#include <QDir>
 #include <QFileInfo>
 #include <QEvent>
 #include <climits>
@@ -60,6 +64,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     m_darkTheme = settings.value("ui/darkTheme", false).toBool();
     applyTheme(m_darkTheme);
 
+    AiTools::setHost(this); // инструменты чата видят этот редактор
+
     resize(1200, 750);
     updateWindowTitle();
 }
@@ -70,6 +76,7 @@ MainWindow::~MainWindow()
     if (!m_chatPanel->isHidden())
         s.setValue("ui/mainSplitter", m_splitter->saveState()); // скрытая панель дала бы нулевую ширину
     s.setValue("ui/chatVisible", !m_chatPanel->isHidden());
+    AiTools::setHost(nullptr);
     delete m_toolWorker;
     delete m_backend;
 }
@@ -102,6 +109,7 @@ void MainWindow::buildUi()
 
     // Правый сайдбар под чат с LLM (пока пустая выделенная область).
     m_chatPanel = new ChatPanel(this);
+    connect(m_chatPanel, &ChatPanel::openPathRequested, this, &MainWindow::openPathFromChat);
 
     m_splitter = new QSplitter(this);
     m_splitter->addWidget(m_treePanel);
@@ -199,6 +207,8 @@ void MainWindow::buildActions()
     m_actChat->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+L")));
     connect(m_actChat, &QAction::toggled, this, [this](bool on) {
         m_chatPanel->setVisible(on);
+        if (on)
+            m_chatPanel->focusInput();
         QSettings().setValue("ui/chatVisible", on);
     });
     m_actBottom = viewMenu->addAction(tr("Bottom Panel"));
@@ -848,7 +858,7 @@ bool MainWindow::installTranslatorForLanguage(const QString &code)
 
     auto *t = new QTranslator(this);
     const QString qmPath = QApplication::applicationDirPath() + "/translations/ssheditor_" + code + ".qm";
-    if (t->load(qmPath)) {
+    if (t->load(qmPath) || t->load(":/translations/ssheditor_" + code + ".qm")) {
         QApplication::installTranslator(t);
         m_translator = t;
         return true;
@@ -1315,4 +1325,75 @@ void MainWindow::openTool(const QString &id)
         pane->setCurrentIndex(idx);
     }
     connect(view, &DocumentView::statusChanged, this, &MainWindow::updateStatusBar);
+}
+
+// ---------------------------------------------------------------------
+// Чат с ИИ: что он видит и что может попросить
+// ---------------------------------------------------------------------
+
+QString MainWindow::aiConnectionName() const
+{
+    return (m_backend && m_backend->isConnected()) ? m_connectionDisplayName : QString();
+}
+
+QString MainWindow::aiCurrentFile() const
+{
+    DocumentView *v = currentView();
+    return v ? v->displayPath() : QString();
+}
+
+QString MainWindow::aiSelectedText() const
+{
+    auto *tev = qobject_cast<TextEditorView *>(currentView());
+    return tev ? tev->selectedText() : QString();
+}
+
+QStringList MainWindow::aiOpenFiles() const
+{
+    QStringList out;
+    for (Pane *p : allPanes())
+        for (int i = 0; i < p->count(); ++i)
+            if (auto *v = qobject_cast<DocumentView *>(p->widget(i)))
+                if (!v->displayPath().isEmpty() && !out.contains(v->displayPath()))
+                    out << v->displayPath() + (v->isDirty() ? QStringLiteral(" (unsaved changes)") : QString());
+    return out;
+}
+
+bool MainWindow::aiIsFileDirty(const QString &path) const
+{
+    DocumentView *v = findOpenView(path);
+    return v && v->isDirty();
+}
+
+void MainWindow::aiOpenFile(const QString &path, int line)
+{
+    openFile(path, -1);
+    if (auto *tev = qobject_cast<TextEditorView *>(findOpenView(path)))
+        tev->goToLine(line);
+}
+
+void MainWindow::aiFileChanged(const QString &path)
+{
+    // Открытая вкладка без своих правок — перечитываем, чтобы показать изменения ИИ
+    if (DocumentView *v = findOpenView(path)) {
+        if (!v->isDirty() && m_backend && m_backend->isConnected())
+            v->loadFromBackend(m_backend, path, -1);
+    }
+    if (m_backend && m_backend->isConnected())
+        m_treePanel->refresh();
+}
+
+void MainWindow::openPathFromChat(const QString &localPath)
+{
+    // Ссылки в чате ведут на локальные файлы (вложения). Если открыта локальная
+    // папка и файл в ней — открываем во вкладке, иначе — программой системы.
+    if (m_currentProfile.type == QLatin1String("local") || (m_backend && m_backend->isDirectAccess())) {
+        const QString root = QDir::cleanPath(m_remoteRoot);
+        const QString p = QDir::cleanPath(localPath);
+        if (p.startsWith(root, Qt::CaseInsensitive) && QFileInfo(p).isFile()) {
+            openFile(p, QFileInfo(p).size());
+            return;
+        }
+    }
+    QDesktopServices::openUrl(QUrl::fromLocalFile(localPath));
 }

@@ -1,0 +1,135 @@
+# Builds Core Code for every platform and uploads the packages as artifacts.
+# Runs on pushes and pull requests, and is called by release.yml for tagged releases.
+#
+#   Linux   x64 / arm64  — tar.gz (install tree) + AppImage
+#   macOS   arm64        — .dmg (ad hoc signed)
+#   Windows x64 / arm64  — portable .zip (MSVC, ARM64 cross-compiled) + .msixupload for the Store
+#
+# QScintilla is built from source in every job (CORECODE_BUNDLED_QSCINTILLA).
+name: build
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["**"]          # tags are built by release.yml
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "Version x.y.z (empty: from CMakeLists.txt)"
+        type: string
+        default: ""
+
+env:
+  QT_VERSION: "6.8.3"
+  CORECODE_VERSION: ${{ inputs.version }}
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04,     arch: x86_64 }
+          - { runner: ubuntu-24.04-arm, arch: aarch64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build file \
+            qt6-base-dev qt6-base-dev-tools libqt6svg6 qt6-qpa-plugins \
+            libssh2-1-dev libssl-dev libgl-dev libxkbcommon-dev
+      - name: linuxdeploy
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          base=https://github.com/linuxdeploy
+          curl -fsSL -o "$HOME/.local/bin/linuxdeploy" "$base/linuxdeploy/releases/download/continuous/linuxdeploy-${{ matrix.arch }}.AppImage"
+          curl -fsSL -o "$HOME/.local/bin/linuxdeploy-plugin-qt" "$base/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-${{ matrix.arch }}.AppImage"
+          chmod +x "$HOME/.local/bin/"linuxdeploy*
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build
+        env:
+          CMAKE_ARGS: -DCORECODE_BUNDLED_QSCINTILLA=ON
+          APPIMAGE_EXTRACT_AND_RUN: "1"   # no FUSE on the runners
+          QMAKE: /usr/lib/qt6/bin/qmake
+        run: bash scripts/build-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoreCode-linux-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.AppImage
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: brew install ninja qt libssh2 openssl@3
+      - name: Build
+        env:
+          CMAKE_ARGS: -DCORECODE_BUNDLED_QSCINTILLA=ON
+        run: bash scripts/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoreCode-macos-arm64
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64,   qt_arch: win64_msvc2022_64 }
+          - { arch: arm64, qt_arch: win64_msvc2022_arm64_cross_compiled }
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: ${{ matrix.qt_arch }}
+          autodesktop: true            # x64 Qt as the host for the ARM64 cross build
+          cache: true
+      - name: Host Qt path
+        shell: pwsh
+        run: |
+          # Cross build: the x64 Qt installed next to the ARM64 one (autodesktop) runs the tools.
+          # install-qt-action usually sets QT_HOST_PATH itself; for x64 the target Qt is the host.
+          if (-not $env:QT_HOST_PATH) {
+            $desktop = Join-Path (Split-Path $env:QT_ROOT_DIR) "msvc2022_64"
+            $hostQt = if ("${{ matrix.arch }}" -eq "arm64" -and (Test-Path $desktop)) { $desktop } else { $env:QT_ROOT_DIR }
+            "QT_HOST_PATH=$hostQt" >> $env:GITHUB_ENV
+          }
+      - name: vcpkg cache
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg\archives
+          key: vcpkg-${{ matrix.arch }}-${{ hashFiles('.github/workflows/build.yml') }}
+      - name: Build
+        shell: pwsh
+        env:
+          VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg\archives
+        run: |
+          New-Item -ItemType Directory -Force C:\vcpkg\archives | Out-Null
+          $v = if ($env:CORECODE_VERSION) { @("-Version", $env:CORECODE_VERSION) } else { @() }
+          .\scripts\build-windows-msvc.ps1 -Arch ${{ matrix.arch }} -QtDir $env:QT_ROOT_DIR -QtHostDir $env:QT_HOST_PATH -Vcpkg C:\vcpkg @v
+      - name: Microsoft Store package
+        shell: pwsh
+        run: |
+          $cfg = Get-Content packaging\msix\store.config.json -Raw | ConvertFrom-Json
+          $ver = if ($env:CORECODE_VERSION) { "$($env:CORECODE_VERSION).0" } else { $cfg.version }
+          .\scripts\build-store.ps1 -Arch ${{ matrix.arch }} -Layout dist\CoreCode-${{ matrix.arch }} -Version $ver
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoreCode-windows-${{ matrix.arch }}
+          path: |
+            dist/*.zip
+            dist-store/*.msixupload
+          if-no-files-found: error

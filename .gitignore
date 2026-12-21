@@ -42,3 +42,12 @@ _to_delete/
 *.log
 .DS_Store
 Thumbs.db
+
+# Packaging output
+dist/
+dist-store/
+build-release/
+build-store/
+build-linux/
+build-macos/
+build-msvc-*/

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Core Code
+GenericName=Code Editor
+Comment=Edit local and remote (SSH/SFTP, FTP) files, browse git history, run terminals
+Exec=corecode %F
+Icon=corecode
+Terminal=false
+Categories=Development;TextEditor;
+MimeType=text/plain;
+StartupWMClass=corecode

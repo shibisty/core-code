@@ -122,7 +122,7 @@ void TerminalWidget::sendBytes(const QByteArray &data)
     if (m_ext)
         m_ext->write(data);
     else if (m_pty)
-        sendBytes(data);
+        m_pty->write(data);
 }
 
 void TerminalWidget::sendText(const QString &text)

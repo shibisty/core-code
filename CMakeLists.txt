@@ -1,5 +1,10 @@
-cmake_minimum_required(VERSION 3.16)
-project(SshEditor LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.24)
+# Цель и exe по-прежнему называются SshEditor (Windows): на это имя настроены
+# внешние программы (FileZilla), а настройки хранятся под старым именем.
+# На Linux/macOS программа собирается как corecode / Core Code.app.
+# Версия программы; релизная сборка из CI передаёт -DCORECODE_VERSION=<тег>
+set(CORECODE_VERSION "1.0.0" CACHE STRING "Core Code version (x.y.z)")
+project(SshEditor VERSION ${CORECODE_VERSION} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,13 +12,28 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Network)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Network PrintSupport)
 
-# QScintilla (Qt6 build).
-find_path(QSCINTILLA_INCLUDE_DIR Qsci/qsciscintilla.h)
-find_library(QSCINTILLA_LIBRARY NAMES qscintilla2_qt6 qscintilla2)
-if(NOT QSCINTILLA_INCLUDE_DIR OR NOT QSCINTILLA_LIBRARY)
-    message(FATAL_ERROR "QScintilla не найдена. Установите пакет qscintilla2 (Qt6) или укажите QSCINTILLA_INCLUDE_DIR / QSCINTILLA_LIBRARY вручную.")
+# QScintilla (Qt6 build). Сначала ищем готовую — рядом с Qt и в системных путях
+# (Ubuntu: /usr/include/<arch>/qt6/Qsci, Homebrew: $(brew --prefix)/include/Qsci).
+# Не нашлась или CORECODE_BUNDLED_QSCINTILLA=ON — собираем из исходников
+# (cmake/QScintillaBundled.cmake). CI всегда использует встроенную сборку.
+option(CORECODE_BUNDLED_QSCINTILLA "Build QScintilla from source as part of this project" OFF)
+if(NOT CORECODE_BUNDLED_QSCINTILLA)
+    get_filename_component(_qt_prefix "${Qt6_DIR}/../../.." ABSOLUTE)
+    find_path(QSCINTILLA_INCLUDE_DIR Qsci/qsciscintilla.h
+        HINTS "${_qt_prefix}/include"
+        PATH_SUFFIXES qt6 x86_64-linux-gnu/qt6 aarch64-linux-gnu/qt6)
+    find_library(QSCINTILLA_LIBRARY NAMES qscintilla2_qt6 qscintilla2
+        HINTS "${_qt_prefix}/lib")
+endif()
+if(CORECODE_BUNDLED_QSCINTILLA OR NOT QSCINTILLA_INCLUDE_DIR OR NOT QSCINTILLA_LIBRARY)
+    if(NOT CORECODE_BUNDLED_QSCINTILLA)
+        message(STATUS "QScintilla for Qt 6 not found: building it from source")
+    endif()
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/QScintillaBundled.cmake)
+    set(QSCINTILLA_INCLUDE_DIR "")
+    set(QSCINTILLA_LIBRARY qscintilla2_bundled)
 endif()
 
 # libssh2
@@ -34,6 +54,7 @@ if(NOT OpenSSL_FOUND)
 endif()
 
 add_executable(SshEditor
+    resources/resources.qrc
     src/main.cpp
     src/mainwindow.h
     src/mainwindow.cpp
@@ -64,6 +85,15 @@ add_executable(SshEditor
     src/tools/shellsessions.cpp
     src/tools/terminalview.h
     src/tools/terminalview.cpp
+
+    src/ai/aiclient.h
+    src/ai/aiclient.cpp
+    src/ai/aitools.h
+    src/ai/aitools.cpp
+    src/ai/aichatpage.h
+    src/ai/aichatpage.cpp
+    src/ai/aisettingsdialog.h
+    src/ai/aisettingsdialog.cpp
 
     src/terminal/termcompat.h
     src/terminal/pty.h
@@ -123,6 +153,7 @@ target_include_directories(SshEditor PRIVATE
     src/widgets
     src/tools
     src/terminal
+    src/ai
 )
 
 target_link_libraries(SshEditor PRIVATE
@@ -150,4 +181,83 @@ if(NOT WIN32)
         target_compile_definitions(SshEditor PRIVATE HAVE_QTKEYCHAIN)
         target_link_libraries(SshEditor PRIVATE Qt6Keychain::Qt6Keychain)
     endif()
+endif()
+
+target_compile_definitions(SshEditor PRIVATE CORECODE_VERSION="${PROJECT_VERSION}")
+
+# ---------------------------------------------------------------- Windows
+if(WIN32)
+    # Без консольного окна; значок и версия в свойствах exe
+    set_target_properties(SshEditor PROPERTIES WIN32_EXECUTABLE ON)
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/app.rc.in
+                   ${CMAKE_CURRENT_BINARY_DIR}/app.rc @ONLY)
+    target_sources(SshEditor PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/app.rc)
+
+    # libssh2 и OpenSSL рядом с exe — чтобы программа запускалась и из Qt
+    # Creator, и из папки сборки (без них Windows пишет только «terminated abnormally»)
+    get_filename_component(_ssh2_dir "${LIBSSH2_LIBRARY}" DIRECTORY)
+    set(_dll_dirs "${CMAKE_CURRENT_SOURCE_DIR}/libs" "${_ssh2_dir}/../bin" "${_ssh2_dir}"
+                  "C:/msys64/mingw64/bin" "C:/msys64/ucrt64/bin")
+    if(OPENSSL_ROOT_DIR)
+        list(PREPEND _dll_dirs "${OPENSSL_ROOT_DIR}/bin")
+    endif()
+    set(_dlls)
+    set(_dll_names)
+    foreach(_d IN LISTS _dll_dirs)
+        file(GLOB _found "${_d}/libssh2*.dll" "${_d}/libcrypto-3*.dll" "${_d}/libssl-3*.dll" "${_d}/zlib1.dll")
+        foreach(_f IN LISTS _found)
+            get_filename_component(_n "${_f}" NAME)
+            if(NOT _n IN_LIST _dll_names)
+                list(APPEND _dll_names "${_n}")
+                list(APPEND _dlls "${_f}")
+            endif()
+        endforeach()
+    endforeach()
+    if(_dlls)
+        message(STATUS "DLLs copied next to the exe: ${_dll_names}")
+        add_custom_command(TARGET SshEditor POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_dlls} "$<TARGET_FILE_DIR:SshEditor>")
+    endif()
+    install(TARGETS SshEditor RUNTIME DESTINATION .)
+    if(_dlls)
+        install(FILES ${_dlls} DESTINATION .)
+    endif()
+    install(DIRECTORY themes translations DESTINATION . PATTERN "*.ts" EXCLUDE)
+
+# ---------------------------------------------------------------- macOS
+elseif(APPLE)
+    set(_icns "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/corecode.icns")
+    set_source_files_properties(${_icns} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(SshEditor PRIVATE ${_icns})
+    set_target_properties(SshEditor PROPERTIES
+        OUTPUT_NAME "Core Code"
+        MACOSX_BUNDLE ON
+        MACOSX_BUNDLE_BUNDLE_NAME "Core Code"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "dev.corecode.editor"
+        MACOSX_BUNDLE_ICON_FILE corecode.icns
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
+    install(TARGETS SshEditor BUNDLE DESTINATION .)
+
+# ---------------------------------------------------------------- Linux
+else()
+    include(GNUInstallDirs)
+    set_target_properties(SshEditor PROPERTIES OUTPUT_NAME corecode)
+    install(TARGETS SshEditor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES packaging/linux/corecode.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES resources/icons/corecode.svg
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    foreach(_s 16 24 32 48 64 128 256 512)
+        install(FILES resources/icons/corecode-${_s}.png
+                DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${_s}x${_s}/apps RENAME corecode.png)
+    endforeach()
+endif()
+
+# ---------------------------------------------------------------- компилятор
+if(WIN32)
+    target_compile_definitions(SshEditor PRIVATE NOMINMAX _CRT_SECURE_NO_WARNINGS)
+endif()
+if(MSVC)
+    # Исходники в UTF-8 (русские строки и комментарии)
+    target_compile_options(SshEditor PRIVATE /utf-8 /W3)
 endif()

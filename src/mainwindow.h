@@ -5,6 +5,7 @@
 #include "connectionprofile.h"
 #include "theme.h"
 #include "toolview.h"
+#include "aitools.h"
 
 class QLabel;
 class QMenuBar;
@@ -24,7 +25,7 @@ class BackendWorker;
 class DocumentView;
 class FileTreePanel;
 
-class MainWindow : public QMainWindow, private ToolHost
+class MainWindow : public QMainWindow, private ToolHost, private AiHost
 {
     Q_OBJECT
 public:
@@ -129,6 +130,17 @@ private:
     void openTool(const QString &id);
     QList<ToolView *> allTools() const;
     void setBottomVisible(bool on);
+
+    // --- Чат с ИИ (AiHost) ---
+    ToolHost *aiToolHost() override { return this; }
+    QString aiConnectionName() const override;
+    QString aiCurrentFile() const override;
+    QString aiSelectedText() const override;
+    QStringList aiOpenFiles() const override;
+    bool aiIsFileDirty(const QString &path) const override;
+    void aiOpenFile(const QString &path, int line) override;
+    void aiFileChanged(const QString &path) override;
+    void openPathFromChat(const QString &localPath);
 
     FileBackend *m_backend = nullptr;
     ConnectionProfile m_currentProfile; // для реконнекта после разрыва соединения

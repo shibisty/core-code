@@ -1,0 +1,22 @@
+IDI_ICON1 ICON "@CMAKE_CURRENT_SOURCE_DIR@/packaging/windows/app.ico"
+
+1 VERSIONINFO
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Core Code"
+      VALUE "FileVersion", "@PROJECT_VERSION@.0"
+      VALUE "ProductName", "Core Code"
+      VALUE "ProductVersion", "@PROJECT_VERSION@.0"
+      VALUE "OriginalFilename", "SshEditor.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

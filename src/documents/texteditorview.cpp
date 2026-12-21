@@ -634,3 +634,17 @@ void TextEditorView::showEolMenu()
     emit dirtyChanged(true);
     emit statusChanged();
 }
+
+QString TextEditorView::selectedText() const
+{
+    return m_editor->selectedText();
+}
+
+void TextEditorView::goToLine(int line)
+{
+    if (line < 1)
+        return;
+    m_editor->setCursorPosition(line - 1, 0);
+    m_editor->ensureLineVisible(line - 1);
+    m_editor->setFocus();
+}

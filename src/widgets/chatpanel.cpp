@@ -1,41 +1,39 @@
 #include "chatpanel.h"
+#include "aichatpage.h"
+#include "aisettingsdialog.h"
 
-#include <QEvent>
-#include <QLabel>
 #include <QVBoxLayout>
 
 ChatPanel::ChatPanel(QWidget *parent) : QFrame(parent)
 {
     setObjectName(QStringLiteral("chatPanel"));
     setFrameShape(QFrame::NoFrame);
-    setMinimumWidth(240);
+    setMinimumWidth(260);
 
     auto *lay = new QVBoxLayout(this);
     lay->setContentsMargins(0, 0, 0, 0);
     lay->setSpacing(0);
 
-    m_title = new QLabel(this);
-    m_title->setObjectName(QStringLiteral("chatHeader"));
-    lay->addWidget(m_title);
-
-    m_placeholder = new QLabel(this);
-    m_placeholder->setObjectName(QStringLiteral("chatPlaceholder"));
-    m_placeholder->setAlignment(Qt::AlignCenter);
-    m_placeholder->setWordWrap(true);
-    lay->addWidget(m_placeholder, 1);
-
-    retranslate();
+    m_page = new AiChatPage(QString(), this);
+    lay->addWidget(m_page, 1);
+    connect(m_page, &AiChatPage::openSettingsRequested, this, &ChatPanel::openSettings);
+    connect(m_page, &AiChatPage::openPathRequested, this, &ChatPanel::openPathRequested);
 }
 
-void ChatPanel::changeEvent(QEvent *event)
+void ChatPanel::focusInput()
 {
-    if (event->type() == QEvent::LanguageChange)
-        retranslate();
-    QFrame::changeEvent(event);
+    m_page->focusInput();
 }
 
-void ChatPanel::retranslate()
+void ChatPanel::askAbout(const QStringList &localPaths)
 {
-    m_title->setText(tr("Chat"));
-    m_placeholder->setText(tr("LLM chat will be here"));
+    m_page->attach(localPaths);
+}
+
+void ChatPanel::openSettings()
+{
+    AiSettingsDialog dlg(this);
+    dlg.exec();
+    m_page->updateHeader(); // модель или сервис могли смениться
+    m_page->focusInput();
 }

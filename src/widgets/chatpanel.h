@@ -2,23 +2,24 @@
 
 #include <QFrame>
 
-class QLabel;
+class AiChatPage;
 
-// Правая боковая панель под чат с LLM. Пока пустая — только выделенная
-// область с заголовком; сам чат (сообщения, ввод, выбор модели) будет
-// добавлен сюда же.
+// Правая боковая панель: чат с ИИ (AiChatPage). Настройки ИИ открываются отсюда же.
 class ChatPanel : public QFrame
 {
     Q_OBJECT
 public:
     explicit ChatPanel(QWidget *parent = nullptr);
 
-protected:
-    void changeEvent(QEvent *event) override;
+    AiChatPage *page() const { return m_page; }
+    void focusInput();
+    void askAbout(const QStringList &localPaths); // прикрепить файлы к сообщению
+
+signals:
+    void openPathRequested(const QString &localPath);
 
 private:
-    void retranslate();
+    void openSettings();
 
-    QLabel *m_title = nullptr;
-    QLabel *m_placeholder = nullptr;
+    AiChatPage *m_page = nullptr;
 };

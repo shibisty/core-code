@@ -1,4 +1,8 @@
-# Core Code
+<p align="center">
+  <img src="resources/icons/corecode-128.png" width="96" alt="Core Code logo">
+</p>
+
+<h1 align="center">Core Code</h1>
 
 A desktop code editor for files on your own disk and on remote servers, built with C++17 and Qt 6.
 It opens a local folder, an SSH/SFTP server or an FTP server as a file tree. You edit files in tabs,
@@ -6,6 +10,15 @@ look through git history and run terminals, all in one window.
 
 > Formerly *SSH Editor*. Settings are still stored under the old name, so existing connections and
 > preferences carry over.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Main window: file tree, editor panes and workspaces](docs/screenshots/main-window.png) | ![Git history browser](docs/screenshots/git.png) |
+| *File tree, split panes and workspace tiles* | *Git history: commits, changed files, diff* |
+| ![CMD, PowerShell and SSH terminals in the bottom panel](docs/screenshots/terminals.png) | ![Dark theme](docs/screenshots/dark-theme.png) |
+| *Terminals in the bottom panel* | *Dark theme* |
 
 ## Features
 
@@ -27,9 +40,18 @@ look through git history and run terminals, all in one window.
   tab's context menu.
 - Up to 12 workspaces, switched from the tile strip at the bottom of the window
   (`Ctrl+Shift+N` new, `Ctrl+Shift+PgUp` / `PgDown` to switch).
-- Right sidebar reserved for the LLM chat (`Ctrl+Shift+L`), currently a placeholder.
+- AI chat in the right sidebar (`Ctrl+Shift+L`), see below.
 - Bottom tool panel (`Ctrl+J`) for terminals and commands.
 - Light and dark themes (`themes/*.ini`), English and Russian UI, switched live.
+
+**AI chat**
+- Claude (Anthropic API) or any OpenAI-compatible service: OpenAI, OpenRouter, or local Ollama and LM Studio.
+  Settings: the gear button in the chat. The API key is kept in the system credential store.
+- The assistant sees the connection, the open files and the selected text, and works with the files of the current
+  connection (local folder or SSH/FTP server) through tools: list folders, read and search files, read-only git,
+  open a file in the editor, write and edit files, create and delete, run commands.
+- Permissions: read only, ask before every change (default), or allow everything. Changes are confirmed right in the chat.
+- Streaming answers, Markdown, chat history, local files can be dropped into the chat as attachments.
 
 **Tools** (menu *Tools*)
 | Tool | Shortcut | What it does |
@@ -44,40 +66,93 @@ Several terminals can be open at once. Tools that talk to the server (Git, SSH t
 Run Command) use their own connection in a worker thread, so the window never freezes and the file
 tree is not affected.
 
-## Building
+## Building and packaging
 
-Requirements:
-- Qt 6 (Widgets, Network); developed with Qt 6.11 and the MinGW 64-bit kit
+### Requirements
+
+- Qt 6 (Widgets, Network); developed with Qt 6.11
 - QScintilla for Qt 6
-- libssh2 built with the OpenSSL backend
-- OpenSSL 3
+- libssh2 with the OpenSSL backend, and OpenSSL 3
+- CMake 3.16+ and Ninja (or make)
 
-On Windows the easiest way to get libssh2 and OpenSSL is MSYS2:
+Optional: QtKeychain for Qt 6 on Linux and macOS, so passwords go to the system keyring.
 
-```sh
-pacman -S mingw-w64-x86_64-libssh2 mingw-w64-x86_64-openssl
-```
+### Developing
 
-Then configure with CMake (or open `CMakeLists.txt` in Qt Creator):
+Open `CMakeLists.txt` in Qt Creator, or:
 
 ```sh
-cmake -S . -B build -DOPENSSL_ROOT_DIR=C:/msys64/mingw64 \
-      -DCMAKE_PREFIX_PATH="C:/Qt/6.11.1/mingw_64;C:/msys64/mingw64"
+cmake -S . -B build -DCMAKE_PREFIX_PATH=<Qt dir> -DOPENSSL_ROOT_DIR=<OpenSSL dir>
 cmake --build build
 ```
 
-If QScintilla is not found automatically, pass `-DQSCINTILLA_INCLUDE_DIR=...` and
-`-DQSCINTILLA_LIBRARY=...`.
+On Windows the build copies libssh2 and the OpenSSL DLLs next to the exe, so it runs straight from
+Qt Creator. Themes and translations are built into the executable as a fallback; copies in
+`themes/` and `translations/` next to the exe take priority (handy for editing a theme).
 
-**Running.** The executable needs the Qt DLLs next to it (run `windeployqt`, and make sure
-`Qt6PrintSupport.dll` is there, which QScintilla needs), plus `libssh2`, `libcrypto-3-x64.dll` and
-`libssl-3-x64.dll` (copies of the OpenSSL DLLs are in `libs/`). Administrator terminals start a second
-copy of the same executable through UAC, which cannot see Qt Creator's `PATH`, so they only
-work when all DLLs sit next to the executable.
+### Release packages
 
-On Linux, link the `util` library (done in `CMakeLists.txt`) and install `libssh2-dev`,
-`libssl-dev` and QScintilla for Qt 6. QtKeychain is optional: if found, it stores passwords;
-otherwise they stay in the settings file.
+| Platform | Command | Result in `dist/` |
+|---|---|---|
+| Windows x64 (MinGW, local) | `.\scripts\build-windows.ps1` | `CoreCode/` and `CoreCode-<version>-windows-x64.zip` |
+| Windows x64 / ARM64 (MSVC, as in CI) | `.\scripts\build-windows-msvc.ps1 -Arch x64\|arm64 -QtDir ...` | `CoreCode-<arch>/` and `CoreCode-<version>-windows-<arch>.zip` |
+| Microsoft Store | `.\scripts\build-store.ps1` (or `-Arch arm64 -Layout dist\CoreCode-arm64`) | `dist-store/CoreCode_<version>_<arch>.msix` and `.msixupload` |
+| Linux x64 / ARM64 | `scripts/build-linux.sh` | `CoreCode-<version>-linux-<arch>.tar.gz` and an AppImage (with `linuxdeploy` + `linuxdeploy-plugin-qt` in `PATH`) |
+| macOS | `scripts/build-macos.sh` | `Core Code.app` and `CoreCode-<version>-macos-<arch>.dmg` |
+
+The version is `CORECODE_VERSION` in `CMakeLists.txt`; scripts take `-Version` / the `CORECODE_VERSION`
+environment variable to override it.
+
+**QScintilla.** If no QScintilla for Qt 6 is found, CMake downloads its sources and builds it as part of
+the project (`cmake/QScintillaBundled.cmake`); `-DCORECODE_BUNDLED_QSCINTILLA=ON` forces that, and
+`-DQSCINTILLA_SOURCE_DIR=<unpacked QScintilla_src>` avoids the download.
+
+**Windows (MinGW).** The script expects Qt from the Qt Online Installer (`C:\Qt\6.11.1\mingw_64`, MinGW and
+CMake in `C:\Qt\Tools`), QScintilla and libssh2 installed into the Qt folder, and OpenSSL from MSYS2
+(`pacman -S mingw-w64-x86_64-openssl`). Override with `-QtDir`, `-QtTools` and `-OpenSslDir`.
+
+**Windows (MSVC, x64 and ARM64).** Needs Visual Studio 2022 with C++ tools (the script sets up the
+environment itself), vcpkg (`VCPKG_ROOT`; it installs libssh2 and OpenSSL for the target) and Qt for MSVC.
+Qt has no MinGW build for ARM64, so ARM64 uses MSVC: on an x64 PC it is cross-compiled with
+`-QtDir <Qt>\msvc2022_arm64 -QtHostDir <Qt>\msvc2022_64`. The MSVC runtime is copied next to the exe.
+
+**Microsoft Store.** Needs the Windows 10/11 SDK (makeappx, makepri, signtool).
+1. In Partner Center, reserve the app name and copy *Package/Identity/Name*, *Publisher* and
+   *PublisherDisplayName* from *App management → App identity* into `packaging/msix/store.config.json`.
+2. Run `.\scripts\build-store.ps1` (or take the `.msixupload` files from a CI release) and upload them;
+   x64 and ARM64 packages can be uploaded together in one submission.
+3. To try the package locally first: `.\scripts\build-store.ps1 -Sign -Install` signs it with a test
+   certificate (asks once for administrator rights to trust it) and installs it. `-Wack` runs the
+   Windows App Certification Kit.
+
+The package declares `runFullTrust` and `allowElevation` (for administrator terminals); the Store
+asks you to justify both restricted capabilities when you submit. The execution alias `corecode`
+lets you start the app from any terminal.
+
+**Linux.** Dependencies on Ubuntu 24.04:
+
+```sh
+sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-base-dev-tools \
+     libqscintilla2-qt6-dev libssh2-1-dev libssl-dev
+```
+
+`cmake --install` puts `corecode`, the desktop file and the icons under the prefix.
+
+**macOS.** `brew install cmake ninja qt qscintilla2 libssh2 openssl@3`. The app is signed ad hoc;
+for distribution set `CODESIGN_IDENTITY` to your Developer ID and notarize the dmg.
+
+**CI and releases.** `.github/workflows/build.yml` builds every package on each push and pull
+request and attaches them to the run as artifacts: Linux x64 and ARM64 (tar.gz + AppImage), macOS ARM64
+(dmg), Windows x64 and ARM64 (zip + Store `.msixupload`). To publish a release, push a version tag:
+
+```sh
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+`.github/workflows/release.yml` then builds everything with version 1.2.0 and creates a GitHub Release
+with all packages and `SHA256SUMS.txt` (or adds them to the release if it already exists). It can also be
+started by hand from the Actions tab with a tag name.
 
 ## Using it as an external editor
 
@@ -129,6 +204,12 @@ src/
     terminalview.*, shellsessions.cpp   Terminal tab and the SSH shell session
     commandview.*       Run Command
 
+  ai/
+    aiclient.*          Streaming client: Anthropic Messages and OpenAI Chat Completions (from Explorer 2)
+    aitools.*           Tools the assistant can call; AiHost is what it may ask of the editor
+    aichatpage.*        Chat UI: messages, confirmations, attachments, history (from Explorer 2)
+    aisettingsdialog.*  Provider, key, model, permissions
+
   terminal/             Terminal emulator and ConPTY/forkpty process, taken from the Explorer 2 project
     pty.*               PtyProcess, elevated helper over named pipes
     terminalwidget.*    VT100/xterm emulator widget
@@ -138,8 +219,13 @@ src/
     pane.*, workspace.*, workspacedock.*   Panes, workspaces, workspace tiles
     bottompanel.*, chatpanel.*
 
+resources/       logo (SVG + PNG sizes), resources.qrc
 themes/          light.ini, dark.ini
 translations/    ssheditor_ru.ts / .qm
+packaging/       windows (app.ico, app.rc.in), macos (corecode.icns), linux (corecode.desktop),
+                 msix (manifest template, store.config.json, tile assets)
+scripts/         build-windows.ps1, build-store.ps1, build-linux.sh, build-macos.sh
+docs/screenshots/ README images
 libs/            OpenSSL DLLs for deployment
 ```
 
@@ -173,7 +259,6 @@ appears in the *Tools* menu automatically.
 
 - The hex viewer shows only the first 2 MB of a file.
 - Git is read-only: no staging, committing or checkout yet.
-- The LLM chat sidebar is an empty placeholder.
 - Workspaces and their open tabs are not restored after restart.
 - Some newer UI strings are not translated to Russian yet, and the terminal's own messages are in Russian only.
 - Plugins are compiled in; there is no runtime plugin loading.
@@ -184,6 +269,6 @@ appears in the *Tools* menu automatically.
 1. ~~Foundation: worker threads, capability interfaces, tool tabs, bottom panel, secret storage~~
 2. ~~Git history browser~~
 3. ~~Terminal~~
-4. LLM chat (Anthropic and OpenAI-compatible providers) in the right sidebar
+4. ~~LLM chat (Anthropic and OpenAI-compatible providers) in the right sidebar~~
 5. MCP client, so the chat can use tools
 6. Git write operations, workspace persistence

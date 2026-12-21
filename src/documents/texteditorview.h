@@ -31,6 +31,9 @@ public:
 
     void applyTheme(const Theme &t);
 
+    QString selectedText() const;   // для чата с ИИ
+    void goToLine(int line);        // 1-based
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 

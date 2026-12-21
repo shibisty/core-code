@@ -1,0 +1,13 @@
+{
+  "_comment": "Fill identityName, publisher and publisherDisplayName from Partner Center: App management > App identity. Version: a.b.c.0 (the Store requires the last number to be 0).",
+  "identityName": "00000Publisher.CoreCode",
+  "publisher": "CN=00000000-0000-0000-0000-000000000000",
+  "publisherDisplayName": "Your publisher name",
+  "displayName": "Core Code",
+  "shortName": "Core Code",
+  "description": "Code editor for local and remote files (SSH/SFTP, FTP) with panes and workspaces, a git history browser and built-in CMD, PowerShell and SSH terminals.",
+  "version": "1.0.0.0",
+  "languages": ["en-us", "ru-ru"],
+  "minWindowsVersion": "10.0.17763.0",
+  "maxVersionTested": "10.0.26100.0"
+}
