@@ -94,6 +94,10 @@ add_executable(SshEditor
     src/ai/aichatpage.cpp
     src/ai/aisettingsdialog.h
     src/ai/aisettingsdialog.cpp
+    src/ai/mcpclient.h
+    src/ai/mcpclient.cpp
+    src/ai/mcpsettingsdialog.h
+    src/ai/mcpsettingsdialog.cpp
 
     src/terminal/termcompat.h
     src/terminal/ptyprocess.h

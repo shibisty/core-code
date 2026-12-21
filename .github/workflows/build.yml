@@ -118,7 +118,9 @@ jobs:
           VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg\archives
         run: |
           New-Item -ItemType Directory -Force C:\vcpkg\archives | Out-Null
-          $v = if ($env:CORECODE_VERSION) { @("-Version", $env:CORECODE_VERSION) } else { @() }
+          # Splatting needs a hashtable: an array would pass "-Version" as a plain value
+          $v = @{}
+          if ($env:CORECODE_VERSION) { $v.Version = $env:CORECODE_VERSION }
           .\scripts\build-windows-msvc.ps1 -Arch ${{ matrix.arch }} -QtDir $env:QT_ROOT_DIR -QtHostDir $env:QT_HOST_PATH -Vcpkg C:\vcpkg @v
       - uses: actions/upload-artifact@v4
         with:

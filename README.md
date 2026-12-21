@@ -52,6 +52,13 @@ look through git history and run terminals, all in one window.
   open a file in the editor, write and edit files, create and delete, run commands.
 - Permissions: read only, ask before every change (default), or allow everything. Changes are confirmed right in the chat.
 - Streaming answers, Markdown, chat history, local files can be dropped into the chat as attachments.
+- **MCP servers** (Model Context Protocol) add more tools to the chat: databases, issue trackers, browsers,
+  documentation. *AI settings → MCP Servers…*: add a program on this computer (stdio, e.g.
+  `npx -y @modelcontextprotocol/server-github`) or a remote server (Streamable HTTP with an optional bearer
+  token), or import the list from Claude Desktop (`claude_desktop_config.json`), Claude Code (`.mcp.json`) or
+  Cursor (`mcp.json`). Servers start in the background with the app; their status, tools and error output are
+  shown in the dialog. Their tools follow the same permissions: tools the server marks read-only run at once,
+  others ask. Environment variables and tokens are kept in the system credential store.
 
 **Tools** (menu *Tools*)
 | Tool | Shortcut | What it does |
@@ -222,6 +229,8 @@ src/
     aitools.*           Tools the assistant can call; AiHost is what it may ask of the editor
     aichatpage.*        Chat UI: messages, confirmations, attachments, history (from Explorer 2)
     aisettingsdialog.*  Provider, key, model, permissions
+    mcpclient.*         MCP client (stdio and Streamable HTTP, JSON-RPC) and McpManager for all servers
+    mcpsettingsdialog.* MCP server list, editor, import from Claude Desktop / Claude Code / Cursor
 
   terminal/             Terminal emulator and ConPTY/forkpty process, taken from the Explorer 2 project
     pty.*               PtyProcess, elevated helper over named pipes
@@ -283,5 +292,5 @@ appears in the *Tools* menu automatically.
 2. ~~Git history browser~~
 3. ~~Terminal~~
 4. ~~LLM chat (Anthropic and OpenAI-compatible providers) in the right sidebar~~
-5. MCP client, so the chat can use tools
+5. ~~MCP client, so the chat can use tools~~
 6. Git write operations, workspace persistence

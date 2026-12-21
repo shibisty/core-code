@@ -20,6 +20,7 @@
 #include "backendworker.h"
 #include "toolregistry.h"
 #include "aitools.h"
+#include "mcpclient.h"
 #include <QDesktopServices>
 #include <QUrl>
 
@@ -67,6 +68,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     applyTheme(m_darkTheme);
 
     AiTools::setHost(this); // инструменты чата видят этот редактор
+    McpManager::instance()->reload(); // MCP-серверы для чата запускаются в фоне
 
     resize(1200, 750);
     updateWindowTitle();

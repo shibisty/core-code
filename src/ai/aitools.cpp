@@ -4,6 +4,7 @@
 #include "commandexecutor.h"
 #include "filebackend.h"
 #include "toolview.h"
+#include "mcpclient.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -276,8 +277,26 @@ bool gitArgsAllowed(const QStringList &args, QString *why)
 QString argPath(const QJsonObject &a) { return resolve(a.value(QStringLiteral("path")).toString()); }
 
 // ---- выполнение инструмента (права уже проверены)
+Tool fromMcp(const McpTool &m)
+{
+    Tool t;
+    t.name = m.fullName;
+    t.description = QStringLiteral("[MCP server \"%1\"] %2").arg(m.server, m.description);
+    t.schema = m.schema;
+    t.kind = m.readOnly ? Kind::Read : Kind::Modify;
+    return t;
+}
+
+bool isMcp(const QString &name) { return name.startsWith(QLatin1String("mcp__")); }
+
 void execute(const QString &name, const QJsonObject &a, const Done &done)
 {
+    if (isMcp(name)) {
+        McpManager::instance()->callTool(name, a, [done](bool isError, const QString &text) {
+            done(Result{truncated(text.isEmpty() ? QStringLiteral("(no output)") : text), isError});
+        });
+        return;
+    }
     if (name == QLatin1String("get_state")) {
         done(ok(contextSummary()));
 
@@ -466,6 +485,13 @@ void execute(const QString &name, const QJsonObject &a, const Done &done)
 // Что показать пользователю перед изменением
 void describe(const QString &name, const QJsonObject &a, QString *title, QString *details)
 {
+    if (isMcp(name)) {
+        const McpTool *m = McpManager::instance()->findTool(name);
+        *title = QCoreApplication::translate("AiTools", "Use \u201c%1\u201d of the MCP server \u201c%2\u201d")
+                     .arg(m ? m->name : name, m ? m->server : QString());
+        *details = QString::fromUtf8(QJsonDocument(a).toJson(QJsonDocument::Indented)).left(4000);
+        return;
+    }
     const QString path = argPath(a);
     if (name == QLatin1String("write_text_file")) {
         const QString content = a.value(QStringLiteral("content")).toString();
@@ -596,6 +622,13 @@ const Tool *find(const QString &name)
     for (const Tool &t : tools())
         if (t.name == name)
             return &t;
+    if (isMcp(name)) {
+        static Tool last; // указатель живёт до следующего вызова find — этого хватает call()
+        if (const McpTool *m = McpManager::instance()->findTool(name)) {
+            last = fromMcp(*m);
+            return &last;
+        }
+    }
     return nullptr;
 }
 
@@ -605,6 +638,11 @@ QVector<Tool> toolsFor(Policy p)
     for (const Tool &t : tools())
         if (p != Policy::ReadOnly || t.kind == Kind::Read)
             out << t;
+    for (const McpTool &m : McpManager::instance()->tools()) {
+        const Tool t = fromMcp(m);
+        if (p != Policy::ReadOnly || t.kind == Kind::Read)
+            out << t;
+    }
     return out;
 }
 
@@ -623,6 +661,10 @@ QString displayName(const QString &toolName)
         {QStringLiteral("delete_path"), QT_TRANSLATE_NOOP("AiTools", "Deleting")},
         {QStringLiteral("run_command"), QT_TRANSLATE_NOOP("AiTools", "Running command")},
     };
+    if (isMcp(toolName)) {
+        if (const McpTool *m = McpManager::instance()->findTool(toolName))
+            return QStringLiteral("%1 \u00b7 %2").arg(m->server, m->name);
+    }
     const char *n = names.value(toolName, nullptr);
     return n ? QCoreApplication::translate("AiTools", n) : toolName;
 }
@@ -691,6 +733,9 @@ QString contextSummary()
     const QString sel = g_host->aiSelectedText();
     if (!sel.isEmpty())
         out << QStringLiteral("Selected text in the current file:\n```\n%1\n```").arg(sel.left(4000));
+    const QString mcp = McpManager::instance()->summary();
+    if (!mcp.isEmpty())
+        out << QStringLiteral("Connected MCP servers (their tools are named mcp__<server>__<tool>): %1").arg(mcp);
     return out.join(QLatin1Char('\n'));
 }
 

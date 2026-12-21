@@ -2,6 +2,8 @@
 #include "aiclient.h"
 #include "aitools.h"
 #include "secretstore.h"
+#include "mcpclient.h"
+#include "mcpsettingsdialog.h"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -98,6 +100,31 @@ AiSettingsDialog::AiSettingsDialog(QWidget *parent) : QDialog(parent)
     lay->addLayout(form);
     lay->addWidget(note(tr("Changes are writing and editing files, creating and deleting, and running commands. "
                            "Reading files, searching and read-only git commands never ask."), this));
+
+    // ---- MCP
+    auto *mcpRow = new QHBoxLayout;
+    auto *mcpState = new QLabel(this);
+    auto updateMcp = [mcpState] {
+        int servers = 0, ready = 0, tools = 0;
+        for (McpClient *c : McpManager::instance()->clients()) {
+            if (!c->config().enabled)
+                continue;
+            ++servers;
+            if (c->state() == McpClient::Ready) {
+                ++ready;
+                tools += int(c->tools().size());
+            }
+        }
+        mcpState->setText(servers == 0 ? tr("MCP servers: none")
+                                       : tr("MCP servers: %1 of %2 connected, %3 tools").arg(ready).arg(servers).arg(tools));
+    };
+    updateMcp();
+    connect(McpManager::instance(), &McpManager::changed, mcpState, updateMcp);
+    mcpRow->addWidget(mcpState, 1);
+    auto *mcpButton = new QPushButton(tr("MCP Servers…"), this);
+    connect(mcpButton, &QPushButton::clicked, this, [this] { McpSettingsDialog(this).exec(); });
+    mcpRow->addWidget(mcpButton);
+    lay->addLayout(mcpRow);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
     connect(buttons, &QDialogButtonBox::rejected, this, [this] {
