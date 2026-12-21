@@ -14,7 +14,7 @@
 #include "commandview.h"
 #include "gitview.h"
 #include "terminalview.h"
-#include "pty.h"
+#include "ptyprocess.h"
 
 // Единственное место, где нужно зарегистрировать новый тип подключения или
 // новый тип просмотра файлов, чтобы он появился во всём приложении.

@@ -2,11 +2,12 @@
 # проекте. Нужна там, где готовой QScintilla для Qt 6 нет (Windows MSVC/ARM64,
 # macOS, CI) — тогда не надо собирать её отдельно через qmake.
 #
-# Исходники: QSCINTILLA_SOURCE_DIR (распакованный QScintilla_src-x.y.z), иначе
-# архив скачивается с riverbankcomputing.com (FetchContent).
+# Исходники: QSCINTILLA_SOURCE_DIR (распакованный архив QScintilla), иначе
+# архив скачивается с PyPI (FetchContent): sdist пакета QScintilla содержит
+# полные C++-исходники библиотеки (src/ и scintilla/) — тот же код, что и
+# QScintilla_src на riverbankcomputing.com, но с надёжного CDN.
 # Результат: цель qscintilla2_bundled.
 
-set(QSCINTILLA_BUNDLED_VERSION "2.14.1" CACHE STRING "QScintilla version to download")
 set(QSCINTILLA_SOURCE_DIR "" CACHE PATH "Unpacked QScintilla sources (skip the download)")
 
 if(QSCINTILLA_SOURCE_DIR)
@@ -14,7 +15,8 @@ if(QSCINTILLA_SOURCE_DIR)
 else()
     include(FetchContent)
     FetchContent_Declare(qscintilla_src
-        URL "https://www.riverbankcomputing.com/static/Downloads/QScintilla/${QSCINTILLA_BUNDLED_VERSION}/QScintilla_src-${QSCINTILLA_BUNDLED_VERSION}.tar.gz"
+        URL "https://files.pythonhosted.org/packages/a9/f6/a7aa4b495dcee4c521b87205de9363fb62ee5fdc8eab91d4ddb97257c85b/QScintilla-2.14.1.tar.gz"
+        URL_HASH SHA256=2c120a56d60363ff4bc73b8a763dc69fae5f84681c24efcb03064c7df103052b
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
     # В архиве нет CMakeLists.txt — MakeAvailable только скачивает и распаковывает
     FetchContent_MakeAvailable(qscintilla_src)

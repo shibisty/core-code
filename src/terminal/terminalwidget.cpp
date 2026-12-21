@@ -1,6 +1,6 @@
 #include "terminalwidget.h"
 
-#include "pty.h"
+#include "ptyprocess.h"
 #include "termcompat.h"
 #include "shellsession.h"
 

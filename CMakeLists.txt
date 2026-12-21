@@ -96,8 +96,8 @@ add_executable(SshEditor
     src/ai/aisettingsdialog.cpp
 
     src/terminal/termcompat.h
-    src/terminal/pty.h
-    src/terminal/pty.cpp
+    src/terminal/ptyprocess.h
+    src/terminal/ptyprocess.cpp
     src/terminal/terminalwidget.h
     src/terminal/terminalwidget.cpp
 

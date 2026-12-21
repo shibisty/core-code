@@ -18,7 +18,7 @@
   .\scripts\build-store.ps1 -Version 1.1.0.0
   .\scripts\build-store.ps1 -Sign -Install           # test install on this PC
   .\scripts\build-store.ps1 -NoBuild -Sign -Install  # repackage the existing build
-  .\scripts\build-store.ps1 -Arch arm64 -Layout dist\CoreCode-arm64   # package an MSVC/ARM64 build (CI)
+  .\scripts\build-store.ps1 -Arch arm64 -FromDir dist\CoreCode-arm64   # package an MSVC/ARM64 build (CI)
 #>
 param(
     [string]$Version = "",
@@ -27,7 +27,7 @@ param(
     [string]$OpenSslDir = "C:\msys64\mingw64",
     [string]$OutDir = "dist-store",
     [string]$Arch = "x64",
-    [string]$Layout = "",      # package this ready folder (e.g. from build-windows-msvc.ps1) instead of building
+    [string]$FromDir = "",     # package this ready folder (e.g. from build-windows-msvc.ps1) instead of building
     [switch]$NoBuild,
     [switch]$Sign,
     [switch]$Install,
@@ -66,9 +66,11 @@ $out = Join-Path $root $OutDir
 $layout = Join-Path $out "layout"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 if (Test-Path $layout) { Remove-Item $layout -Recurse -Force }
-if ($Layout) {
-    if (-not (Test-Path (Join-Path $Layout "SshEditor.exe"))) { Fail "No SshEditor.exe in $Layout" }
-    Copy-Item $Layout $layout -Recurse
+if ($FromDir) {
+    # Note: PowerShell names are case-insensitive, so this cannot be called $Layout ($layout is the package folder)
+    $src = Resolve-Path $FromDir
+    if (-not (Test-Path (Join-Path $src "SshEditor.exe"))) { Fail "No SshEditor.exe in $src" }
+    Copy-Item $src $layout -Recurse
 } else {
     $buildArgs = @{ QtDir = $QtDir; QtTools = $QtTools; OpenSslDir = $OpenSslDir; BuildDir = "build-store"; OutDir = $OutDir; NoZip = $true }
     if ($NoBuild) { $buildArgs.NoBuild = $true }

@@ -65,7 +65,7 @@ jobs:
           if-no-files-found: error
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Dependencies
@@ -85,28 +85,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: x64,   qt_arch: win64_msvc2022_64 }
-          - { arch: arm64, qt_arch: win64_msvc2022_arm64_cross_compiled }
+          - { arch: x64 }
+          - { arch: arm64 }
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Qt
+      # ARM64 is cross-compiled: the x64 Qt of the same version runs moc/rcc and windeployqt
+      - name: Qt (x64 host)
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          arch: ${{ matrix.qt_arch }}
-          autodesktop: true            # x64 Qt as the host for the ARM64 cross build
+          arch: win64_msvc2022_64
           cache: true
-      - name: Host Qt path
+      - name: Remember host Qt
         shell: pwsh
-        run: |
-          # Cross build: the x64 Qt installed next to the ARM64 one (autodesktop) runs the tools.
-          # install-qt-action usually sets QT_HOST_PATH itself; for x64 the target Qt is the host.
-          if (-not $env:QT_HOST_PATH) {
-            $desktop = Join-Path (Split-Path $env:QT_ROOT_DIR) "msvc2022_64"
-            $hostQt = if ("${{ matrix.arch }}" -eq "arm64" -and (Test-Path $desktop)) { $desktop } else { $env:QT_ROOT_DIR }
-            "QT_HOST_PATH=$hostQt" >> $env:GITHUB_ENV
-          }
+        run: '"QT_HOST_PATH=$env:QT_ROOT_DIR" >> $env:GITHUB_ENV'
+      - name: Qt (ARM64 target)
+        if: matrix.arch == 'arm64'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_arm64_cross_compiled
+          cache: true
       - name: vcpkg cache
         uses: actions/cache@v4
         with:
@@ -125,7 +125,7 @@ jobs:
         run: |
           $cfg = Get-Content packaging\msix\store.config.json -Raw | ConvertFrom-Json
           $ver = if ($env:CORECODE_VERSION) { "$($env:CORECODE_VERSION).0" } else { $cfg.version }
-          .\scripts\build-store.ps1 -Arch ${{ matrix.arch }} -Layout dist\CoreCode-${{ matrix.arch }} -Version $ver
+          .\scripts\build-store.ps1 -Arch ${{ matrix.arch }} -FromDir dist\CoreCode-${{ matrix.arch }} -Version $ver
       - uses: actions/upload-artifact@v4
         with:
           name: CoreCode-windows-${{ matrix.arch }}

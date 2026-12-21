@@ -1,4 +1,4 @@
-#include "pty.h"
+#include "ptyprocess.h"
 
 
 #include "termcompat.h"

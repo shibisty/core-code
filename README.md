@@ -96,7 +96,7 @@ Qt Creator. Themes and translations are built into the executable as a fallback;
 |---|---|---|
 | Windows x64 (MinGW, local) | `.\scripts\build-windows.ps1` | `CoreCode/` and `CoreCode-<version>-windows-x64.zip` |
 | Windows x64 / ARM64 (MSVC, as in CI) | `.\scripts\build-windows-msvc.ps1 -Arch x64\|arm64 -QtDir ...` | `CoreCode-<arch>/` and `CoreCode-<version>-windows-<arch>.zip` |
-| Microsoft Store | `.\scripts\build-store.ps1` (or `-Arch arm64 -Layout dist\CoreCode-arm64`) | `dist-store/CoreCode_<version>_<arch>.msix` and `.msixupload` |
+| Microsoft Store | `.\scripts\build-store.ps1` (or `-Arch arm64 -FromDir dist\CoreCode-arm64`) | `dist-store/CoreCode_<version>_<arch>.msix` and `.msixupload` |
 | Linux x64 / ARM64 | `scripts/build-linux.sh` | `CoreCode-<version>-linux-<arch>.tar.gz` and an AppImage (with `linuxdeploy` + `linuxdeploy-plugin-qt` in `PATH`) |
 | macOS | `scripts/build-macos.sh` | `Core Code.app` and `CoreCode-<version>-macos-<arch>.dmg` |
 
@@ -105,7 +105,7 @@ environment variable to override it.
 
 **QScintilla.** If no QScintilla for Qt 6 is found, CMake downloads its sources and builds it as part of
 the project (`cmake/QScintillaBundled.cmake`); `-DCORECODE_BUNDLED_QSCINTILLA=ON` forces that, and
-`-DQSCINTILLA_SOURCE_DIR=<unpacked QScintilla_src>` avoids the download.
+`-DQSCINTILLA_SOURCE_DIR=<unpacked QScintilla sources>` avoids the download.
 
 **Windows (MinGW).** The script expects Qt from the Qt Online Installer (`C:\Qt\6.11.1\mingw_64`, MinGW and
 CMake in `C:\Qt\Tools`), QScintilla and libssh2 installed into the Qt folder, and OpenSSL from MSYS2
