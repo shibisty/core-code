@@ -39,7 +39,26 @@ $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
-function Fail($text) { Write-Host "ERROR: $text" -ForegroundColor Red; exit 1 }
+$PSNativeCommandUseErrorActionPreference = $false
+$script:lastLog = @()
+# Runs a native command, shows its output and keeps it; on failure the tail goes into
+# the error message (and into a GitHub Actions annotation, which is readable without logs).
+function Invoke-Logged([string]$what, [scriptblock]$cmd) {
+    $script:lastLog = @()
+    & $cmd 2>&1 | ForEach-Object { $line = "$_"; Write-Host $line; $script:lastLog += $line }
+    if ($LASTEXITCODE -ne 0) { Fail "$what failed (exit code $LASTEXITCODE)" }
+}
+function Fail($text) {
+    Write-Host "ERROR: $text" -ForegroundColor Red
+    if ($env:GITHUB_ACTIONS) {
+        $important = @($script:lastLog | Where-Object { $_ -match '(?i)\berror\b|CMake Error|fatal|not found|cannot|failed' } | Select-Object -Last 25)
+        $tail = @($script:lastLog | Select-Object -Last 25)
+        $body = (@($text, "--- errors ---") + $important + @("--- last lines ---") + $tail) -join "`n"
+        $body = $body.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
+        Write-Host "::error title=$($MyInvocation.ScriptName | Split-Path -Leaf)::$body"
+    }
+    exit 1
+}
 
 # ---- settings
 $cfgPath = Join-Path $root "packaging\msix\store.config.json"
@@ -105,17 +124,14 @@ if ($manifest -match "@[A-Z_]+@") { Fail "Unfilled token in the manifest: $($Mat
 # ---- resources.pri
 Step "resources.pri"
 $priCfg = Join-Path $out "priconfig.xml"
-& $makepri createconfig /cf $priCfg /dq ($cfg.languages[0]) /pv 10.0.0 /o | Out-Null
-if ($LASTEXITCODE -ne 0) { Fail "makepri createconfig failed" }
-& $makepri new /pr $layout /cf $priCfg /mn (Join-Path $layout "AppxManifest.xml") /of (Join-Path $layout "resources.pri") /o | Out-Null
-if ($LASTEXITCODE -ne 0) { Fail "makepri new failed" }
+Invoke-Logged "makepri createconfig" { & $makepri createconfig /cf $priCfg /dq ($cfg.languages[0]) /pv 10.0.0 /o }
+Invoke-Logged "makepri new" { & $makepri new /pr $layout /cf $priCfg /mn (Join-Path $layout "AppxManifest.xml") /of (Join-Path $layout "resources.pri") /o }
 
 # ---- MSIX
 Step "MSIX"
 $name = "CoreCode_$($Version)_$Arch"
 $msix = Join-Path $out "$name.msix"
-& $makeappx pack /d $layout /p $msix /o
-if ($LASTEXITCODE -ne 0) { Fail "makeappx pack failed" }
+Invoke-Logged "makeappx pack" { & $makeappx pack /d $layout /p $msix /o }
 $upload = Join-Path $out "$name.msixupload"
 $zip = Join-Path $out "$name.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }

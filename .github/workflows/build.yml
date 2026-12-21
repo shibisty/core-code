@@ -120,6 +120,11 @@ jobs:
           New-Item -ItemType Directory -Force C:\vcpkg\archives | Out-Null
           $v = if ($env:CORECODE_VERSION) { @("-Version", $env:CORECODE_VERSION) } else { @() }
           .\scripts\build-windows-msvc.ps1 -Arch ${{ matrix.arch }} -QtDir $env:QT_ROOT_DIR -QtHostDir $env:QT_HOST_PATH -Vcpkg C:\vcpkg @v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoreCode-windows-${{ matrix.arch }}
+          path: dist/*.zip
+          if-no-files-found: error
       - name: Microsoft Store package
         shell: pwsh
         run: |
@@ -128,8 +133,6 @@ jobs:
           .\scripts\build-store.ps1 -Arch ${{ matrix.arch }} -FromDir dist\CoreCode-${{ matrix.arch }} -Version $ver
       - uses: actions/upload-artifact@v4
         with:
-          name: CoreCode-windows-${{ matrix.arch }}
-          path: |
-            dist/*.zip
-            dist-store/*.msixupload
+          name: CoreCode-store-${{ matrix.arch }}
+          path: dist-store/*.msixupload
           if-no-files-found: error

@@ -30,7 +30,26 @@ $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
-function Fail($text) { Write-Host "ERROR: $text" -ForegroundColor Red; exit 1 }
+$PSNativeCommandUseErrorActionPreference = $false
+$script:lastLog = @()
+# Runs a native command, shows its output and keeps it; on failure the tail goes into
+# the error message (and into a GitHub Actions annotation, which is readable without logs).
+function Invoke-Logged([string]$what, [scriptblock]$cmd) {
+    $script:lastLog = @()
+    & $cmd 2>&1 | ForEach-Object { $line = "$_"; Write-Host $line; $script:lastLog += $line }
+    if ($LASTEXITCODE -ne 0) { Fail "$what failed (exit code $LASTEXITCODE)" }
+}
+function Fail($text) {
+    Write-Host "ERROR: $text" -ForegroundColor Red
+    if ($env:GITHUB_ACTIONS) {
+        $important = @($script:lastLog | Where-Object { $_ -match '(?i)\berror\b|CMake Error|fatal|not found|cannot|failed' } | Select-Object -Last 25)
+        $tail = @($script:lastLog | Select-Object -Last 25)
+        $body = (@($text, "--- errors ---") + $important + @("--- last lines ---") + $tail) -join "`n"
+        $body = $body.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
+        Write-Host "::error title=$($MyInvocation.ScriptName | Split-Path -Leaf)::$body"
+    }
+    exit 1
+}
 
 if (-not $Version) {
     $m = Select-String -Path (Join-Path $root "CMakeLists.txt") -Pattern 'set\(CORECODE_VERSION\s+"([0-9.]+)"'
@@ -59,8 +78,7 @@ if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
 Step "vcpkg: libssh2 + OpenSSL ($triplet)"
 $vcpkgExe = Join-Path $Vcpkg "vcpkg.exe"
 if (-not (Test-Path $vcpkgExe)) { Fail "vcpkg not found in $Vcpkg (-Vcpkg or VCPKG_ROOT)" }
-& $vcpkgExe install "libssh2[core,openssl]:$triplet" "openssl:$triplet"
-if ($LASTEXITCODE -ne 0) { Fail "vcpkg install failed" }
+Invoke-Logged "vcpkg install" { & $vcpkgExe install "libssh2[core,openssl]:$triplet" "openssl:$triplet" }
 
 # ---- build
 $build = Join-Path $root "build-msvc-$Arch"
@@ -71,10 +89,8 @@ $cmakeArgs = @("-S", $root, "-B", $build, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Rel
 if ($cross) {
     $cmakeArgs += @("-DCMAKE_SYSTEM_NAME=Windows", "-DCMAKE_SYSTEM_PROCESSOR=ARM64", "-DQT_HOST_PATH=$QtHostDir")
 }
-& cmake @cmakeArgs
-if ($LASTEXITCODE -ne 0) { Fail "cmake configure failed" }
-& cmake --build $build
-if ($LASTEXITCODE -ne 0) { Fail "build failed" }
+Invoke-Logged "cmake configure" { & cmake @cmakeArgs }
+Invoke-Logged "build" { & cmake --build $build }
 $exe = Join-Path $build "SshEditor.exe"
 if (-not (Test-Path $exe)) { Fail "No $exe" }
 
@@ -97,8 +113,7 @@ if ($cross) {
     if (-not $qtpaths) { Fail "No qtpaths wrapper in $QtDir\bin" }
     $deployArgs += @("--qtpaths", $qtpaths)
 }
-& $windeployqt @deployArgs (Join-Path $layout "SshEditor.exe")
-if ($LASTEXITCODE -ne 0) { Fail "windeployqt failed" }
+Invoke-Logged "windeployqt" { & $windeployqt @deployArgs (Join-Path $layout "SshEditor.exe") }
 if (-not (Test-Path (Join-Path $layout "Qt6PrintSupport.dll"))) {
     Copy-Item (Join-Path $QtDir "bin\Qt6PrintSupport.dll") $layout
 }
