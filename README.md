@@ -60,6 +60,20 @@ look through git history and run terminals, all in one window.
   shown in the dialog. Their tools follow the same permissions: tools the server marks read-only run at once,
   others ask. Environment variables and tokens are kept in the system credential store.
 
+**MCP server: Claude Code on your server's code**
+- Core Code is also an MCP server, so Claude Code, Cursor, Claude Desktop and other clients can work with the
+  files of the **current connection**: on an SSH connection they list, read, search and edit the code on the
+  server, and `git` and `run_command` run there, through the editor's own SSH connection. No SSH setup in the client.
+- Turn it on in *AI settings → MCP server for Claude Code…*. It listens on `http://127.0.0.1:39317/mcp` (this
+  computer only) and needs the access key shown there.
+- **Claude Code:** *Copy command for Claude Code* gives a ready line to run once:
+  `claude mcp add --transport http corecode http://127.0.0.1:39317/mcp --header "Authorization: Bearer <key>"`.
+- **Claude Desktop, Cursor and other stdio clients:** *Copy JSON* gives an `mcpServers` entry that starts
+  `SshEditor --mcp`, a small bridge to the running app (it starts Core Code if it is closed).
+- Tools: `get_state`, `list_directory`, `read_text_file`, `search_text`, read-only `git`, `open_in_editor`, and the
+  changing ones `write_text_file`, `replace_in_file`, `create_folder`, `delete_path`, `run_command`.
+  Client permissions are separate from the chat's: read only, ask (a confirmation window in Core Code) or allow all.
+
 **Tools** (menu *Tools*)
 | Tool | Shortcut | What it does |
 |---|---|---|
@@ -231,6 +245,7 @@ src/
     aisettingsdialog.*  Provider, key, model, permissions
     mcpclient.*         MCP client (stdio and Streamable HTTP, JSON-RPC) and McpManager for all servers
     mcpsettingsdialog.* MCP server list, editor, import from Claude Desktop / Claude Code / Cursor
+    mcpserver.*         Our MCP server for external clients (Streamable HTTP + `--mcp` stdio bridge, from Explorer 2)
 
   terminal/             Terminal emulator and ConPTY/forkpty process, taken from the Explorer 2 project
     pty.*               PtyProcess, elevated helper over named pipes

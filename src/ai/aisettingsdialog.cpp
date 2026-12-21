@@ -4,8 +4,18 @@
 #include "secretstore.h"
 #include "mcpclient.h"
 #include "mcpsettingsdialog.h"
+#include "mcpserver.h"
+
+#include <QApplication>
+#include <QCheckBox>
+#include <QClipboard>
+#include <QDir>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #include <QComboBox>
+#include <QJsonArray>
+#include <QMessageBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -125,6 +135,110 @@ AiSettingsDialog::AiSettingsDialog(QWidget *parent) : QDialog(parent)
     connect(mcpButton, &QPushButton::clicked, this, [this] { McpSettingsDialog(this).exec(); });
     mcpRow->addWidget(mcpButton);
     lay->addLayout(mcpRow);
+
+    // ---- наш MCP-сервер: Claude Code и др. работают с файлами текущего подключения
+    auto *srvHead = new QLabel(QStringLiteral("<b>%1</b>").arg(tr("MCP server for Claude Code, Cursor and others").toHtmlEscaped()), this);
+    lay->addWidget(srvHead);
+    lay->addWidget(note(tr("Lets an external AI client work with the files of the current connection through Core Code: "
+                           "on an SSH connection it reads, searches and edits code on the server, and runs git and commands "
+                           "there. Listens only on this computer (127.0.0.1) and requires the key below."), this));
+    auto *srvEnable = new QCheckBox(tr("Turn on the MCP server"), this);
+    srvEnable->setChecked(McpServer::enabled());
+    lay->addWidget(srvEnable);
+    auto *srvForm = new QFormLayout;
+    auto *srvAddress = new QLineEdit(this);
+    srvAddress->setReadOnly(true);
+    srvForm->addRow(tr("Address:"), srvAddress);
+    auto *srvPort = new QSpinBox(this);
+    srvPort->setRange(1024, 65000);
+    srvPort->setValue(McpServer::preferredPort());
+    srvForm->addRow(tr("Port:"), srvPort);
+    auto *tokRow = new QHBoxLayout;
+    auto *srvToken = new QLineEdit(McpServer::token(), this);
+    srvToken->setReadOnly(true);
+    srvToken->setEchoMode(QLineEdit::Password);
+    tokRow->addWidget(srvToken, 1);
+    auto *showTok = new QToolButton(this);
+    showTok->setText(tr("Show"));
+    showTok->setCheckable(true);
+    connect(showTok, &QToolButton::toggled, this, [srvToken](bool on) { srvToken->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password); });
+    tokRow->addWidget(showTok);
+    auto *newTok = new QToolButton(this);
+    newTok->setText(tr("New key"));
+    newTok->setToolTip(tr("The old key stops working: update the clients"));
+    connect(newTok, &QToolButton::clicked, this, [srvToken] {
+        McpServer::regenerateToken();
+        srvToken->setText(McpServer::token());
+    });
+    tokRow->addWidget(newTok);
+    srvForm->addRow(tr("Key:"), tokRow);
+    auto *srvPerm = new QComboBox(this);
+    srvPerm->addItem(tr("Read only: never change anything"), QStringLiteral("read"));
+    srvPerm->addItem(tr("Ask before every change"), QStringLiteral("ask"));
+    srvPerm->addItem(tr("Allow everything without asking"), QStringLiteral("all"));
+    srvPerm->setCurrentIndex(qMax(0, srvPerm->findData(AiTools::policyCode(AiTools::policy(QStringLiteral("mcpServer/permissions")))))); 
+    connect(srvPerm, &QComboBox::currentIndexChanged, this,
+            [srvPerm] { QSettings().setValue(QStringLiteral("mcpServer/permissions"), srvPerm->currentData().toString()); });
+    srvForm->addRow(tr("Client permissions:"), srvPerm);
+    lay->addLayout(srvForm);
+
+    auto *copyRow = new QHBoxLayout;
+    auto *copyClaude = new QPushButton(tr("Copy command for Claude Code"), this);
+    copyClaude->setToolTip(tr("claude mcp add … — run it in a terminal once"));
+    auto *copyJson = new QPushButton(tr("Copy JSON (Claude Desktop, Cursor)"), this);
+    copyJson->setToolTip(tr("For mcpServers in claude_desktop_config.json, ~/.cursor/mcp.json: "
+                            "starts “SshEditor --mcp”, a bridge to the running app"));
+    copyRow->addWidget(copyClaude);
+    copyRow->addWidget(copyJson);
+    copyRow->addStretch(1);
+    lay->addLayout(copyRow);
+    auto *srvState = note(QString(), this);
+    lay->addWidget(srvState);
+
+    auto updateServer = [srvAddress, srvState, copyClaude, copyJson] {
+        McpServer *srv = McpServer::instance();
+        srvAddress->setText(srv->isRunning() ? srv->endpoint() : tr("(off)"));
+        copyClaude->setEnabled(srv->isRunning());
+        copyJson->setEnabled(srv->isRunning());
+        srvState->setText(srv->isRunning() ? tr("Running.") : QString());
+    };
+    updateServer();
+    connect(McpServer::instance(), &McpServer::stateChanged, this, updateServer);
+    connect(McpServer::instance(), &McpServer::requestHandled, srvState,
+            [srvState](const QString &client, const QString &method, const QString &tool) {
+        srvState->setText(tr("Last request: %1 — %2").arg(client, tool.isEmpty() ? method : tool));
+    });
+    connect(srvEnable, &QCheckBox::toggled, this, [this, srvEnable](bool on) {
+        McpServer::setEnabled(on);
+        QString err;
+        if (on && !McpServer::instance()->start(&err)) {
+            QMessageBox::warning(this, tr("MCP server"), tr("Cannot start the MCP server: %1").arg(err));
+            srvEnable->setChecked(false);
+            McpServer::setEnabled(false);
+        } else if (!on) {
+            McpServer::instance()->stop();
+        }
+    });
+    connect(srvPort, &QSpinBox::editingFinished, this, [srvPort] {
+        McpServer::setPreferredPort(quint16(srvPort->value()));
+        McpServer *srv = McpServer::instance();
+        if (srv->isRunning() && srv->port() != srvPort->value()) {
+            srv->stop();
+            srv->start();
+        }
+    });
+    connect(copyClaude, &QPushButton::clicked, this, [] {
+        QApplication::clipboard()->setText(
+            QStringLiteral("claude mcp add --transport http corecode %1 --header \"Authorization: Bearer %2\"")
+                .arg(McpServer::instance()->endpoint(), McpServer::token()));
+    });
+    connect(copyJson, &QPushButton::clicked, this, [] {
+        const QJsonObject cfg{{QStringLiteral("mcpServers"),
+                               QJsonObject{{QStringLiteral("corecode"),
+                                            QJsonObject{{QStringLiteral("command"), QDir::toNativeSeparators(QCoreApplication::applicationFilePath())},
+                                                        {QStringLiteral("args"), QJsonArray{QStringLiteral("--mcp")}}}}}}};
+        QApplication::clipboard()->setText(QString::fromUtf8(QJsonDocument(cfg).toJson(QJsonDocument::Indented)));
+    });
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
     connect(buttons, &QDialogButtonBox::rejected, this, [this] {

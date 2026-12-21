@@ -21,6 +21,7 @@
 #include "toolregistry.h"
 #include "aitools.h"
 #include "mcpclient.h"
+#include "mcpserver.h"
 #include <QDesktopServices>
 #include <QUrl>
 
@@ -69,6 +70,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
     AiTools::setHost(this); // инструменты чата видят этот редактор
     McpManager::instance()->reload(); // MCP-серверы для чата запускаются в фоне
+    if (McpServer::enabled())
+        McpServer::instance()->start(); // наш MCP-сервер для Claude Code, Cursor…
 
     resize(1200, 750);
     updateWindowTitle();

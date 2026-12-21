@@ -98,6 +98,8 @@ add_executable(SshEditor
     src/ai/mcpclient.cpp
     src/ai/mcpsettingsdialog.h
     src/ai/mcpsettingsdialog.cpp
+    src/ai/mcpserver.h
+    src/ai/mcpserver.cpp
 
     src/terminal/termcompat.h
     src/terminal/ptyprocess.h

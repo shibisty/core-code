@@ -15,6 +15,7 @@
 #include "gitview.h"
 #include "terminalview.h"
 #include "ptyprocess.h"
+#include "mcpserver.h"
 
 // Единственное место, где нужно зарегистрировать новый тип подключения или
 // новый тип просмотра файлов, чтобы он появился во всём приложении.
@@ -96,6 +97,10 @@ int main(int argc, char *argv[])
     // Повышенный посредник терминала администратора: без окон, сразу к делу
     if (argc > 1 && std::strcmp(argv[1], "--pty-helper") == 0)
         return runPtyHelper(argc, argv);
+    // MCP по stdio для клиентов, которые запускают сервер сами (Claude Desktop…):
+    // мост к MCP-серверу запущенной программы
+    if (argc > 1 && std::strcmp(argv[1], "--mcp") == 0)
+        return McpServer::runStdioBridge(argc, argv);
 
     QApplication app(argc, argv);
     // Имена для QSettings не меняем — иначе пропадут сохранённые подключения и настройки
