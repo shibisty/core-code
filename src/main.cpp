@@ -86,15 +86,9 @@ static void registerBuiltinTools()
     addTerm("terminal.cmd.admin", QT_TRANSLATE_NOOP("Tools", "Terminal: CMD (administrator)"), TerminalView::Cmd, true, QString());
     addTerm("terminal.ps.admin", QT_TRANSLATE_NOOP("Tools", "Terminal: PowerShell (administrator)"), TerminalView::PowerShell, true, QString());
 #else
-    Q_UNUSED(addTerm)
+    addTerm("terminal.shell", QT_TRANSLATE_NOOP("Tools", "Terminal: Shell"), TerminalView::Shell, false, QStringLiteral("Ctrl+`"));
 #endif
-    addTerm("terminal.ssh", QT_TRANSLATE_NOOP("Tools", "Terminal: SSH (server)"), TerminalView::Ssh, false,
-#ifdef Q_OS_WIN
-            QString()
-#else
-            QStringLiteral("Ctrl+`")
-#endif
-    );
+    addTerm("terminal.ssh", QT_TRANSLATE_NOOP("Tools", "Terminal: SSH (server)"), TerminalView::Ssh, false, QString());
 }
 
 int main(int argc, char *argv[])

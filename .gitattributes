@@ -6,3 +6,4 @@
 *.icns binary
 *.qm binary
 *.dll binary
+*.bat text eol=crlf

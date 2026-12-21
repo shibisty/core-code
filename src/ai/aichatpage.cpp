@@ -613,8 +613,10 @@ void AiChatPage::render()
         c.insertHtml(QStringLiteral("<p style=\"color:%1\">%2</p>").arg(muted, esc(tr("Ask about your code: \u201cexplain this function\u201d, \u201cfind where the config is loaded\u201d, "
                                     "\u201cwhat changed in the last commit?\u201d, \u201cadd error handling to the open file\u201d. "
                                     "The assistant sees the open files, the selection and the current connection."))));
-        if (cfg.needsKey() && cfg.apiKey.isEmpty())
+        if (cfg.needsKey() && cfg.apiKey.isEmpty()) {
+            c.insertBlock();
             c.insertHtml(QStringLiteral("<p>%1</p>").arg(tr("First set an API key in the <a href=\"corecode://settings\">AI settings</a>.")));
+        }
     }
 
     QString lastHeader; // подряд идущие ответы ИИ (между ними — результаты инструментов) — под одним заголовком

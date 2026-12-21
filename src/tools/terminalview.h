@@ -7,7 +7,8 @@ class ShellSession;
 
 // Вкладка-терминал на эмуляторе из Проводника 2 (ConPTY, VT100/xterm:
 // цвета, курсор, vim/htop, выделение). Виды:
-//   Cmd, PowerShell — локальная оболочка, при желании от администратора
+//   Cmd, PowerShell — локальная оболочка Windows, при желании от администратора
+//   Shell           — локальная оболочка Linux/macOS ($SHELL)
 //                     (через UAC и повышенный процесс-посредник);
 //   Ssh             — оболочка на сервере текущего SSH-подключения (своё
 //                     соединение, остальные инструменты его не касаются).
@@ -16,7 +17,7 @@ class TerminalView : public ToolView
 {
     Q_OBJECT
 public:
-    enum Kind { Cmd, PowerShell, Ssh };
+    enum Kind { Cmd, PowerShell, Shell, Ssh }; // Shell — $SHELL на Linux/macOS
 
     TerminalView(ToolHost *host, Kind kind, bool elevated, QWidget *parent = nullptr);
     ~TerminalView() override;

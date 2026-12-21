@@ -51,6 +51,8 @@
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
     QSettings settings;
+    // ConnectionProfile по умолчанию имеет тип "ssh"; пустой тип = «подключения нет»
+    m_currentProfile.type.clear();
 
     // Переводчик нужно поставить ДО построения меню/UI — иначе первые tr()
     // вызовы возьмут английский текст и он "запечётся" в уже созданных
@@ -440,6 +442,8 @@ void MainWindow::onDisconnect()
         m_backend = nullptr;
     }
     m_connectionDisplayName.clear();
+    m_currentProfile = ConnectionProfile();
+    m_currentProfile.type.clear();
     resetToolConnection();
     m_treePanel->clear();
     setConnectedState(false);
@@ -475,6 +479,10 @@ void MainWindow::openStandaloneLocalFile(const QString &path)
     m_backend = backend;
     m_remoteRoot = folder;
     m_connectionDisplayName = folder;
+    m_currentProfile = ConnectionProfile();
+    m_currentProfile.type = QStringLiteral("local");
+    m_currentProfile.name = folder;
+    m_currentProfile.remoteDir = folder;
     resetToolConnection();
     m_treePanel->setBackend(m_backend, m_remoteRoot);
     setConnectedState(true);

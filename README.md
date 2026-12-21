@@ -17,8 +17,8 @@ look through git history and run terminals, all in one window.
 |---|---|
 | ![Main window: file tree, editor panes and workspaces](docs/screenshots/main-window.png) | ![Git history browser](docs/screenshots/git.png) |
 | *File tree, split panes and workspace tiles* | *Git history: commits, changed files, diff* |
-| ![CMD, PowerShell and SSH terminals in the bottom panel](docs/screenshots/terminals.png) | ![Dark theme](docs/screenshots/dark-theme.png) |
-| *Terminals in the bottom panel* | *Dark theme* |
+| ![Terminal in the bottom panel](docs/screenshots/terminals.png) | ![Dark theme](docs/screenshots/dark-theme.png) |
+| *Terminal in the bottom panel* | *Dark theme* |
 
 ## Features
 
@@ -57,7 +57,7 @@ look through git history and run terminals, all in one window.
 | Tool | Shortcut | What it does |
 |---|---|---|
 | Git | `Ctrl+Shift+G` | Read-only history browser: commit list of the current branch, all branches, a local or remote branch, or a tag. Search by message, `@author` or commit hash. Shows details, changed files and a highlighted diff. `Alt+←` / `Alt+→` go back and forward through visited commits, and parent hashes are links. |
-| Terminal: CMD / PowerShell | `` Ctrl+` `` (CMD) | Local shell in ConPTY with a full VT100/xterm emulator (colors, cursor, alternate screen, so vim and htop work). |
+| Terminal: CMD / PowerShell / Shell | `` Ctrl+` `` | Local shell (CMD and PowerShell on Windows, your `$SHELL` on Linux and macOS) with a full VT100/xterm emulator (colors, cursor, alternate screen, so vim and htop work). |
 | Terminal: CMD / PowerShell (administrator) | | The same, elevated through a UAC prompt. |
 | Terminal: SSH | | Shell on the server of the current SSH connection, with a PTY. |
 | Run Command | `Ctrl+Shift+R` | Runs one command in the current folder (locally or over SSH) and shows its output. |
@@ -76,6 +76,19 @@ tree is not affected.
 - CMake 3.16+ and Ninja (or make)
 
 Optional: QtKeychain for Qt 6 on Linux and macOS, so passwords go to the system keyring.
+
+### Quick build
+
+```sh
+./build.sh          # Linux / macOS: release build into build/release  (run | debug | package | clean)
+```
+
+```bat
+build.bat           :: Windows (MinGW from the Qt installer): build\release  (run | debug | dist | msvc [x64|arm64] | store | clean)
+```
+
+`build.bat` expects Qt in `C:\Qt\6.11.1\mingw_64` and OpenSSL in `C:\msys64\mingw64`; override with the
+`QTDIR`, `QTTOOLS` and `OPENSSL_DIR` environment variables (all options are listed at the top of the file).
 
 ### Developing
 

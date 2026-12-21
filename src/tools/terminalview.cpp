@@ -60,6 +60,7 @@ QString TerminalView::titleFor(Kind kind, bool elevated)
     switch (kind) {
     case Cmd: n = QStringLiteral("CMD"); break;
     case PowerShell: n = QStringLiteral("PowerShell"); break;
+    case Shell: n = QFileInfo(qEnvironmentVariable("SHELL", QStringLiteral("sh"))).fileName(); break;
     case Ssh: n = QStringLiteral("SSH"); break;
     }
     return elevated ? n + QStringLiteral(" (admin)") : n;
@@ -81,6 +82,9 @@ void TerminalView::startLocal()
     QStringList args;
     if (m_kind == Cmd) {
         program = qEnvironmentVariable("ComSpec", QStringLiteral("cmd.exe"));
+    } else if (m_kind == Shell) {
+        program = qEnvironmentVariable("SHELL", QStringLiteral("/bin/bash"));
+        args << QStringLiteral("-l"); // как в обычном терминале: с профилем пользователя
     } else {
         program = findPowerShell();
         args << QStringLiteral("-NoLogo");
