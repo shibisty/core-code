@@ -59,6 +59,10 @@ $triplet = "$Arch-windows"
 $cross = $Arch -eq "arm64" -and $env:PROCESSOR_ARCHITECTURE -ne "ARM64"
 if ($cross -and -not $QtHostDir) { Fail "Cross-compiling for ARM64 needs -QtHostDir (x64 Qt of the same version)" }
 if (-not $QtHostDir) { $QtHostDir = $QtDir }
+# CMake reads these inside its own strings: backslashes would be escape sequences ("\a" in D:\a\...)
+$QtDir = $QtDir.Replace('\', '/')
+$QtHostDir = $QtHostDir.Replace('\', '/')
+$Vcpkg = $Vcpkg.Replace('\', '/')
 
 # ---- MSVC environment
 if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
@@ -84,7 +88,7 @@ Invoke-Logged "vcpkg install" { & $vcpkgExe install "libssh2[core,openssl]:$trip
 $build = Join-Path $root "build-msvc-$Arch"
 Step "Release build $Version ($Arch)"
 $cmakeArgs = @("-S", $root, "-B", $build, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
-    "-DCMAKE_TOOLCHAIN_FILE=$Vcpkg\scripts\buildsystems\vcpkg.cmake", "-DVCPKG_TARGET_TRIPLET=$triplet",
+    "-DCMAKE_TOOLCHAIN_FILE=$Vcpkg/scripts/buildsystems/vcpkg.cmake", "-DVCPKG_TARGET_TRIPLET=$triplet",
     "-DCMAKE_PREFIX_PATH=$QtDir", "-DCORECODE_BUNDLED_QSCINTILLA=ON", "-DCORECODE_VERSION=$Version")
 if ($cross) {
     $cmakeArgs += @("-DCMAKE_SYSTEM_NAME=Windows", "-DCMAKE_SYSTEM_PROCESSOR=ARM64", "-DQT_HOST_PATH=$QtHostDir")

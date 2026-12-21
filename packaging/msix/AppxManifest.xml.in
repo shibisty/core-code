@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Core Code package manifest template. scripts\build-store.ps1 fills the @TOKENS@ from store.config.json.
+  Core Code package manifest template. scripts\build-store.ps1 fills the placeholders from store.config.json.
   Desktop app (full trust) packaged as MSIX for the Microsoft Store.
 -->
 <Package
