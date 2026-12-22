@@ -131,6 +131,19 @@ New-Item -ItemType Directory -Force -Path (Join-Path $layout "translations") | O
 Copy-Item (Join-Path $root "translations\*.qm") (Join-Path $layout "translations")
 Get-ChildItem $layout -Recurse -Include *.pdb | Remove-Item -Force -ErrorAction SilentlyContinue
 
+# Optional Authenticode signature: CORECODE_SIGN_PFX (path to a .pfx) and CORECODE_SIGN_PASSWORD.
+# In CI they come from the WINDOWS_CERT_PFX_BASE64 / WINDOWS_CERT_PASSWORD secrets; without them nothing is signed.
+if ($env:CORECODE_SIGN_PFX) {
+    Step "Sign"
+    $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue |
+        Sort-Object FullName | Select-Object -Last 1
+    if (-not $signtool) { Fail "signtool.exe not found (Windows 10/11 SDK)" }
+    $ts = if ($env:CORECODE_SIGN_TIMESTAMP) { $env:CORECODE_SIGN_TIMESTAMP } else { "http://timestamp.digicert.com" }
+    & $signtool.FullName sign /f $env:CORECODE_SIGN_PFX /p $env:CORECODE_SIGN_PASSWORD /fd SHA256 /tr $ts /td SHA256 `
+        /d "Core Code" (Join-Path $layout "SshEditor.exe")
+    if ($LASTEXITCODE -ne 0) { Fail "signtool failed" }
+}
+
 if (-not $NoZip) {
     Step "Zip"
     $zip = Join-Path $out "CoreCode-$Version-windows-$Arch.zip"

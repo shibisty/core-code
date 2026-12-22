@@ -303,7 +303,7 @@ McpServerDialog::McpServerDialog(const McpServerConfig &cfg, QWidget *parent) : 
     hf->addRow(tr("Address:"), m_url);
     m_token = new QLineEdit(cfg.token, httpPage);
     m_token->setEchoMode(QLineEdit::Password);
-    m_token->setPlaceholderText(tr("optional, sent as \u201cAuthorization: Bearer \u2026\u201d"));
+    m_token->setPlaceholderText(tr("optional, sent as “Authorization: Bearer \u2026\u201d"));
     hf->addRow(tr("Token:"), m_token);
     m_pages->addWidget(httpPage);
     m_pages->setCurrentIndex(m_transport->currentIndex());

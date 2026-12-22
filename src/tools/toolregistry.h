@@ -9,7 +9,7 @@ class ToolHost;
 class ToolView;
 
 struct ToolInfo {
-    enum Placement { Tab, Bottom };
+    enum Placement { Tab, Bottom, Side }; // Side — вкладка правой панели (рядом с Claude)
 
     QString id;                 // "command", "git", "terminal", ...
     const char *titleKey;       // ключ для перевода (контекст "Tools")

@@ -1,4 +1,6 @@
 #include "localbackend.h"
+#include <QElapsedTimer>
+#include <QDateTime>
 
 #include <QProcess>
 #include <QProcessEnvironment>
@@ -128,16 +130,31 @@ bool LocalBackend::exec(const QString &workDir, const QString &program, const QS
         return false;
     }
     proc.closeWriteChannel();
-    if (!proc.waitForFinished(60000)) {
-        proc.kill();
-        proc.waitForFinished(2000);
-        m_lastError = QStringLiteral("\"%1\" timed out").arg(program);
-        return false;
+    // Тайм-аут — 60 с без вывода, а не на всю команду: долгий git push/pull
+    // с прогрессом не обрывается, а зависшая программа — да
+    QElapsedTimer idle;
+    idle.start();
+    while (!proc.waitForFinished(500)) {
+        if (proc.state() == QProcess::NotRunning)
+            break;
+        const QByteArray o = proc.readAllStandardOutput();
+        const QByteArray e = proc.readAllStandardError();
+        if (!o.isEmpty() || !e.isEmpty()) {
+            result.out += o;
+            result.err += e;
+            idle.restart();
+        }
+        if (idle.elapsed() > 60000) {
+            proc.kill();
+            proc.waitForFinished(2000);
+            m_lastError = QStringLiteral("\"%1\" timed out (no output for 60 s)").arg(program);
+            return false;
+        }
     }
 
     result.exitCode = proc.exitStatus() == QProcess::NormalExit ? proc.exitCode() : -1;
-    result.out = proc.readAllStandardOutput();
-    result.err = proc.readAllStandardError();
+    result.out += proc.readAllStandardOutput();
+    result.err += proc.readAllStandardError();
     if (result.out.size() > maxBytes) {
         result.out.truncate(maxBytes);
         result.truncated = true;
@@ -156,4 +173,19 @@ bool LocalBackend::rename(const QString &from, const QString &to)
         return false;
     }
     return true;
+}
+
+RemoteStat LocalBackend::stat(const QString &path)
+{
+    RemoteStat st;
+    const QFileInfo fi(path);
+    if (!fi.exists()) {
+        st.notFound = true;
+        m_lastError = QStringLiteral("File not found: %1").arg(path);
+        return st;
+    }
+    st.ok = true;
+    st.size = fi.size();
+    st.mtimeMs = fi.lastModified().toMSecsSinceEpoch();
+    return st;
 }

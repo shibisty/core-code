@@ -607,7 +607,8 @@ const QVector<Tool> &tools()
          json(R"J({"type":"object","properties":{"path":{"type":"string"}},"required":["path"]})J"), Kind::Modify},
         {QStringLiteral("run_command"),
          QStringLiteral("Run a shell command where the files are: cmd.exe for a local folder on Windows, sh otherwise "
-                        "(on an SSH server it runs on the server). Non-interactive, 60 s timeout. "
+                        "(on an SSH server it runs on the server). Non-interactive (no input; prompts fail at once). "
+                        "It is stopped after 60 s without any output, so long builds or tests that print progress may run longer. "
                         "Use it for builds, tests and git commands that change the repository."),
          json(R"J({"type":"object","properties":{"command":{"type":"string"},
                   "cwd":{"type":"string","description":"Working folder; default: folder of the current file"}},

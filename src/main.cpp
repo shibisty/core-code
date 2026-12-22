@@ -71,7 +71,7 @@ static void registerBuiltinTools()
     ToolInfo git;
     git.id = QStringLiteral("git");
     git.titleKey = QT_TRANSLATE_NOOP("Tools", "Git");
-    git.placement = ToolInfo::Tab;
+    git.placement = ToolInfo::Side; // вкладка справа, рядом с Claude
     git.shortcut = QStringLiteral("Ctrl+Shift+G");
     git.create = [](ToolHost *host, QWidget *parent) -> ToolView * { return new GitView(host, parent); };
     ToolRegistry::instance().registerTool(git);

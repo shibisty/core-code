@@ -114,13 +114,13 @@ struct ConPtySession
         const ConPtyApi &api = conpty();
         if (!api.ok()) {
             if (err)
-                *err = L("Встроенный терминал требует Windows 10 версии 1809 или новее.");
+                *err = QCoreApplication::translate("Terminal", "The built-in terminal needs Windows 10 version 1809 or later.");
             return false;
         }
         HANDLE inRead = nullptr, outWrite = nullptr;
         if (!CreatePipe(&inRead, &input, nullptr, 0) || !CreatePipe(&output, &outWrite, nullptr, 0)) {
             if (err)
-                *err = L("Не удалось создать каналы терминала");
+                *err = QCoreApplication::translate("Terminal", "Cannot create the terminal pipes");
             return false;
         }
         const COORD size{SHORT(qMax(2, cols)), SHORT(qMax(2, rows))};
@@ -128,7 +128,7 @@ struct ConPtySession
             CloseHandle(inRead);
             CloseHandle(outWrite);
             if (err)
-                *err = L("Не удалось создать псевдоконсоль");
+                *err = QCoreApplication::translate("Terminal", "Cannot create a pseudo console");
             return false;
         }
         CloseHandle(inRead);
@@ -157,7 +157,7 @@ struct ConPtySession
         DeleteProcThreadAttributeList(attrs);
         if (!ok) {
             if (err)
-                *err = L("Не удалось запустить %1 (код %2)").arg(QString::fromStdWString(cmd)).arg(GetLastError());
+                *err = QCoreApplication::translate("Terminal", "Cannot start %1 (code %2)").arg(QString::fromStdWString(cmd)).arg(GetLastError());
             api.close(hpc);
             hpc = nullptr;
             return false;
@@ -303,7 +303,7 @@ bool PtyProcess::start(const QString &program, const QStringList &args, const QS
     d->pipeCtl = makePipe(base + QStringLiteral("-ctl"), PIPE_ACCESS_OUTBOUND);
     if (d->pipeIn == INVALID_HANDLE_VALUE || d->pipeOut == INVALID_HANDLE_VALUE || d->pipeCtl == INVALID_HANDLE_VALUE) {
         if (err)
-            *err = L("Не удалось создать каналы для терминала администратора");
+            *err = QCoreApplication::translate("Terminal", "Cannot create the pipes for the administrator terminal");
         return false;
     }
 
@@ -323,8 +323,8 @@ bool PtyProcess::start(const QString &program, const QStringList &args, const QS
     sei.nShow = SW_HIDE;
     if (!ShellExecuteExW(&sei) || !sei.hProcess) {
         if (err)
-            *err = GetLastError() == ERROR_CANCELLED ? L("Запуск от имени администратора отменён")
-                                                     : L("Не удалось запустить терминал от имени администратора");
+            *err = GetLastError() == ERROR_CANCELLED ? QCoreApplication::translate("Terminal", "Running as administrator was cancelled")
+                                                     : QCoreApplication::translate("Terminal", "Cannot start the terminal as administrator");
         return false;
     }
     d->helper = sei.hProcess;
@@ -527,7 +527,7 @@ bool PtyProcess::start(const QString &program, const QStringList &args, const QS
 {
     if (elevated) {
         if (err)
-            *err = L("Запуск от имени администратора доступен только в Windows");
+            *err = QCoreApplication::translate("Terminal", "Running as administrator is only available on Windows");
         return false;
     }
     winsize ws{};
@@ -542,7 +542,7 @@ bool PtyProcess::start(const QString &program, const QStringList &args, const QS
     const pid_t pid = forkpty(&d->master, nullptr, nullptr, &ws);
     if (pid < 0) {
         if (err)
-            *err = L("Не удалось создать псевдотерминал");
+            *err = QCoreApplication::translate("Terminal", "Cannot create a pseudo terminal");
         return false;
     }
     if (pid == 0) {

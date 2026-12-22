@@ -489,7 +489,7 @@ void AiChatPage::onFinished(const QJsonObject &assistant, const QString &stopRea
                 calls.append(b);
         }
         if (++m_steps > kMaxSteps) {
-            m_lastError = tr("Too many steps in a row, stopped. Write \u201ccontinue\u201d if needed.");
+            m_lastError = tr("Too many steps in a row, stopped. Write “continue\u201d if needed.");
             QJsonArray results;
             for (const QJsonValue &c : calls)
                 results.append(QJsonObject{{QStringLiteral("type"), QStringLiteral("tool_result")},
@@ -617,8 +617,8 @@ void AiChatPage::render()
 
     if (m_messages.isEmpty() && !m_busy) {
         const AiConfig cfg = AiConfig::load();
-        c.insertHtml(QStringLiteral("<p style=\"color:%1\">%2</p>").arg(muted, esc(tr("Ask about your code: \u201cexplain this function\u201d, \u201cfind where the config is loaded\u201d, "
-                                    "\u201cwhat changed in the last commit?\u201d, \u201cadd error handling to the open file\u201d. "
+        c.insertHtml(QStringLiteral("<p style=\"color:%1\">%2</p>").arg(muted, esc(tr("Ask about your code: “explain this function\u201d, “find where the config is loaded\u201d, "
+                                    "\u201cwhat changed in the last commit?\u201d, “add error handling to the open file\u201d. "
                                     "The assistant sees the open files, the selection and the current connection."))));
         if (cfg.needsKey() && cfg.apiKey.isEmpty()) {
             c.insertBlock();

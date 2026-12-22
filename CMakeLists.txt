@@ -75,6 +75,8 @@ add_executable(SshEditor
     src/core/textcodec.h
     src/core/uizoom.h
     src/core/connecttask.h
+    src/core/backendproxy.h
+    src/core/backendproxy.cpp
     src/core/connecttask.cpp
     src/core/uizoom.cpp
     src/core/textcodec.cpp
@@ -86,6 +88,9 @@ add_executable(SshEditor
     src/tools/commandview.h
     src/tools/commandview.cpp
     src/tools/findinfilesview.h
+    src/tools/diffhighlighter.h
+    src/tools/gitchangesview.h
+    src/tools/gitchangesview.cpp
     src/tools/findinfilesview.cpp
     src/tools/gitclient.h
     src/tools/gitclient.cpp
@@ -136,6 +141,10 @@ add_executable(SshEditor
     src/documents/texteditorview.h
     src/documents/texteditorview.cpp
     src/documents/findbar.h
+    src/documents/textdiff.h
+    src/documents/textdiff.cpp
+    src/documents/diffdialog.h
+    src/documents/diffdialog.cpp
     src/documents/findbar.cpp
     src/documents/imageview.h
     src/documents/imageview.cpp
@@ -146,6 +155,10 @@ add_executable(SshEditor
     src/widgets/filetreepanel.cpp
     src/widgets/accessibilitydialog.h
     src/widgets/connectionindicator.h
+    src/widgets/sidepanel.h
+    src/widgets/tour.h
+    src/widgets/tour.cpp
+    src/widgets/sidepanel.cpp
     src/widgets/connectionindicator.cpp
     src/widgets/accessibilitydialog.cpp
 

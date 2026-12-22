@@ -1,9 +1,16 @@
 #include "gitview.h"
+#include "diffhighlighter.h"
+#include <QTabBar>
+#include <QStackedWidget>
+#include <QSettings>
+#include "gitchangesview.h"
 
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QEvent>
 #include <QFontDatabase>
+#include <QResizeEvent>
+#include <QSplitter>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -21,30 +28,6 @@
 namespace {
 
 // Подсветка unified diff: полупрозрачные цвета читаются и на светлой, и на тёмной теме.
-class DiffHighlighter : public QSyntaxHighlighter
-{
-public:
-    using QSyntaxHighlighter::QSyntaxHighlighter;
-
-protected:
-    void highlightBlock(const QString &text) override
-    {
-        QTextCharFormat f;
-        if (text.startsWith(QLatin1String("+++")) || text.startsWith(QLatin1String("---"))
-            || text.startsWith(QLatin1String("diff ")) || text.startsWith(QLatin1String("index "))) {
-            f.setFontWeight(QFont::Bold);
-        } else if (text.startsWith(QLatin1Char('+'))) {
-            f.setBackground(QColor(46, 160, 67, 70));
-        } else if (text.startsWith(QLatin1Char('-'))) {
-            f.setBackground(QColor(248, 81, 73, 70));
-        } else if (text.startsWith(QLatin1String("@@"))) {
-            f.setForeground(QColor(88, 140, 230));
-        } else {
-            return;
-        }
-        setFormat(0, text.length(), f);
-    }
-};
 
 QString htmlEscape(const QString &s) { return s.toHtmlEscaped(); }
 
@@ -64,12 +47,14 @@ GitView::GitView(ToolHost *host, QWidget *parent) : ToolView(parent), m_host(hos
     m_reload->setText(QStringLiteral("⟳"));
     m_reload->setShortcut(QKeySequence(QStringLiteral("F5")));
     m_branch = new QComboBox(this);
-    m_branch->setMinimumWidth(180);
+    m_branch->setMinimumWidth(120);
     m_search = new QLineEdit(this);
     m_search->setClearButtonEnabled(true);
     m_status = new QLabel(this);
 
     auto *bar = new QHBoxLayout;
+    m_bar = bar;
+    m_bar2 = new QHBoxLayout;
     bar->addWidget(m_back);
     bar->addWidget(m_fwd);
     bar->addWidget(m_branch);
@@ -107,6 +92,7 @@ GitView::GitView(ToolHost *host, QWidget *parent) : ToolView(parent), m_host(hos
     left->addWidget(m_files);
     left->setSizes({140, 160});
     auto *bottom = new QSplitter(Qt::Horizontal, this);
+    m_bottomSplit = bottom;
     bottom->addWidget(left);
     bottom->addWidget(m_diff);
     bottom->setSizes({320, 680});
@@ -115,11 +101,41 @@ GitView::GitView(ToolHost *host, QWidget *parent) : ToolView(parent), m_host(hos
     main->addWidget(bottom);
     main->setSizes({320, 360});
 
-    auto *lay = new QVBoxLayout(this);
+    // История — вторая страница; первая — изменения рабочей копии (запись в git)
+    auto *historyPage = new QWidget(this);
+    auto *lay = new QVBoxLayout(historyPage);
     lay->setContentsMargins(6, 6, 6, 6);
     lay->addLayout(bar);
+    lay->addLayout(m_bar2);
     lay->addWidget(main, 1);
     lay->addWidget(m_status);
+
+    m_changes = new GitChangesView(host, m_git, this);
+    m_pages = new QStackedWidget(this);
+    m_pages->addWidget(m_changes);
+    m_pages->addWidget(historyPage);
+    m_pageBar = new QTabBar(this);
+    m_pageBar->setDocumentMode(true);
+    m_pageBar->setExpanding(false);
+    m_pageBar->setDrawBase(false);
+    m_pageBar->addTab(QString());
+    m_pageBar->addTab(QString());
+    const int page = QSettings().value(QStringLiteral("git/page"), 0).toInt();
+    m_pageBar->setCurrentIndex(qBound(0, page, 1));
+    m_pages->setCurrentIndex(m_pageBar->currentIndex());
+    connect(m_pageBar, &QTabBar::currentChanged, this, [this](int i) {
+        m_pages->setCurrentIndex(i);
+        QSettings().setValue(QStringLiteral("git/page"), i);
+    });
+    connect(m_changes, &GitChangesView::countChanged, this, [this](int) { retranslate(); });
+    connect(m_changes, &GitChangesView::historyChanged, this, [this] { loadRefs(); });
+    connect(m_changes, &GitChangesView::workingTreeChanged, this, [this] { m_host->workingTreeChanged(); });
+
+    auto *outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    outer->setSpacing(0);
+    outer->addWidget(m_pageBar);
+    outer->addWidget(m_pages, 1);
 
     m_selTimer.setSingleShot(true);
     m_selTimer.setInterval(120);
@@ -170,10 +186,17 @@ void GitView::retranslate()
     m_reload->setToolTip(tr("Refresh (F5)"));
     m_search->setPlaceholderText(tr("Search message, @author or commit hash"));
     m_list->setHeaderLabels({tr("Commit"), tr("Author"), tr("Date"), tr("Hash")});
+    if (m_pageBar) {
+        const int n = m_changes ? m_changes->changeCount() : 0;
+        m_pageBar->setTabText(0, n ? tr("Changes (%1)").arg(n) : tr("Changes"));
+        m_pageBar->setTabText(1, tr("History"));
+    }
 }
 
 void GitView::connectionReset()
 {
+    m_changes->clear();
+    m_git->setWorkDir(QString());
     ++m_gen;
     ++m_showGen;
     m_loading = false;
@@ -186,7 +209,26 @@ void GitView::connectionReset()
     m_history.clear();
     m_histPos = -1;
     updateNavButtons();
-    setStatus(tr("Connection changed — press refresh."));
+    // Новое подключение (или переподключение): видна — перечитываем сразу, нет — при показе
+    m_needsRefresh = true;
+    if (isVisible())
+        QTimer::singleShot(0, this, [this] {
+            if (m_needsRefresh && isVisible()) {
+                m_needsRefresh = false;
+                refresh();
+            }
+        });
+    else
+        setStatus(tr("Connection changed — the history reloads when this tab is shown."));
+}
+
+void GitView::showEvent(QShowEvent *e)
+{
+    ToolView::showEvent(e);
+    if (m_needsRefresh) {
+        m_needsRefresh = false;
+        QTimer::singleShot(0, this, &GitView::refresh);
+    }
 }
 
 void GitView::setStatus(const QString &text, bool error)
@@ -206,17 +248,19 @@ void GitView::refresh()
         if (gen != m_gen)
             return;
         if (!ok) {
+            m_changes->clear(m_git->workDir().isEmpty() ? err : tr("%1 — %2").arg(m_git->workDir(), err));
             m_list->clear();
             m_items.clear();
             m_commits.clear();
             m_files->clear();
             m_info->clear();
             m_diff->clear();
-            setStatus(tr("%1 — %2").arg(m_git->workDir(), err), true);
+            setStatus(m_git->workDir().isEmpty() ? err : tr("%1 — %2").arg(m_git->workDir(), err), true);
             return;
         }
         m_git->setWorkDir(top);
         setStatus(tr("Repository: %1").arg(top));
+        m_changes->reload();
         loadRefs();
     });
 }
@@ -315,6 +359,8 @@ void GitView::loadMore(std::function<void()> after)
             it->setText(0, subject);
             it->setText(1, c.author);
             it->setText(2, c.date.toString(QStringLiteral("yyyy-MM-dd HH:mm")));
+            // В узкой панели автора и даты в столбцах нет — они в подсказке
+            it->setToolTip(0, QStringLiteral("%1\n%2 \u00B7 %3").arg(subject, c.author, it->text(2)));
             it->setText(3, c.hash.left(8));
             it->setData(0, Qt::UserRole, c.hash);
             it->setToolTip(0, c.subject);
@@ -474,4 +520,38 @@ void GitView::applyZoom(double factor)
     QFont f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     f.setPointSizeF(qMax(5.0, f.pointSizeF() * factor));
     m_diff->setFont(f);
+    m_changes->setDiffFont(f);
+}
+
+void GitView::resizeEvent(QResizeEvent *e)
+{
+    ToolView::resizeEvent(e);
+    applyResponsiveLayout();
+}
+
+void GitView::applyResponsiveLayout()
+{
+    // Широко (вкладка в центре или раздвинутая панель) — как раньше: сведения
+    // и файлы слева от diff. В боковой панели — всё друг под другом, а в
+    // совсем узкой ещё и без столбцов автора и даты.
+    const int w = width();
+    const int mode = w >= 760 ? 0 : (w >= 480 ? 1 : 2);
+    if (mode == m_layoutMode)
+        return;
+    m_layoutMode = mode;
+    m_bottomSplit->setOrientation(mode == 0 ? Qt::Horizontal : Qt::Vertical);
+    if (mode == 0)
+        m_bottomSplit->setSizes({320, 680});
+    else
+        m_bottomSplit->setSizes({220, 420});
+    // Поиск: в широкой — в одной строке с веткой, в узкой — отдельной строкой
+    m_bar->removeWidget(m_search);
+    m_bar2->removeWidget(m_search);
+    if (mode == 0)
+        m_bar->insertWidget(3, m_search, 1);
+    else
+        m_bar2->addWidget(m_search, 1);
+    m_bar->setStretchFactor(m_branch, mode == 0 ? 0 : 1);
+    m_list->setColumnHidden(1, mode == 2);
+    m_list->setColumnHidden(2, mode == 2);
 }

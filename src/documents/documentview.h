@@ -42,6 +42,16 @@ public:
     virtual bool isDirty() const { return false; }
 
     QString displayPath() const { return m_path; }
+
+    // Каким файл был на сервере при открытии или последнем сохранении:
+    // по нему замечаем, что его изменили снаружи (git pull, коллега, скрипт, ИИ)
+    RemoteStat remoteStamp() const { return m_remoteStamp; }
+    void setRemoteStamp(const RemoteStat &st) { m_remoteStamp = st; m_notifiedStamp = RemoteStat(); }
+    // Изменение, о котором уже сказали (чтобы не повторять каждые 5 секунд)
+    RemoteStat notifiedStamp() const { return m_notifiedStamp; }
+    void setNotifiedStamp(const RemoteStat &st) { m_notifiedStamp = st; }
+    // Перечитать с сервера (вкладка уже открыта); по умолчанию — как при открытии
+    virtual bool reloadFromBackend(FileBackend *backend) { return loadFromBackend(backend, m_path, -1); }
     void setDisplayPath(const QString &path) { m_path = path; } // используется при "Сохранить как"
 
     // Короткие строки для статус-бара; пустая строка = скрыть
@@ -59,4 +69,6 @@ signals:
 
 protected:
     QString m_path;
+    RemoteStat m_remoteStamp;
+    RemoteStat m_notifiedStamp;
 };

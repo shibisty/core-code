@@ -16,7 +16,7 @@
 static QString typeLabel(const QString &typeId)
 {
     if (const BackendTypeInfo *info = BackendRegistry::instance().find(typeId))
-        return info->displayName;
+        return info->title();
     return typeId; // неизвестный тип (например, из будущей версии) — покажем как есть
 }
 

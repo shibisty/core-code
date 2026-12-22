@@ -1,5 +1,9 @@
 #include "texteditorview.h"
 #include "uizoom.h"
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QLabel>
 
 #include <QVBoxLayout>
 #include <QFile>
@@ -140,9 +144,26 @@ TextEditorView::TextEditorView(QWidget *parent) : DocumentView(parent)
 
     m_findBar = new FindBar(m_editor, this);
 
+    // Полоса «файл изменён на сервере» — над редактором, скрыта, пока не нужна
+    m_changeBar = new QFrame(this);
+    m_changeBar->setObjectName(QStringLiteral("changeBar"));
+    // Свои цвета, не из темы: заметна и читается в любой, включая контрастные
+    m_changeBar->setStyleSheet(QStringLiteral(
+        "#changeBar { background:#fff4ce; border-bottom:1px solid #d6b656; }"
+        "#changeBar QLabel { color:#3b2f00; background:transparent; }"
+        "#changeBar QPushButton { color:#1c1c1e; background:#ffffff; border:1px solid #b89b3e; padding:2px 10px; }"
+        "#changeBar QPushButton:hover { background:#fff9e0; }"));
+    auto *barLay = new QHBoxLayout(m_changeBar);
+    barLay->setContentsMargins(8, 4, 8, 4);
+    m_changeLabel = new QLabel(m_changeBar);
+    m_changeLabel->setWordWrap(true);
+    barLay->addWidget(m_changeLabel, 1);
+    m_changeBar->hide();
+
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
+    layout->addWidget(m_changeBar);
     layout->addWidget(m_editor, 1);
     layout->addWidget(m_findBar);
     applyEditorSettings();
@@ -817,4 +838,62 @@ void TextEditorView::applyEditorSettings()
     // Доступность: толще и не мигающий курсор — его легче найти глазами
     m_editor->setCaretWidth(UiZoom::caretWidth());
     m_editor->SendScintilla(QsciScintillaBase::SCI_SETCARETPERIOD, UiZoom::caretBlink() ? 500 : 0);
+}
+
+// ---------------------------------------------------------------------
+// Изменения файла снаружи
+// ---------------------------------------------------------------------
+
+void TextEditorView::showExternalChange(ExternalChange kind)
+{
+    qDeleteAll(m_changeButtons);
+    m_changeButtons.clear();
+    auto *lay = static_cast<QHBoxLayout *>(m_changeBar->layout());
+    auto add = [this, lay](const QString &text, void (TextEditorView::*sig)()) {
+        auto *b = new QPushButton(text, m_changeBar);
+        b->setCursor(Qt::PointingHandCursor);
+        connect(b, &QPushButton::clicked, this, sig);
+        lay->addWidget(b);
+        m_changeButtons << b;
+    };
+    if (kind == ExternalChange::Modified) {
+        m_changeLabel->setText(m_dirty
+            ? tr("<b>This file was changed on the server</b> while you were editing it.")
+            : tr("<b>This file was changed on the server.</b>"));
+        add(tr("Reload"), &TextEditorView::externalReloadRequested);
+        add(tr("Compare\u2026"), &TextEditorView::externalCompareRequested);
+        add(tr("Keep Mine"), &TextEditorView::externalKeepRequested);
+    } else {
+        m_changeLabel->setText(tr("<b>This file was deleted or renamed on the server.</b>"));
+        add(tr("Save to Recreate"), &TextEditorView::externalSaveRequested);
+        add(tr("Close Tab"), &TextEditorView::externalCloseRequested);
+        add(tr("Dismiss"), &TextEditorView::externalKeepRequested);
+    }
+    m_changeBar->show();
+}
+
+void TextEditorView::hideExternalChange()
+{
+    m_changeBar->hide();
+}
+
+QString TextEditorView::editorText() const
+{
+    return m_editor->text();
+}
+
+bool TextEditorView::reloadFromBackend(FileBackend *backend)
+{
+    int line = 0, index = 0;
+    m_editor->getCursorPosition(&line, &index);
+    const int firstVisible = m_editor->firstVisibleLine();
+    const QString encoding = m_encoding;
+    if (!loadFromBackend(backend, m_path, -1))
+        return false;
+    if (encoding != m_encoding) // кодировку выбирали вручную — сохраняем выбор
+        reopenWithEncoding(encoding);
+    m_editor->setFirstVisibleLine(qMin(firstVisible, qMax(0, m_editor->lines() - 1)));
+    m_editor->setCursorPosition(qMin(line, qMax(0, m_editor->lines() - 1)), index);
+    hideExternalChange();
+    return true;
 }

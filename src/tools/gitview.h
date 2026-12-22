@@ -33,6 +33,8 @@ public:
 
 protected:
     void changeEvent(QEvent *e) override;
+    void resizeEvent(QResizeEvent *e) override; // узкая боковая панель — раскладка в столбик
+    void showEvent(QShowEvent *e) override;     // вкладку открыли после смены подключения — перечитать
 
 private:
     void retranslate();
@@ -50,6 +52,9 @@ private:
 
     ToolHost *m_host;
     GitClient *m_git;
+    class GitChangesView *m_changes = nullptr;
+    class QTabBar *m_pageBar = nullptr;       // Changes | History
+    class QStackedWidget *m_pages = nullptr;
 
     QToolButton *m_back;
     QToolButton *m_fwd;
@@ -61,6 +66,12 @@ private:
     QTextBrowser *m_info;
     QTreeWidget *m_files;
     QPlainTextEdit *m_diff;
+    class QSplitter *m_bottomSplit = nullptr;
+    class QHBoxLayout *m_bar = nullptr;
+    class QHBoxLayout *m_bar2 = nullptr; // вторая строка: поиск, когда панель узкая
+    int m_layoutMode = -1;
+    bool m_needsRefresh = false; // 0 — широкая, 1 — средняя, 2 — узкая
+    void applyResponsiveLayout();
 
     QVector<GitCommit> m_commits;
     QHash<QString, QTreeWidgetItem *> m_items;

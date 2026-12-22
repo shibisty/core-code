@@ -6,6 +6,7 @@
 #include <QTemporaryDir>
 
 class QsciScintilla;
+class QFrame;
 class QsciLexer;
 class FindBar;
 
@@ -56,6 +57,20 @@ public:
     static void setZoom(int level);
     void applyEditorSettings();
 
+    // ---- изменения файла снаружи (на сервере)
+    enum class ExternalChange { Modified, Deleted };
+    void showExternalChange(ExternalChange kind); // жёлтая полоса над редактором
+    void hideExternalChange();
+    bool reloadFromBackend(FileBackend *backend) override; // с сохранением строки и прокрутки
+    QString editorText() const;
+
+signals:
+    void externalReloadRequested();
+    void externalCompareRequested();
+    void externalKeepRequested();
+    void externalSaveRequested();
+    void externalCloseRequested();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
@@ -73,4 +88,7 @@ private:
     Theme m_theme;
     QString m_encoding = QStringLiteral("utf-8");
     FindBar *m_findBar = nullptr;
+    QFrame *m_changeBar = nullptr;
+    class QLabel *m_changeLabel = nullptr;
+    QList<class QPushButton *> m_changeButtons;
 };

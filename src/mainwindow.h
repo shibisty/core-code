@@ -43,7 +43,8 @@ public:
     // файлу через аргумент командной строки).
     void openStandaloneLocalFile(const QString &path);
     void restoreSession(); // прошлая сессия: подключение, области, панели и вкладки
-    void showFirstRunSetupIfNeeded(); // окно доступности при первом запуске
+    void showFirstRunSetupIfNeeded(); // окно доступности и экскурсия при первом запуске
+    void startTour();                 // Help → Quick Tour
 
 signals:
     void reconnectFinished(bool ok); // фоновое переподключение закончилось (успех или сдались)
@@ -116,6 +117,7 @@ private:
     void reconnectAttempt();
     void onReconnectResult(int generation, FileBackend *backend, const QString &error);
     void cancelReconnect();
+    bool userCancelled() const; // последнюю операцию подключения отменили кнопкой Cancel
     void updateConnIndicator(const QString &detail = QString()); // по текущему состоянию подключения
     void showConnectionMenu(const QPoint &globalPos);
     QString connectionAddress() const;  // user@host:port или путь — подсказка индикатора
@@ -155,6 +157,22 @@ private:
     // операцию, например не переключать подключение).
     bool closeAllTabs();
     bool saveAll();                            // false — какой-то файл не сохранился
+    bool saveView(DocumentView *view);         // с проверкой «изменён на сервере после открытия»
+
+    // --- Изменения открытых файлов снаружи (на сервере) ---
+    void watchView(DocumentView *view);        // сигналы полосы, отметка времени после открытия
+    void stampView(DocumentView *view);        // запомнить, каким файл сейчас на сервере (в фоне)
+    void checkView(DocumentView *view);        // сравнить с сервером (в фоне)
+    void checkVisibleViews();                  // по таймеру: вкладки на виду
+    void checkAllViews();                      // окно стало активным
+    void onRemoteStat(DocumentView *view, const RemoteStat &st);
+    void reloadView(DocumentView *view);
+    int compareWithServer(class TextEditorView *view, bool offerChoices); // DiffDialog::Choice
+    bool confirmOverwrite(DocumentView *view); // перед сохранением: на сервере уже другая версия?
+    QTimer *m_changeTimer = nullptr;
+    void flashStatus(const QString &text, int ms = 4000); // сообщение в строке состояния на время
+    QLabel *m_flashLabel = nullptr;
+    QTimer *m_flashTimer = nullptr;
     void saveSession();
     void activateBackend(FileBackend *backend, const ConnectionProfile &profile,
                          const QString &root, const QString &displayName);
@@ -181,6 +199,7 @@ private:
     void aiFileChanged(const QString &path) override;
     void openPathFromChat(const QString &localPath);
     void openFileAt(const QString &path, int line) override { aiOpenFile(path, line); }
+    void workingTreeChanged() override; // git pull/checkout/discard: дерево и открытые вкладки
 
     // --- Поиск, кодировка, шрифт ---
     class TextEditorView *currentTextView() const;
@@ -207,11 +226,14 @@ private:
     QString m_themeId = QStringLiteral("system");
     Theme m_currentTheme;
     QTranslator *m_translator = nullptr;
+    QTranslator *m_qtTranslator = nullptr; // стандартные кнопки и диалоги Qt (OK, Отмена, Закрыть…)
 
     FileTreePanel *m_treePanel;
     QSplitter *m_splitter = nullptr;           // дерево | рабочие области | чат
     QStackedWidget *m_stack = nullptr;         // по одной странице на рабочую область
-    ChatPanel *m_chatPanel = nullptr;          // правый сайдбар под чат с LLM
+    ChatPanel *m_chatPanel = nullptr;          // чат с LLM — вкладка правой панели
+    class SidePanel *m_rightPanel = nullptr;   // правая панель: Claude, Git…
+    void showRightPanel(const QString &pageId); // показать панель и открыть вкладку
     WorkspaceDock *m_dock = nullptr;           // плитки областей внизу окна
     QList<Workspace *> m_workspaces;
     Workspace *m_ws = nullptr;                 // текущая область

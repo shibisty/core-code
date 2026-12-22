@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 #include <QVector>
 #include <functional>
@@ -8,7 +9,9 @@
 // Метаданные одного зарегистрированного типа подключения.
 struct BackendTypeInfo {
     QString id;           // "local", "ssh", "ftp", в будущем "s3", "git", ...
-    QString displayName;  // видимое пользователю имя в выпадающем списке
+    QString displayName;  // видимое пользователю имя (английский исходник: регистрация идёт до выбора языка)
+    // Имя на текущем языке интерфейса
+    QString title() const { return QCoreApplication::translate("QObject", displayName.toUtf8().constData()); }
     std::function<FileBackend *()> create; // фабрика — создаёт НЕ подключённый экземпляр
 };
 

@@ -1,4 +1,5 @@
 #include "connectionprofile.h"
+#include <QCoreApplication>
 
 #include <QSettings>
 #include <QXmlStreamReader>
@@ -124,7 +125,7 @@ QVector<ConnectionProfile> ConnectionStore::importFromFileZillaXml(const QString
 
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        if (errorOut) *errorOut = QStringLiteral("Не удалось открыть файл %1").arg(filePath);
+        if (errorOut) *errorOut = QCoreApplication::translate("Connections", "Cannot open file %1").arg(filePath);
         return result;
     }
 
@@ -182,13 +183,13 @@ QVector<ConnectionProfile> ConnectionStore::importFromFileZillaXml(const QString
 
     if (xml.hasError()) {
         if (errorOut)
-            *errorOut = QStringLiteral("Ошибка разбора XML: %1 (строка %2)")
+            *errorOut = QCoreApplication::translate("Connections", "XML error: %1 (line %2)")
                             .arg(xml.errorString()).arg(xml.lineNumber());
         return QVector<ConnectionProfile>();
     }
 
     if (result.isEmpty() && errorOut)
-        *errorOut = "В файле не найдено ни одного подключения (<Server>...</Server>)";
+        *errorOut = QCoreApplication::translate("Connections", "No connections (<Server>...</Server>) were found in the file");
 
     return result;
 }
@@ -202,7 +203,7 @@ QVector<ConnectionProfile> ConnectionStore::importFromPuttyRegistry(QString *err
 
     if (sessionKeys.isEmpty()) {
         if (errorOut)
-            *errorOut = "В реестре не найдено ни одной сохранённой сессии PuTTY.";
+            *errorOut = QCoreApplication::translate("Connections", "No saved PuTTY sessions were found in the registry.");
         return result;
     }
 
@@ -228,7 +229,7 @@ QVector<ConnectionProfile> ConnectionStore::importFromPuttyRegistry(QString *err
     }
 #else
     if (errorOut)
-        *errorOut = "Импорт из PuTTY доступен только на Windows (сессии PuTTY хранятся в реестре).";
+        *errorOut = QCoreApplication::translate("Connections", "Import from PuTTY is only available on Windows (PuTTY keeps its sessions in the registry).");
 #endif
     return result;
 }
@@ -239,7 +240,7 @@ bool ConnectionStore::exportToFileZillaXml(const QVector<ConnectionProfile> &pro
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         if (errorOut)
-            *errorOut = QStringLiteral("Не удалось создать файл %1").arg(filePath);
+            *errorOut = QCoreApplication::translate("Connections", "Cannot create file %1").arg(filePath);
         return false;
     }
 
@@ -288,7 +289,7 @@ bool ConnectionStore::exportToFileZillaXml(const QVector<ConnectionProfile> &pro
     file.close();
 
     if (exported == 0 && errorOut)
-        *errorOut = "Нет подходящих подключений для экспорта (профили Local Folder в FileZilla не экспортируются).";
+        *errorOut = QCoreApplication::translate("Connections", "There are no connections to export (Local Folder profiles are not exported to FileZilla).");
 
     return exported > 0;
 }
@@ -317,12 +318,12 @@ bool ConnectionStore::exportToPuttyRegistry(const QVector<ConnectionProfile> &pr
     reg.sync();
 
     if (exported == 0 && errorOut)
-        *errorOut = "Нет SSH-подключений для экспорта в PuTTY (FTP и Local профили пропускаются).";
+        *errorOut = QCoreApplication::translate("Connections", "There are no SSH connections to export to PuTTY (FTP and Local profiles are skipped).");
 
     return exported > 0;
 #else
     if (errorOut)
-        *errorOut = "Экспорт в PuTTY доступен только на Windows.";
+        *errorOut = QCoreApplication::translate("Connections", "Export to PuTTY is only available on Windows.");
     return false;
 #endif
 }

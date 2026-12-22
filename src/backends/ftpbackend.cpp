@@ -1,6 +1,13 @@
 #include "ftpbackend.h"
 
 #include <QTcpSocket>
+#include <QDateTime>
+#include <QTimeZone>
+#ifdef _WIN32
+#include <winsock2.h>
+#else
+#include <sys/socket.h>
+#endif
 #include <QCoreApplication>
 #include <QThread>
 #include <QFile>
@@ -45,17 +52,17 @@ int FtpBackend::readResponse(QString *responseText)
 int FtpBackend::sendCommand(const QString &cmd, QString *responseText)
 {
     if (!m_control || m_control->state() != QAbstractSocket::ConnectedState) {
-        m_lastError = "Нет активного FTP-соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active FTP connection");
         return 0;
     }
     m_control->write(cmd.toUtf8() + "\r\n");
     if (!m_control->waitForBytesWritten(15000)) {
-        m_lastError = "Таймаут отправки команды FTP";
+        m_lastError = QCoreApplication::translate("Backend", "Timed out sending an FTP command");
         return 0;
     }
     int code = readResponse(responseText);
     if (code == 0)
-        m_lastError = "Таймаут ответа FTP-сервера";
+        m_lastError = QCoreApplication::translate("Backend", "The FTP server did not reply in time");
     return code;
 }
 
@@ -78,7 +85,7 @@ bool FtpBackend::connectToHost(const QString &host, int port, const QString &use
     }
     if (!connected) {
         m_lastError = connectCancelled() ? QStringLiteral("Cancelled")
-                                         : QStringLiteral("Не удалось подключиться к %1:%2: %3").arg(host).arg(port).arg(m_control->errorString());
+                                         : QCoreApplication::translate("Backend", "Cannot connect to %1:%2: %3").arg(host).arg(port).arg(m_control->errorString());
         delete m_control;
         m_control = nullptr;
         return false;
@@ -87,7 +94,7 @@ bool FtpBackend::connectToHost(const QString &host, int port, const QString &use
     QString resp;
     int code = readResponse(&resp); // приветственный баннер, обычно 220
     if (code != 220) {
-        m_lastError = QStringLiteral("FTP-сервер не поприветствовал: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "The FTP server sent no greeting: %1").arg(resp);
         disconnectBackend();
         return false;
     }
@@ -97,25 +104,70 @@ bool FtpBackend::connectToHost(const QString &host, int port, const QString &use
     if (code == 331) {
         code = sendCommand("PASS " + password, &resp);
         if (code != 230) {
-            m_lastError = QStringLiteral("Ошибка аутентификации: %1").arg(resp);
+            m_lastError = QCoreApplication::translate("Backend", "Authentication failed: %1").arg(resp);
             disconnectBackend();
             return false;
         }
     } else if (code != 230) {
-        m_lastError = QStringLiteral("Ошибка USER: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "USER failed: %1").arg(resp);
         disconnectBackend();
         return false;
     }
 
     code = sendCommand("TYPE I", &resp); // двоичный режим передачи
     if (code != 200) {
-        m_lastError = QStringLiteral("Не удалось переключиться в двоичный режим: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot switch to binary mode: %1").arg(resp);
         disconnectBackend();
         return false;
     }
 
     m_connected = true;
     return true;
+}
+
+RemoteStat FtpBackend::stat(const QString &path)
+{
+    // MDTM — время изменения (213 YYYYMMDDHHMMSS), SIZE — размер; 550 — нет файла
+    RemoteStat st;
+    if (!m_connected) {
+        m_lastError = QStringLiteral("Not connected");
+        return st;
+    }
+    QString resp;
+    int code = sendCommand(QStringLiteral("MDTM ") + path, &resp);
+    if (code == 550) {
+        st.notFound = true;
+        m_lastError = resp;
+        return st;
+    }
+    if (code != 213) {
+        m_lastError = QStringLiteral("MDTM: %1").arg(resp);
+        return st;
+    }
+    const QString stamp = resp.mid(4).trimmed().left(14);
+    QDateTime dt = QDateTime::fromString(stamp, QStringLiteral("yyyyMMddHHmmss"));
+    dt.setTimeZone(QTimeZone::utc());
+    st.mtimeMs = dt.isValid() ? dt.toMSecsSinceEpoch() : 0;
+    code = sendCommand(QStringLiteral("SIZE ") + path, &resp);
+    st.size = code == 213 ? resp.mid(4).trimmed().toLongLong() : -1;
+    st.ok = true;
+    return st;
+}
+
+void FtpBackend::abortOperation()
+{
+    // QTcpSocket живёт в потоке ввода-вывода — закрываем системный сокет напрямую,
+    // ожидание waitFor…() там сразу закончится ошибкой
+    if (m_control) {
+        const qintptr fd = m_control->socketDescriptor();
+        if (fd != -1) {
+#ifdef _WIN32
+            ::shutdown(SOCKET(fd), SD_BOTH);
+#else
+            ::shutdown(int(fd), SHUT_RDWR);
+#endif
+        }
+    }
 }
 
 void FtpBackend::moveToThreadHook(QThread *t)
@@ -143,14 +195,14 @@ QTcpSocket *FtpBackend::openPassiveDataConnection()
     QString resp;
     int code = sendCommand("PASV", &resp);
     if (code != 227) {
-        m_lastError = QStringLiteral("PASV не удалась: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "PASV failed: %1").arg(resp);
         return nullptr;
     }
 
     static const QRegularExpression re("\\((\\d+),(\\d+),(\\d+),(\\d+),(\\d+),(\\d+)\\)");
     auto m = re.match(resp);
     if (!m.hasMatch()) {
-        m_lastError = "Не удалось разобрать ответ PASV: " + resp;
+        m_lastError = QCoreApplication::translate("Backend", "Cannot parse the PASV reply: %1").arg(resp);
         return nullptr;
     }
 
@@ -160,7 +212,7 @@ QTcpSocket *FtpBackend::openPassiveDataConnection()
     auto *data = new QTcpSocket();
     data->connectToHost(ip, port);
     if (!data->waitForConnected(15000)) {
-        m_lastError = QStringLiteral("Не удалось открыть data-соединение %1:%2").arg(ip).arg(port);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot open the data connection %1:%2").arg(ip).arg(port);
         delete data;
         return nullptr;
     }
@@ -210,7 +262,7 @@ bool FtpBackend::listDir(const QString &path, QVector<FileEntry> &out)
     QString resp;
     int code = sendCommand("LIST " + path, &resp);
     if (code != 150 && code != 125) {
-        m_lastError = QStringLiteral("LIST не удалась: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "LIST failed: %1").arg(resp);
         delete data;
         return false;
     }
@@ -243,14 +295,14 @@ bool FtpBackend::downloadFile(const QString &remotePath, const QString &localPat
     QString resp;
     int code = sendCommand("RETR " + remotePath, &resp);
     if (code != 150 && code != 125) {
-        m_lastError = QStringLiteral("RETR не удалась: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "RETR failed: %1").arg(resp);
         delete data;
         return false;
     }
 
     QFile local(localPath);
     if (!local.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        m_lastError = QStringLiteral("Не удалось создать локальный файл %1").arg(localPath);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot create local file %1").arg(localPath);
         data->abort();
         delete data;
         return false;
@@ -267,7 +319,7 @@ bool FtpBackend::downloadFile(const QString &remotePath, const QString &localPat
             QByteArray chunk = data->readAll();
             if (local.write(chunk) != chunk.size()) {
                 ok = false;
-                m_lastError = "Не удалось записать на локальный диск";
+                m_lastError = QCoreApplication::translate("Backend", "Cannot write to the local disk");
                 break;
             }
             totalDone += chunk.size();
@@ -277,7 +329,7 @@ bool FtpBackend::downloadFile(const QString &remotePath, const QString &localPat
         if (onCancelRequested && onCancelRequested()) {
             cancelled = true;
             ok = false;
-            m_lastError = "Отменено пользователем";
+            m_lastError = QCoreApplication::translate("Backend", "Cancelled by the user");
             break;
         }
     }
@@ -308,7 +360,7 @@ bool FtpBackend::uploadFile(const QString &localPath, const QString &remotePath,
 {
     QFile local(localPath);
     if (!local.open(QIODevice::ReadOnly)) {
-        m_lastError = QStringLiteral("Не удалось открыть локальный файл %1").arg(localPath);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot open local file %1").arg(localPath);
         return false;
     }
 
@@ -319,7 +371,7 @@ bool FtpBackend::uploadFile(const QString &localPath, const QString &remotePath,
     QString resp;
     int code = sendCommand("STOR " + remotePath, &resp);
     if (code != 150 && code != 125) {
-        m_lastError = QStringLiteral("STOR не удалась: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "STOR failed: %1").arg(resp);
         delete data;
         return false;
     }
@@ -332,7 +384,7 @@ bool FtpBackend::uploadFile(const QString &localPath, const QString &remotePath,
         qint64 written = data->write(chunk);
         if (written != chunk.size() || !data->waitForBytesWritten(15000)) {
             ok = false;
-            m_lastError = "Ошибка записи в data-соединение";
+            m_lastError = QCoreApplication::translate("Backend", "Error writing to the data connection");
             break;
         }
         totalDone += chunk.size();
@@ -341,7 +393,7 @@ bool FtpBackend::uploadFile(const QString &localPath, const QString &remotePath,
         if (onCancelRequested && onCancelRequested()) {
             cancelled = true;
             ok = false;
-            m_lastError = "Отменено пользователем";
+            m_lastError = QCoreApplication::translate("Backend", "Cancelled by the user");
             break;
         }
     }
@@ -368,7 +420,7 @@ bool FtpBackend::createEmptyFile(const QString &path)
     QString resp;
     int code = sendCommand("STOR " + path, &resp);
     if (code != 150 && code != 125) {
-        m_lastError = QStringLiteral("Не удалось создать файл: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot create file: %1").arg(resp);
         delete data;
         return false;
     }
@@ -387,7 +439,7 @@ bool FtpBackend::removeFile(const QString &path)
     QString resp;
     int code = sendCommand("DELE " + path, &resp);
     if (code != 250) {
-        m_lastError = QStringLiteral("Не удалось удалить файл: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot delete file: %1").arg(resp);
         return false;
     }
     return true;
@@ -398,7 +450,7 @@ bool FtpBackend::createDir(const QString &path)
     QString resp;
     int code = sendCommand("MKD " + path, &resp);
     if (code != 257) {
-        m_lastError = QStringLiteral("Не удалось создать папку: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot create folder: %1").arg(resp);
         return false;
     }
     return true;
@@ -428,7 +480,7 @@ bool FtpBackend::removeDirRecursive(const QString &path)
     QString resp;
     int code = sendCommand("RMD " + path, &resp);
     if (code != 250) {
-        m_lastError = QStringLiteral("Не удалось удалить папку: %1").arg(resp);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot delete folder: %1").arg(resp);
         return false;
     }
     return true;

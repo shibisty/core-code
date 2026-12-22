@@ -20,6 +20,11 @@
 #include "backendworker.h"
 #include "toolregistry.h"
 #include "findinfilesview.h"
+#include "textdiff.h"
+#include "diffdialog.h"
+#include "backendproxy.h"
+#include "sidepanel.h"
+#include "tour.h"
 #include "connectionindicator.h"
 #include "connecttask.h"
 #include "accessibilitydialog.h"
@@ -36,6 +41,9 @@
 #include <QWheelEvent>
 #include <QSignalBlocker>
 #include <QClipboard>
+#include <QLibraryInfo>
+#include <QTemporaryDir>
+#include <QPushButton>
 #include <algorithm>
 #include <functional>
 #include <QDirIterator>
@@ -112,6 +120,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     connect(m_keepAliveTimer, &QTimer::timeout, this, &MainWindow::onKeepAlive);
     m_keepAliveTimer->start();
 
+    // Открытые файлы могли изменить на сервере (git pull, коллега, скрипт, Claude Code через MCP):
+    // вкладки на виду проверяем раз в 5 с, все — когда окно снова становится активным
+    m_changeTimer = new QTimer(this);
+    m_changeTimer->setInterval(5000);
+    connect(m_changeTimer, &QTimer::timeout, this, &MainWindow::checkVisibleViews);
+    m_changeTimer->start();
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState st) {
+        if (st == Qt::ApplicationActive)
+            checkAllViews();
+    });
+
+    BackendProxy::setDialogParent(this); // окно «Reading folder… [Cancel]» для долгих операций
     AiTools::setHost(this); // инструменты чата видят этот редактор
     McpManager::instance()->reload(); // MCP-серверы для чата запускаются в фоне
     if (McpServer::enabled())
@@ -127,9 +147,9 @@ MainWindow::~MainWindow()
 {
     saveSession(); // closeEvent мог не прийти (выход из приложения иначе, чем закрытием окна)
     QSettings s;
-    if (!m_chatPanel->isHidden())
+    if (!m_rightPanel->isHidden())
         s.setValue("ui/mainSplitter", m_splitter->saveState()); // скрытая панель дала бы нулевую ширину
-    s.setValue("ui/chatVisible", !m_chatPanel->isHidden());
+    s.setValue("ui/chatVisible", !m_rightPanel->isHidden());
     AiTools::setHost(nullptr);
     delete m_toolWorker;
     delete m_backend;
@@ -167,14 +187,33 @@ void MainWindow::buildUi()
     m_centerSplit->setHandleWidth(4);
     m_centerSplit->setChildrenCollapsible(false);
 
-    // Правый сайдбар под чат с LLM (пока пустая выделенная область).
-    m_chatPanel = new ChatPanel(this);
+    // Правая панель с вкладками: Claude (чат) и Git (создаётся при первом открытии)
+    m_rightPanel = new SidePanel(this);
+    m_chatPanel = new ChatPanel(m_rightPanel);
     connect(m_chatPanel, &ChatPanel::openPathRequested, this, &MainWindow::openPathFromChat);
+    m_rightPanel->addPage(QStringLiteral("chat"), QStringLiteral("Claude"), m_chatPanel);
+    for (const ToolInfo &ti : ToolRegistry::instance().all()) {
+        if (ti.placement != ToolInfo::Side)
+            continue;
+        m_rightPanel->addLazyPage(ti.id, QCoreApplication::translate("Tools", ti.titleKey), [this, id = ti.id]() -> QWidget * {
+            const ToolInfo *info = ToolRegistry::instance().find(id);
+            ToolView *view = info ? info->create(this, m_rightPanel) : nullptr;
+            if (!view)
+                return nullptr;
+            view->applyTheme(m_currentTheme);
+            connect(view, &DocumentView::statusChanged, this, &MainWindow::updateStatusBar);
+            QTimer::singleShot(0, this, [this] { applyAreaZoom(UiZoom::Chat); });
+            return view;
+        });
+    }
+    connect(m_rightPanel, &SidePanel::currentChanged, this, [](const QString &id) {
+        QSettings().setValue("ui/rightTab", id);
+    });
 
     m_splitter = new QSplitter(this);
     m_splitter->addWidget(m_treePanel);
     m_splitter->addWidget(m_centerSplit);
-    m_splitter->addWidget(m_chatPanel);
+    m_splitter->addWidget(m_rightPanel);
     m_splitter->setStretchFactor(0, 0);
     m_splitter->setStretchFactor(1, 1);
     m_splitter->setStretchFactor(2, 0);
@@ -186,7 +225,10 @@ void MainWindow::buildUi()
         const QByteArray saved = st.value("ui/mainSplitter").toByteArray();
         if (!saved.isEmpty())
             m_splitter->restoreState(saved);
-        m_chatPanel->setVisible(st.value("ui/chatVisible", true).toBool());
+        m_rightPanel->setVisible(st.value("ui/chatVisible", true).toBool());
+        const QString tab = st.value("ui/rightTab", "chat").toString();
+        if (tab != QLatin1String("chat")) // Git и др. — после построения окна (нужна тема, подключение)
+            QTimer::singleShot(0, this, [this, tab] { m_rightPanel->setCurrent(tab); });
     }
 
     // Переключатель рабочих областей внизу окна — как в Explorer
@@ -218,6 +260,15 @@ void MainWindow::buildUi()
     m_connIndicator = new ConnectionIndicator(this);
     connect(m_connIndicator, &ConnectionIndicator::clicked, this, &MainWindow::showConnectionMenu);
     statusBar()->addWidget(m_connIndicator);
+    // Короткие сообщения («Saved», «reloaded») — рядом с индикатором, не вместо него:
+    // QStatusBar::showMessage() прятал бы индикатор подключения
+    m_flashLabel = new QLabel(this);
+    m_flashLabel->setContentsMargins(8, 0, 8, 0);
+    m_flashLabel->hide();
+    statusBar()->addWidget(m_flashLabel);
+    m_flashTimer = new QTimer(this);
+    m_flashTimer->setSingleShot(true);
+    connect(m_flashTimer, &QTimer::timeout, m_flashLabel, &QLabel::hide);
     statusBar()->addWidget(m_statusLenLines, 1);
     statusBar()->addWidget(m_statusLnCol, 1);
     statusBar()->addPermanentWidget(m_statusCharsetEol);
@@ -264,6 +315,11 @@ void MainWindow::buildActions()
     actRestore->setCheckable(true);
     actRestore->setChecked(QSettings().value(QStringLiteral("session/restore"), true).toBool());
     connect(actRestore, &QAction::toggled, this, [](bool on) { QSettings().setValue(QStringLiteral("session/restore"), on); });
+    QAction *actAutoReload = fileMenu->addAction(tr("Reload Unedited Files Changed on Server"));
+    actAutoReload->setCheckable(true);
+    actAutoReload->setChecked(QSettings().value(QStringLiteral("editor/autoReload"), true).toBool());
+    actAutoReload->setToolTip(tr("Tabs without unsaved changes reload by themselves; tabs with changes show a notice"));
+    connect(actAutoReload, &QAction::toggled, this, [](bool on) { QSettings().setValue(QStringLiteral("editor/autoReload"), on); });
     fileMenu->addSeparator();
 
     auto *importMenu = fileMenu->addMenu(tr("Import"));
@@ -323,15 +379,19 @@ void MainWindow::buildActions()
     viewMenu->addAction(tr("Editor Font…"), this, &MainWindow::chooseEditorFont);
     viewMenu->addAction(tr("Accessibility && Appearance…"), this, [this] { showAccessibilityDialog(false); });
     viewMenu->addSeparator();
-    m_actChat = viewMenu->addAction(tr("Chat Panel"));
+    m_actChat = viewMenu->addAction(tr("Right Panel"));
     m_actChat->setCheckable(true);
-    m_actChat->setChecked(!m_chatPanel->isHidden());
-    m_actChat->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+L")));
+    m_actChat->setChecked(!m_rightPanel->isHidden());
     connect(m_actChat, &QAction::toggled, this, [this](bool on) {
-        m_chatPanel->setVisible(on);
-        if (on)
-            m_chatPanel->focusInput();
+        m_rightPanel->setVisible(on);
         QSettings().setValue("ui/chatVisible", on);
+    });
+    // Ctrl+Shift+L — к чату (открыть панель, вкладку Claude, поле ввода)
+    QAction *actClaude = viewMenu->addAction(tr("Claude Chat"));
+    actClaude->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+L")));
+    connect(actClaude, &QAction::triggered, this, [this] {
+        showRightPanel(QStringLiteral("chat"));
+        m_chatPanel->focusInput();
     });
     m_actBottom = viewMenu->addAction(tr("Bottom Panel"));
     m_actBottom->setCheckable(true);
@@ -377,6 +437,17 @@ void MainWindow::buildActions()
     }
 
     buildLanguageMenu(menuBar());
+
+    auto *helpMenu = menuBar()->addMenu(tr("Help"));
+    helpMenu->addAction(tr("Quick Tour"), this, &MainWindow::startTour);
+    helpMenu->addAction(tr("Accessibility && Appearance…"), this, [this] { showAccessibilityDialog(false); });
+    helpMenu->addSeparator();
+    helpMenu->addAction(tr("About Core Code"), this, [this] {
+        QMessageBox::about(this, tr("About Core Code"),
+            tr("<h3>Core Code %1</h3><p>An editor for code on your servers: SSH/SFTP, FTP or a local folder, "
+               "with Git, terminals and Claude.</p><p><a href=\"https://github.com/shibisty/core-code\">"
+               "github.com/shibisty/core-code</a></p>").arg(QApplication::applicationVersion()));
+    });
 
     auto *toolbar = addToolBar(tr("Main"));
     m_toolbar = toolbar; // при retranslateUi() старый нужно будет удалить перед пересозданием
@@ -496,6 +567,13 @@ bool MainWindow::withReconnect(const std::function<bool()> &op)
         return false;
     if (op())
         return true;
+    if (userCancelled()) {
+        // Cancel закрыл соединение посреди операции — повторять не надо,
+        // а соединение восстановим в фоне к следующему действию
+        if (m_backend && !m_backend->isConnected())
+            startReconnect();
+        return false;
+    }
     if (m_backend && m_backend->isConnected())
         return false; // обычная ошибка (нет файла, нет прав…) — её уже показали
     if (!ensureConnected())
@@ -553,7 +631,7 @@ void MainWindow::onReconnectResult(int generation, FileBackend *backend, const Q
     }
     if (backend) {
         FileBackend *old = m_backend;
-        m_backend = backend;
+        m_backend = new BackendProxy(backend); // вызовы — в своём потоке, окно не замирает
         delete old; // мёртвое соединение: прощаться с сервером не пытается
         m_reconnecting = false;
         m_reconnectTry = 0;
@@ -564,7 +642,7 @@ void MainWindow::onReconnectResult(int generation, FileBackend *backend, const Q
         m_treePanel->expandPaths(open.isEmpty() ? QStringList{m_remoteRoot} : open); // как было до обрыва
         setConnectedState(true);
         updateWindowTitle();
-        statusBar()->showMessage(tr("Reconnected to %1").arg(m_connectionDisplayName), 4000);
+        flashStatus(tr("Reconnected to %1").arg(m_connectionDisplayName), 4000);
         emit reconnectFinished(true);
         return;
     }
@@ -622,7 +700,7 @@ void MainWindow::updateConnIndicator(const QString &detail)
     if (!m_connIndicator)
         return;
     const BackendTypeInfo *info = BackendRegistry::instance().find(m_currentProfile.type);
-    const QString type = info ? info->displayName : m_currentProfile.type;
+    const QString type = info ? info->title() : m_currentProfile.type;
     if (m_reconnecting) {
         m_connIndicator->setDetail(detail);
     } else if (m_backend && m_backend->isConnected()) {
@@ -668,8 +746,18 @@ void MainWindow::onKeepAlive()
         startReconnect(); // заметили обрыв, пока окно простаивало — чиним в фоне
 }
 
+bool MainWindow::userCancelled() const
+{
+    auto *p = dynamic_cast<BackendProxy *>(m_backend);
+    return p && p->lastCallCancelled();
+}
+
 void MainWindow::onTreeBackendDisconnected()
 {
+    if (userCancelled()) { // чтение папки отменили — не переспрашивать, а тихо переподключиться
+        startReconnect();
+        return;
+    }
     if (ensureConnected())
         m_treePanel->refresh();
 }
@@ -737,7 +825,7 @@ void MainWindow::activateBackend(FileBackend *backend, const ConnectionProfile &
         delete m_backend;
     }
     cancelReconnect();
-    m_backend = backend;
+    m_backend = new BackendProxy(backend); // вызовы — в своём потоке, окно не замирает
     m_remoteRoot = root;
     m_currentProfile = profile; // запоминаем для реконнекта, если соединение потом оборвётся
     resetToolConnection();
@@ -795,7 +883,7 @@ void MainWindow::openStandaloneLocalFile(const QString &path)
         return;
     }
 
-    m_backend = backend;
+    m_backend = new BackendProxy(backend);
     m_remoteRoot = folder;
     m_connectionDisplayName = folder;
     m_currentProfile = ConnectionProfile();
@@ -887,6 +975,7 @@ void MainWindow::openFile(const QString &path, qint64 sizeHint)
 
     connect(view, &DocumentView::statusChanged, this, &MainWindow::updateStatusBar);
     connect(view, &DocumentView::dirtyChanged, this, [this, view](bool) { updateTabTitle(view); });
+    watchView(view);
 
     int idx = pane->addTab(view, QFileInfo(path).fileName());
     pane->setTabToolTip(idx, path);
@@ -911,6 +1000,7 @@ void MainWindow::openFileAsHex(const QString &path, qint64 sizeHint)
     }
 
     connect(view, &DocumentView::statusChanged, this, &MainWindow::updateStatusBar);
+    watchView(view);
 
     int idx = pane->addTab(view, tr("%1 (Hex)").arg(QFileInfo(path).fileName()));
     pane->setTabToolTip(idx, path);
@@ -938,6 +1028,8 @@ void MainWindow::onTabChanged(int index)
 {
     Q_UNUSED(index);
     updateStatusBar();
+    if (DocumentView *v = currentView())
+        checkView(v); // перешли на вкладку — не изменился ли файл, пока она была скрыта
 }
 
 void MainWindow::closeTab(Pane *pane, int index)
@@ -1060,11 +1152,22 @@ void MainWindow::onSave()
         return;
     }
 
-    if (withReconnect([&] { return view->saveToBackend(m_backend, view->displayPath()); })) {
-        updateTabTitle(view);
-        updateStatusBar();
-        statusBar()->showMessage(tr("Saved: %1").arg(view->displayPath()), 3000);
-    }
+    if (saveView(view))
+        flashStatus(tr("Saved: %1").arg(view->displayPath()), 3000);
+}
+
+bool MainWindow::saveView(DocumentView *view)
+{
+    if (!confirmOverwrite(view))
+        return false;
+    if (!withReconnect([&] { return view->saveToBackend(m_backend, view->displayPath()); }))
+        return false;
+    if (auto *tev = qobject_cast<TextEditorView *>(view))
+        tev->hideExternalChange();
+    stampView(view); // теперь на сервере — наша версия
+    updateTabTitle(view);
+    updateStatusBar();
+    return true;
 }
 
 void MainWindow::onSaveAs()
@@ -1087,10 +1190,11 @@ void MainWindow::onSaveAs()
     if (!ok || name.isEmpty()) return;
 
     if (view->saveToBackend(m_backend, name)) {
+        stampView(view);
         updateTabTitle(view);
         updateStatusBar();
         m_treePanel->refresh();
-        statusBar()->showMessage(tr("Saved: %1").arg(name), 3000);
+        flashStatus(tr("Saved: %1").arg(name), 3000);
     }
 }
 
@@ -1202,9 +1306,27 @@ bool MainWindow::installTranslatorForLanguage(const QString &code)
         delete m_translator;
         m_translator = nullptr;
     }
+    if (m_qtTranslator) {
+        QApplication::removeTranslator(m_qtTranslator);
+        delete m_qtTranslator;
+        m_qtTranslator = nullptr;
+    }
 
     if (code == "en")
         return true; // английский — исходный язык, переводчик не нужен
+
+    // Перевод самого Qt (кнопки QDialogButtonBox, QMessageBox, диалоги файлов):
+    // рядом с программой (windeployqt кладёт qtbase_*.qm), в установке Qt, во встроенных ресурсах
+    auto *qt = new QTranslator(this);
+    const QString qtName = QStringLiteral("qtbase_") + code;
+    if (qt->load(qtName, QApplication::applicationDirPath() + QStringLiteral("/translations"))
+        || qt->load(qtName, QLibraryInfo::path(QLibraryInfo::TranslationsPath))
+        || qt->load(qtName, QStringLiteral(":/translations"))) {
+        QApplication::installTranslator(qt);
+        m_qtTranslator = qt;
+    } else {
+        delete qt;
+    }
 
     auto *t = new QTranslator(this);
     const QString qmPath = QApplication::applicationDirPath() + "/translations/ssheditor_" + code + ".qm";
@@ -1317,7 +1439,9 @@ void MainWindow::applyTheme(const QString &themeId)
         #workspaceDock { background-color: %4; border-top: 1px solid %7; }
         #workspaceDock QToolButton { background-color: transparent; border: none; font-size: 16px; }
         #workspaceDock QToolButton:hover { background-color: %3; }
-        #chatPanel { background-color: %4; border-left: 1px solid %7; }
+        #rightPanel { background-color: %4; border-left: 1px solid %7; }
+        #rightPanel QTabBar::tab { padding: 5px 14px; }
+        #chatPanel { background-color: %4; }
         #chatHeader { background-color: %4; color: %2; padding: 8px 12px; font-weight: bold; border-bottom: 1px solid %7; }
         #chatPlaceholder { background-color: %4; color: %9; padding: 16px; }
         #bottomPanel { background-color: %1; }
@@ -1673,6 +1797,10 @@ QList<ToolView *> MainWindow::allTools() const
                 out << tv;
     if (m_bottom)
         out += m_bottom->tools();
+    if (m_rightPanel)
+        for (QWidget *w : m_rightPanel->pages())
+            if (auto *tv = qobject_cast<ToolView *>(w))
+                out << tv;
     return out;
 }
 
@@ -1707,6 +1835,11 @@ void MainWindow::openTool(const QString &id)
         } else {
             revealView(tv);
         }
+        return;
+    }
+
+    if (info->placement == ToolInfo::Side) { // вкладка правой панели — одна на инструмент
+        showRightPanel(id);
         return;
     }
 
@@ -1784,10 +1917,8 @@ void MainWindow::aiOpenFile(const QString &path, int line)
 void MainWindow::aiFileChanged(const QString &path)
 {
     // Открытая вкладка без своих правок — перечитываем, чтобы показать изменения ИИ
-    if (DocumentView *v = findOpenView(path)) {
-        if (!v->isDirty() && m_backend && m_backend->isConnected())
-            v->loadFromBackend(m_backend, path, -1);
-    }
+    if (DocumentView *v = findOpenView(path))
+        checkView(v); // без своих правок — перечитается, с правками — покажет полосу
     if (m_backend && m_backend->isConnected())
         m_treePanel->refresh();
 }
@@ -1826,6 +1957,10 @@ void MainWindow::findInFiles()
 
 void MainWindow::goToLine()
 {
+    if (auto *hv = qobject_cast<HexView *>(currentView())) { // в hex — переход к смещению
+        hv->goToOffsetDialog();
+        return;
+    }
     TextEditorView *v = currentTextView();
     if (!v)
         return;
@@ -1874,6 +2009,8 @@ void MainWindow::applyEditorSettingsToAll()
         for (int i = 0; i < p->count(); ++i)
             if (auto *t = qobject_cast<TextEditorView *>(p->widget(i)))
                 t->applyEditorSettings();
+            else if (auto *h = qobject_cast<HexView *>(p->widget(i)))
+                h->applyEditorSettings();
 }
 
 void MainWindow::zoomEditors(int delta)
@@ -1900,7 +2037,7 @@ int MainWindow::areaOf(const QWidget *w) const
     for (; w; w = w->parentWidget()) {
         if (w == m_treePanel)
             return UiZoom::Tree;
-        if (w == m_chatPanel)
+        if (w == m_rightPanel)
             return UiZoom::Chat;
         if (w == m_bottom)
             return UiZoom::Bottom;
@@ -1926,7 +2063,7 @@ void MainWindow::applyAreaZoom(int area)
         UiZoom::applyFontTree(m_treePanel, UiZoom::scaled(base, k));
         break;
     case UiZoom::Chat:
-        UiZoom::applyFontTree(m_chatPanel, UiZoom::scaled(base, k));
+        UiZoom::applyFontTree(m_rightPanel, UiZoom::scaled(base, k));
         break;
     case UiZoom::Bottom:
         UiZoom::applyFontTree(m_bottom, UiZoom::scaled(base, k));
@@ -1956,7 +2093,7 @@ void MainWindow::zoomArea(int area, int delta)
         UiZoom::setPercent(a, delta == 0 ? 100 : p + delta * 10);
     }
     applyAreaZoom(area);
-    statusBar()->showMessage(tr("%1: %2%").arg(UiZoom::areaName(a)).arg(UiZoom::percent(a)), 2000);
+    flashStatus(tr("%1: %2%").arg(UiZoom::areaName(a)).arg(UiZoom::percent(a)), 2000);
 }
 
 void MainWindow::showAccessibilityDialog(bool firstRun)
@@ -1973,6 +2110,47 @@ void MainWindow::showFirstRunSetupIfNeeded()
 {
     if (!AccessibilityDialog::firstRunDone())
         showAccessibilityDialog(true);
+    // Экскурсия — один раз; потом Help → Quick Tour
+    if (!QSettings().value(QStringLiteral("ui/tourDone"), false).toBool())
+        QTimer::singleShot(300, this, &MainWindow::startTour);
+}
+
+void MainWindow::startTour()
+{
+    if (findChild<TourOverlay *>())
+        return; // уже идёт
+    QWidget *corner = m_themeCombo ? m_themeCombo->parentWidget() : nullptr;
+    const QList<TourOverlay::Step> steps = {
+        {nullptr, tr("Welcome to Core Code"),
+         tr("Core Code edits code where it lives: on a server over SSH/SFTP or FTP, or in a local folder. "
+            "This short tour shows the main parts of the window. It takes a minute.")},
+        {[this]() -> QWidget * { return m_connIndicator; }, tr("Connection"),
+         tr("Open a connection with <b>File → Connections…</b>. This corner always shows its state: green when "
+            "connected, a spinner while connecting, red if the connection is lost. Click it to reconnect or "
+            "disconnect. Dropped connections come back by themselves.")},
+        {[this]() -> QWidget * { return m_treePanel; }, tr("Files"),
+         tr("The files of the connection. Double-click to open. <b>F2</b> renames, <b>Del</b> deletes, drag a file "
+            "onto a folder to move it, drop files from your computer to upload them. Right-click for more.")},
+        {[this]() -> QWidget * { return m_stack; }, tr("Tabs and panes"),
+         tr("Open files appear here as tabs. Split the area into up to four panes with <b>Ctrl+\\</b>. "
+            "<b>Ctrl+F</b> finds, <b>Ctrl+H</b> replaces, <b>Ctrl+Shift+F</b> searches all files. Files changed on "
+            "the server reload by themselves.")},
+        {[this]() -> QWidget * { return m_dock; }, tr("Workspaces"),
+         tr("Each workspace keeps its own set of panes and tabs, e.g. one per task. <b>Ctrl+Shift+N</b> creates "
+            "one; click a tile to switch. Everything is restored the next time you start Core Code.")},
+        {[this]() -> QWidget * { return m_rightPanel; }, tr("Claude and Git"),
+         tr("Ask Claude about the open code, let it edit files or run commands (it asks first). The <b>Git</b> tab "
+            "shows changes and history: stage, commit, switch branches, pull and push, all on the server.")},
+        {[this]() -> QWidget * { return menuBar(); }, tr("Tools"),
+         tr("<b>Tools</b> opens terminals (local and SSH), Find in Files and Run Command in the bottom panel "
+            "(<b>Ctrl+J</b>). <b>Ctrl</b> + mouse wheel zooms the part of the window under the pointer.")},
+        {[corner]() -> QWidget * { return corner; }, tr("Theme and accessibility"),
+         tr("Pick a theme here, including high contrast ones. <b>Aa</b> opens text size, editor font, panel sizes "
+            "and cursor settings. You can run this tour again from <b>Help → Quick Tour</b>.")},
+    };
+    auto *tour = new TourOverlay(this, steps);
+    connect(tour, &TourOverlay::finished, this, [](bool) { QSettings().setValue(QStringLiteral("ui/tourDone"), true); });
+    tour->start();
 }
 
 void MainWindow::chooseEditorFont()
@@ -2174,7 +2352,7 @@ void MainWindow::uploadLocal(const QStringList &localPaths, const QString &targe
     if (!errors.isEmpty())
         QMessageBox::warning(this, tr("Upload"), tr("Not uploaded:\n%1").arg(errors.mid(0, 15).join(QLatin1Char('\n'))));
     else if (!progress.wasCanceled())
-        statusBar()->showMessage(tr("Uploaded %n file(s) to %1", nullptr, int(files.size())).arg(targetDir), 5000);
+        flashStatus(tr("Uploaded %n file(s) to %1", nullptr, int(files.size())).arg(targetDir), 5000);
 }
 
 void MainWindow::downloadRemote(const QString &remotePath, bool isDir)
@@ -2239,7 +2417,7 @@ void MainWindow::downloadRemote(const QString &remotePath, bool isDir)
     if (!errors.isEmpty())
         QMessageBox::warning(this, tr("Download"), tr("Not downloaded:\n%1").arg(errors.mid(0, 15).join(QLatin1Char('\n'))));
     else if (!progress.wasCanceled())
-        statusBar()->showMessage(tr("Downloaded to %1").arg(QDir::toNativeSeparators(dest)), 6000);
+        flashStatus(tr("Downloaded to %1").arg(QDir::toNativeSeparators(dest)), 6000);
 }
 
 // ---------------------------------------------------------------------
@@ -2259,8 +2437,7 @@ bool MainWindow::saveAll()
                 failed << p->tabText(i);
                 continue;
             }
-            if (withReconnect([&] { return v->saveToBackend(m_backend, v->displayPath()); })) {
-                updateTabTitle(v);
+            if (saveView(v)) {
                 ++saved;
             } else {
                 failed << v->displayPath();
@@ -2273,7 +2450,7 @@ bool MainWindow::saveAll()
         return false;
     }
     if (saved)
-        statusBar()->showMessage(tr("Saved %n file(s)", nullptr, saved), 3000);
+        flashStatus(tr("Saved %n file(s)", nullptr, saved), 3000);
     return true;
 }
 
@@ -2510,5 +2687,235 @@ void MainWindow::restoreSession()
     refreshDock();
     updateStatusBar();
     if (!missing.isEmpty())
-        statusBar()->showMessage(tr("Not reopened: %1").arg(missing.join(QStringLiteral(", "))), 8000);
+        flashStatus(tr("Not reopened: %1").arg(missing.join(QStringLiteral(", "))), 8000);
+}
+
+void MainWindow::showRightPanel(const QString &pageId)
+{
+    if (m_rightPanel->isHidden()) {
+        m_rightPanel->show();
+        if (m_actChat) {
+            QSignalBlocker block(m_actChat);
+            m_actChat->setChecked(true);
+        }
+        QSettings().setValue("ui/chatVisible", true);
+    }
+    m_rightPanel->setCurrent(pageId);
+    if (QWidget *p = m_rightPanel->page(pageId); p && pageId != QLatin1String("chat"))
+        p->setFocus();
+}
+
+// ---------------------------------------------------------------------
+// Изменения открытых файлов на сервере
+// ---------------------------------------------------------------------
+
+static bool isFileView(DocumentView *v)
+{
+    return v && !qobject_cast<ToolView *>(v) && !v->displayPath().isEmpty();
+}
+
+void MainWindow::watchView(DocumentView *view)
+{
+    if (auto *tev = qobject_cast<TextEditorView *>(view)) {
+        connect(tev, &TextEditorView::externalReloadRequested, this, [this, tev] {
+            if (tev->isDirty() && QMessageBox::question(this, tr("Reload"),
+                    tr("Your unsaved changes in \u201c%1\u201d will be lost. Reload it from the server?")
+                        .arg(QFileInfo(tev->displayPath()).fileName())) != QMessageBox::Yes)
+                return;
+            reloadView(tev);
+        });
+        connect(tev, &TextEditorView::externalCompareRequested, this, [this, tev] { compareWithServer(tev, true); });
+        connect(tev, &TextEditorView::externalKeepRequested, this, [this, tev] {
+            // Своя версия главнее: сохранение больше не будет предупреждать об этой версии сервера
+            tev->setRemoteStamp(tev->notifiedStamp());
+            tev->hideExternalChange();
+        });
+        connect(tev, &TextEditorView::externalSaveRequested, this, [this, tev] {
+            tev->setRemoteStamp(RemoteStat()); // файла нет — просто создать заново
+            if (saveView(tev))
+                m_treePanel->refresh();
+        });
+        connect(tev, &TextEditorView::externalCloseRequested, this, [this, tev] {
+            for (Pane *p : allPanes())
+                if (const int i = p->indexOf(tev); i >= 0) {
+                    closeTab(p, i);
+                    return;
+                }
+        });
+    }
+    stampView(view);
+}
+
+void MainWindow::stampView(DocumentView *view)
+{
+    auto *proxy = dynamic_cast<BackendProxy *>(m_backend);
+    if (!proxy || !isFileView(view))
+        return;
+    QPointer<DocumentView> v(view);
+    const QString path = view->displayPath();
+    proxy->statAsync(path, [v, path](const RemoteStat &st) {
+        if (v && v->displayPath() == path && st.ok)
+            v->setRemoteStamp(st);
+    });
+}
+
+void MainWindow::checkView(DocumentView *view)
+{
+    auto *proxy = dynamic_cast<BackendProxy *>(m_backend);
+    if (!proxy || !isFileView(view) || m_reconnecting || !proxy->isConnected())
+        return;
+    if (!view->remoteStamp().ok) { // отметки ещё нет (не успели или файл новый) — просто взять её
+        stampView(view);
+        return;
+    }
+    QPointer<DocumentView> v(view);
+    const QString path = view->displayPath();
+    proxy->statAsync(path, [this, v, path](const RemoteStat &st) {
+        if (v && v->displayPath() == path)
+            onRemoteStat(v, st);
+    });
+}
+
+void MainWindow::checkVisibleViews()
+{
+    if (!isActiveWindow() || QApplication::activeModalWidget())
+        return; // окно в фоне — проверим, когда вернутся (applicationStateChanged)
+    if (auto *proxy = dynamic_cast<BackendProxy *>(m_backend); !proxy || proxy->busy())
+        return;
+    for (Pane *p : allPanes())
+        if (auto *v = qobject_cast<DocumentView *>(p->currentWidget()); v && p->isVisible())
+            checkView(v);
+}
+
+void MainWindow::checkAllViews()
+{
+    int n = 0;
+    for (Pane *p : allPanes())
+        for (int i = 0; i < p->count() && n < 100; ++i)
+            if (auto *v = qobject_cast<DocumentView *>(p->widget(i)); isFileView(v)) {
+                checkView(v);
+                ++n;
+            }
+}
+
+void MainWindow::onRemoteStat(DocumentView *view, const RemoteStat &st)
+{
+    auto *tev = qobject_cast<TextEditorView *>(view);
+    if (!st.ok) {
+        // Удалён или переименован — сказать один раз (ошибку связи не считаем)
+        if (st.notFound && tev && !view->notifiedStamp().notFound) {
+            RemoteStat gone;
+            gone.notFound = true;
+            view->setNotifiedStamp(gone);
+            tev->showExternalChange(TextEditorView::ExternalChange::Deleted);
+        }
+        return;
+    }
+    if (st.sameAs(view->remoteStamp()) || st.sameAs(view->notifiedStamp()))
+        return; // не менялся или уже сообщили
+    const QString name = QFileInfo(view->displayPath()).fileName();
+    const bool autoReload = QSettings().value(QStringLiteral("editor/autoReload"), true).toBool();
+    if (!view->isDirty() && autoReload) {
+        reloadView(view);
+        flashStatus(tr("\u201c%1\u201d changed on the server \u2014 reloaded").arg(name), 5000);
+        return;
+    }
+    view->setNotifiedStamp(st);
+    if (tev)
+        tev->showExternalChange(TextEditorView::ExternalChange::Modified);
+    else
+        reloadView(view); // картинка, hex — своих правок там нет
+}
+
+void MainWindow::reloadView(DocumentView *view)
+{
+    if (!withReconnect([&] { return view->reloadFromBackend(m_backend); }))
+        return;
+    stampView(view);
+    updateTabTitle(view);
+    updateStatusBar();
+}
+
+int MainWindow::compareWithServer(TextEditorView *view, bool offerChoices)
+{
+    // Версия с сервера — во временный файл, в той же кодировке, что и вкладка
+    QTemporaryDir tmp;
+    const QString local = tmp.filePath(QStringLiteral("server-copy"));
+    RemoteStat st;
+    if (!withReconnect([&] {
+            st = m_backend->stat(view->displayPath());
+            return m_backend->downloadFile(view->displayPath(), local);
+        })) {
+        if (m_backend && m_backend->isConnected() && !userCancelled())
+            QMessageBox::warning(this, tr("Compare"), m_backend->lastError());
+        return DiffDialog::Close;
+    }
+    QFile f(local);
+    QByteArray bytes;
+    if (f.open(QIODevice::ReadOnly))
+        bytes = f.readAll();
+    bytes.remove(0, TextCodec::bomLength(bytes, view->encoding()));
+    TextCodec::Decoder dec(view->encoding());
+    const QString serverText = dec.decode(bytes);
+    const QString name = QFileInfo(view->displayPath()).fileName();
+    const QString diff = TextDiff::unified(serverText, view->editorText(), tr("%1 (server)").arg(name),
+                                           tr("%1 (yours)").arg(name));
+    DiffDialog dlg(tr("Compare \u201c%1\u201d with the server").arg(name), diff, offerChoices, this);
+    dlg.exec();
+    if (dlg.choice() == DiffDialog::UseServer) {
+        reloadView(view);
+    } else if (dlg.choice() == DiffDialog::KeepMine) {
+        if (st.ok)
+            view->setRemoteStamp(st); // сохранение заменит версию сервера без вопросов
+        view->hideExternalChange();
+    }
+    return dlg.choice();
+}
+
+bool MainWindow::confirmOverwrite(DocumentView *view)
+{
+    // Сохраняем поверх версии, которую видели при открытии? Иначе — спросить
+    if (!view->remoteStamp().ok || !m_backend)
+        return true;
+    const RemoteStat st = m_backend->stat(view->displayPath());
+    if (!st.ok || st.sameAs(view->remoteStamp()))
+        return true; // не изменился (или удалён — тогда просто создаём заново)
+    auto *tev = qobject_cast<TextEditorView *>(view);
+    const QString name = QFileInfo(view->displayPath()).fileName();
+    for (;;) {
+        QMessageBox box(QMessageBox::Warning, tr("File Changed on Server"),
+                        tr("\u201c%1\u201d was changed on the server after you opened it.\n\n"
+                           "Saving will replace those changes with your version.").arg(name),
+                        QMessageBox::NoButton, this);
+        QPushButton *overwrite = box.addButton(tr("Overwrite"), QMessageBox::DestructiveRole);
+        QPushButton *compare = tev ? box.addButton(tr("Compare\u2026"), QMessageBox::ActionRole) : nullptr;
+        box.addButton(QMessageBox::Cancel);
+        box.setDefaultButton(compare ? compare : overwrite);
+        box.exec();
+        if (box.clickedButton() == static_cast<QAbstractButton *>(overwrite))
+            return true;
+        if (compare && box.clickedButton() == static_cast<QAbstractButton *>(compare)) {
+            const int c = compareWithServer(tev, true);
+            if (c == DiffDialog::KeepMine)
+                return true;
+            if (c == DiffDialog::UseServer)
+                return false; // перечитали с сервера — сохранять нечего
+            continue; // закрыли сравнение — спросить снова
+        }
+        return false;
+    }
+}
+
+void MainWindow::flashStatus(const QString &text, int ms)
+{
+    m_flashLabel->setText(text);
+    m_flashLabel->show();
+    m_flashTimer->start(ms > 0 ? ms : 4000);
+}
+
+void MainWindow::workingTreeChanged()
+{
+    if (m_backend && m_backend->isConnected())
+        m_treePanel->refresh();
+    checkAllViews(); // вкладки без правок перечитаются, с правками — покажут полосу
 }

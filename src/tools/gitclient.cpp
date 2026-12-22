@@ -4,7 +4,7 @@
 
 GitClient::GitClient(ToolHost *host, QObject *parent) : QObject(parent), m_host(host) {}
 
-void GitClient::run(const QStringList &args, TextDone done, qint64 maxBytes)
+void GitClient::run(const QStringList &args, TextDone done, qint64 maxBytes, QList<int> okExitCodes, bool stderrAsText)
 {
     BackendWorker *w = m_host->toolConnection();
     if (!w) {
@@ -15,19 +15,30 @@ void GitClient::run(const QStringList &args, TextDone done, qint64 maxBytes)
     full += args;
     Q_UNUSED(maxBytes) // лимит по умолчанию (8 МБ) задаётся в CommandExecutor::exec
     w->runCommand(m_workDir, QStringLiteral("git"), full, this,
-                  [done = std::move(done)](const BackendWorker::CommandOutcome &o) {
+                  [done = std::move(done), okExitCodes, stderrAsText](const BackendWorker::CommandOutcome &o) {
         if (!o.started) {
             done(false, o.error, QString());
             return;
         }
-        if (o.result.exitCode != 0) {
+        if (!okExitCodes.contains(o.result.exitCode)) {
             QString e = QString::fromUtf8(o.result.err).trimmed();
+            const QString out = QString::fromUtf8(o.result.out).trimmed();
+            if (e.isEmpty())
+                e = out; // git commit пишет «nothing to commit» в stdout
+            else if (!out.isEmpty() && stderrAsText)
+                e = out + QLatin1Char('\n') + e;
             if (e.isEmpty())
                 e = QStringLiteral("git exited with code %1").arg(o.result.exitCode);
             done(false, e, QString());
             return;
         }
-        done(true, QString(), QString::fromUtf8(o.result.out));
+        QString text = QString::fromUtf8(o.result.out);
+        if (stderrAsText) { // pull/push/fetch рассказывают о результате в stderr
+            const QString err = QString::fromUtf8(o.result.err).trimmed();
+            if (!err.isEmpty())
+                text += (text.isEmpty() ? QString() : QStringLiteral("\n")) + err;
+        }
+        done(true, QString(), text);
     });
 }
 
@@ -160,4 +171,165 @@ void GitClient::diff(const QString &hash, const QString &path, const QString &ol
         a << path;
     }
     run(a, std::move(done));
+}
+
+// ---------------------------------------------------------------------
+// Рабочая копия
+// ---------------------------------------------------------------------
+
+GitStatus GitClient::parseStatus(const QString &text)
+{
+    GitStatus st;
+    const QStringList parts = text.split(QChar(0), Qt::SkipEmptyParts);
+    for (int i = 0; i < parts.size(); ++i) {
+        const QString &p = parts[i];
+        if (p.startsWith(QLatin1String("## "))) {
+            // ## main...origin/main [ahead 1, behind 2] | ## HEAD (no branch) | ## No commits yet on main
+            QString h = p.mid(3);
+            if (h.startsWith(QLatin1String("No commits yet on "))) {
+                st.initial = true;
+                st.branch = h.mid(18).trimmed();
+                continue;
+            }
+            if (h.startsWith(QLatin1String("HEAD (no branch)"))) {
+                st.detached = true;
+                continue;
+            }
+            const int br = h.indexOf(QLatin1String(" ["));
+            QString track;
+            if (br >= 0) {
+                track = h.mid(br + 2, h.size() - br - 3);
+                h = h.left(br);
+            }
+            const int dots = h.indexOf(QLatin1String("..."));
+            st.branch = dots >= 0 ? h.left(dots) : h;
+            st.upstream = dots >= 0 ? h.mid(dots + 3) : QString();
+            for (const QString &t : track.split(QLatin1String(", "), Qt::SkipEmptyParts)) {
+                if (t.startsWith(QLatin1String("ahead ")))
+                    st.ahead = t.mid(6).toInt();
+                else if (t.startsWith(QLatin1String("behind ")))
+                    st.behind = t.mid(7).toInt();
+            }
+            continue;
+        }
+        if (p.size() < 4)
+            continue;
+        GitStatusEntry e;
+        e.index = p.at(0);
+        e.work = p.at(1);
+        e.path = p.mid(3);
+        if ((e.index == QLatin1Char('R') || e.index == QLatin1Char('C')) && i + 1 < parts.size())
+            e.oldPath = parts[++i]; // при -z старое имя — следующим элементом
+        st.entries.push_back(e);
+    }
+    return st;
+}
+
+void GitClient::status(std::function<void(bool, const QString &, const GitStatus &)> done)
+{
+    run({QStringLiteral("status"), QStringLiteral("--porcelain=v1"), QStringLiteral("-z"), QStringLiteral("-b"),
+         QStringLiteral("--untracked-files=all")},
+        [done = std::move(done)](bool ok, const QString &e, const QString &t) {
+            done(ok, e, ok ? parseStatus(t) : GitStatus());
+        });
+}
+
+void GitClient::workingDiff(const GitStatusEntry &e, bool staged, TextDone done)
+{
+    if (e.untracked()) {
+        // Новый файл целиком: diff с пустым (код выхода 1 — «есть различия», не ошибка)
+        run({QStringLiteral("diff"), QStringLiteral("--no-index"), QStringLiteral("--"),
+             QStringLiteral("/dev/null"), e.path}, std::move(done), 8 * 1024 * 1024, {0, 1});
+        return;
+    }
+    QStringList a{QStringLiteral("diff"), QStringLiteral("-M")};
+    if (staged)
+        a << QStringLiteral("--cached");
+    a << QStringLiteral("--");
+    if (!e.oldPath.isEmpty() && staged)
+        a << e.oldPath;
+    a << e.path;
+    run(a, std::move(done));
+}
+
+void GitClient::stage(const QStringList &paths, TextDone done)
+{
+    // -A: удалённые файлы тоже попадают в индекс как удаление
+    run(QStringList{QStringLiteral("add"), QStringLiteral("-A"), QStringLiteral("--")} + paths, std::move(done));
+}
+
+void GitClient::unstage(const QStringList &paths, TextDone done)
+{
+    run(QStringList{QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--")} + paths, std::move(done));
+}
+
+void GitClient::discard(const QStringList &tracked, const QStringList &untracked, TextDone done)
+{
+    // Сначала отслеживаемые (checkout из индекса), потом удаляем новые файлы
+    auto cleanUntracked = [this, untracked](TextDone d) {
+        if (untracked.isEmpty()) {
+            d(true, QString(), QString());
+            return;
+        }
+        run(QStringList{QStringLiteral("clean"), QStringLiteral("-f"), QStringLiteral("--")} + untracked, std::move(d));
+    };
+    if (tracked.isEmpty()) {
+        cleanUntracked(std::move(done));
+        return;
+    }
+    run(QStringList{QStringLiteral("checkout"), QStringLiteral("--")} + tracked,
+        [cleanUntracked, done = std::move(done)](bool ok, const QString &e, const QString &) mutable {
+            if (!ok) {
+                done(false, e, QString());
+                return;
+            }
+            cleanUntracked(std::move(done));
+        });
+}
+
+void GitClient::commit(const QString &message, bool amend, TextDone done)
+{
+    QStringList a{QStringLiteral("commit"), QStringLiteral("-m"), message};
+    if (amend)
+        a << QStringLiteral("--amend");
+    run(a, std::move(done));
+}
+
+void GitClient::lastCommitMessage(TextDone done)
+{
+    run({QStringLiteral("log"), QStringLiteral("-1"), QStringLiteral("--format=%B")}, std::move(done));
+}
+
+void GitClient::checkout(const QString &ref, TextDone done)
+{
+    run({QStringLiteral("checkout"), ref}, std::move(done), 8 * 1024 * 1024, {0}, true);
+}
+
+void GitClient::createBranch(const QString &name, TextDone done)
+{
+    run({QStringLiteral("checkout"), QStringLiteral("-b"), name}, std::move(done), 8 * 1024 * 1024, {0}, true);
+}
+
+void GitClient::pull(PullMode mode, TextDone done)
+{
+    QStringList a{QStringLiteral("pull"), QStringLiteral("--progress")};
+    if (mode == PullMode::Merge)
+        a << QStringLiteral("--no-rebase");
+    else if (mode == PullMode::Rebase)
+        a << QStringLiteral("--rebase");
+    run(a, std::move(done), 8 * 1024 * 1024, {0}, true);
+}
+
+void GitClient::push(bool setUpstream, const QString &branch, TextDone done)
+{
+    QStringList a{QStringLiteral("push"), QStringLiteral("--progress")};
+    if (setUpstream)
+        a << QStringLiteral("-u") << QStringLiteral("origin") << branch;
+    run(a, std::move(done), 8 * 1024 * 1024, {0}, true);
+}
+
+void GitClient::fetch(TextDone done)
+{
+    run({QStringLiteral("fetch"), QStringLiteral("--all"), QStringLiteral("--prune"), QStringLiteral("--progress")},
+        std::move(done), 8 * 1024 * 1024, {0}, true);
 }

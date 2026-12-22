@@ -166,13 +166,15 @@ void AccessibilityDialog::retranslate()
     label(2, tr("Interface text size:"));
     label(3, tr("Editor font:"));
     label(4, tr("File tree size:"));
-    label(5, tr("Chat size:"));
+    label(5, tr("Right panel size:"));
     label(6, tr("Bottom panel size:"));
     label(7, tr("Cursor width:"));
     m_caretBlink->setText(tr("Blinking cursor"));
+    m_editorSize->setSuffix(tr(" pt"));
+    m_caretWidth->setSuffix(tr(" px"));
     m_theme->setToolTip(tr("High contrast themes use black or white backgrounds and bright text."));
     m_note->setText(tr("Tip: Ctrl + mouse wheel, Ctrl+= and Ctrl+- zoom the part of the window under the "
-                       "cursor or with the focus: code, file tree, chat or bottom panel. Ctrl+0 resets it."));
+                       "cursor or with the focus: code, file tree, right panel (Claude, Git) or bottom panel. Ctrl+0 resets it."));
     m_buttons->button(QDialogButtonBox::RestoreDefaults)->setText(tr("Restore Defaults"));
     fillThemes();
 }

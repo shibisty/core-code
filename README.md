@@ -27,6 +27,9 @@ look through git history and run terminals, all in one window.
 - Saved connection profiles. Passwords are kept in the Windows Credential Manager (or QtKeychain
   on other systems), not in plain text. Old plain-text passwords are moved there on first start.
 - Import and export of FileZilla site lists and PuTTY sessions.
+- File operations on the connection (reading folders, opening, saving, deleting, renaming) run in a background
+  thread, so a slow server does not freeze the window. If one takes longer than about half a second, a small
+  window says what is happening (*Reading folder /srv/app… 3 s*) and can cancel it.
 - Connecting never freezes the window: it runs in the background with its stages shown (looking up the host,
   connecting, SSH handshake, signing in, opening SFTP) and a seconds counter, and can be cancelled. The TCP
   connect gives up after 15 s per address.
@@ -49,8 +52,15 @@ look through git history and run terminals, all in one window.
 - Encodings: UTF-8 (with or without BOM), UTF-16, Windows-1251, KOI8-R/U, CP866, Windows-1250/1252,
   ISO-8859-1/5. The encoding is detected on open, shown in the status bar, and can be changed with
   *Encoding → Reopen with / Convert to*. Saving keeps the file's encoding and BOM.
+- Open files are watched for changes on the server (a `git pull`, a colleague, a script, Claude Code over MCP):
+  visible tabs are checked every 5 seconds, all tabs when the window becomes active. A tab without unsaved changes
+  reloads by itself, keeping the cursor line; a tab with changes shows a bar with *Reload*, *Compare…* and *Keep
+  Mine*, or *Save to Recreate* if the file was deleted. Saving over a version you have not seen asks first and
+  offers a line-by-line comparison.
 - Monospace editor font (*View → Editor Font…*) and zoom (`Ctrl+=`, `Ctrl+-`, `Ctrl+0`), kept between runs.
-- Image viewer and a read-only hex viewer (first 2 MB). "Open as Hex" works for any file.
+- Image viewer and a read-only hex viewer for files of any size (only the visible part is read from disk): byte
+  cursor with arrows / PgUp / PgDn / Ctrl+Home / Ctrl+End, offset and value in the status bar, *Go to Offset*
+  (`Ctrl+G`, decimal or `0x…`). "Open as Hex" works for any file.
 - Large files are transferred in chunks, not loaded into memory at once.
 
 **Workspace**
@@ -58,7 +68,8 @@ look through git history and run terminals, all in one window.
   tab's context menu.
 - Up to 12 workspaces, switched from the tile strip at the bottom of the window
   (`Ctrl+Shift+N` new, `Ctrl+Shift+PgUp` / `PgDown` to switch).
-- AI chat in the right sidebar (`Ctrl+Shift+L`), see below.
+- Right panel with tabs: the Claude chat (`Ctrl+Shift+L`, see below) and Git (`Ctrl+Shift+G`). In a narrow panel
+  Git stacks the commit list, details and diff; widen the panel to get them side by side.
 - Bottom tool panel (`Ctrl+J`) for terminals and commands.
 - Theme list in the top right corner of the window: System (follows the OS light/dark setting), Light, Dark,
   High Contrast Dark and High Contrast Light. Colors live in `themes/*.ini` next to the program; any other
@@ -76,6 +87,9 @@ look through git history and run terminals, all in one window.
   *View → Reset Zoom Everywhere* resets all of them.
 - High contrast themes use pure black or white backgrounds with text contrast above 7:1; focused input fields
   get an accent border.
+- After the setup window a short tour (8 steps) points at the connection status, file tree, tabs and panes,
+  workspaces, the Claude and Git panel, the menus and the theme switcher. `Enter` or `→` goes on, `←` back,
+  `Esc` skips it. It runs once; *Help → Quick Tour* starts it again.
 
 **AI chat**
 - Claude (Anthropic API) or any OpenAI-compatible service: OpenAI, OpenRouter, or local Ollama and LM Studio.
@@ -110,7 +124,7 @@ look through git history and run terminals, all in one window.
 **Tools** (menu *Tools*)
 | Tool | Shortcut | What it does |
 |---|---|---|
-| Git | `Ctrl+Shift+G` | Read-only history browser: commit list of the current branch, all branches, a local or remote branch, or a tag. Search by message, `@author` or commit hash. Shows details, changed files and a highlighted diff. `Alt+←` / `Alt+→` go back and forward through visited commits, and parent hashes are links. |
+| Git | `Ctrl+Shift+G` | Tab in the right panel, next to Claude, with two pages. **Changes**: the current branch with commits to push / pull (`main ↑1 ↓2`), Pull, Push and Fetch, staged and unstaged files with their diff, Stage / Unstage (`Space`), Discard (`Delete`), Commit with a message (`Ctrl+Enter`) and Amend; with nothing staged it offers to commit everything. The branch button switches branches (local and remote) and creates new ones; a new branch is pushed with tracking after asking; a pull on diverged branches asks Merge or Rebase. Pull, checkout and discard refresh the file tree and open tabs. **History**: commit list of the current branch, all branches, a local or remote branch, or a tag. Search by message, `@author` or commit hash. Shows details, changed files and a highlighted diff. `Alt+←` / `Alt+→` go back and forward through visited commits, and parent hashes are links. Git runs where the files are: on the server for SSH. |
 | Terminal: CMD / PowerShell / Shell | `` Ctrl+` `` | Local shell (CMD and PowerShell on Windows, your `$SHELL` on Linux and macOS) with a full VT100/xterm emulator (colors, cursor, alternate screen, so vim and htop work). |
 | Terminal: CMD / PowerShell (administrator) | | The same, elevated through a UAC prompt. |
 | Terminal: SSH | | Shell on the server of the current SSH connection, with a PTY. |
@@ -157,6 +171,12 @@ cmake --build build
 On Windows the build copies libssh2 and the OpenSSL DLLs next to the exe, so it runs straight from
 Qt Creator. Themes and translations are built into the executable as a fallback; copies in
 `themes/` and `translations/` next to the exe take priority (handy for editing a theme).
+
+**Translations.** Every UI string, including connection and terminal errors, goes through `tr()`. After changing
+strings, update and compile the Russian translation (Qt Linguist tools):
+`lupdate -no-obsolete -locations none src -ts translations/ssheditor_ru.ts`, translate the new entries (Qt Linguist
+or any editor), then `lrelease translations/ssheditor_ru.ts -qm translations/ssheditor_ru.qm`. A new language is a new
+`ssheditor_<code>.ts`; Qt's own strings come from `qtbase_<code>.qm`, which `windeployqt` copies next to the exe.
 
 ### Release packages
 
@@ -207,11 +227,24 @@ sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-base-dev-too
 `cmake --install` puts `corecode`, the desktop file and the icons under the prefix.
 
 **macOS.** `brew install cmake ninja qt qscintilla2 libssh2 openssl@3`. The app is signed ad hoc;
-for distribution set `CODESIGN_IDENTITY` to your Developer ID and notarize the dmg.
+for distribution set `CODESIGN_IDENTITY` to your Developer ID (the script then signs with the hardened runtime
+and a timestamp) and, to notarize and staple the dmg, `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID` and `NOTARY_PASSWORD`
+(an app-specific password).
 
 **CI and releases.** `.github/workflows/build.yml` builds every package on each push and pull
-request and attaches them to the run as artifacts: Linux x64 and ARM64 (tar.gz + AppImage), macOS ARM64
-(dmg), Windows x64 and ARM64 (zip + Store `.msixupload`). To publish a release, push a version tag:
+request and attaches them to the run as artifacts: Linux x64 and ARM64 (tar.gz + AppImage), macOS ARM64 and
+Intel x64 (dmg), Windows x64 and ARM64 (zip + Store `.msixupload`).
+
+Signing is optional and turns on when these repository secrets exist (Settings → Secrets and variables →
+Actions); without them the packages are built as before:
+
+| Secret | Used for |
+|---|---|
+| `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD` | Authenticode signature of `SshEditor.exe` (base64 of a code-signing `.pfx`) |
+| `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `MACOS_SIGN_IDENTITY` | Developer ID signature of the app and dmg |
+| `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` | notarization of the dmg |
+
+The Store package needs no signature (the Store signs it). To publish a release, push a version tag:
 
 ```sh
 git tag v1.2.0
@@ -249,6 +282,7 @@ src/
     backendworker.*     BackendWorker: a dedicated connection + thread for a tool; jobs run in
                         order, results come back to the UI thread
     backendregistry.*   Connection types: id -> factory
+    backendproxy.*      The window's connection: every call runs in an I/O thread, the UI keeps working, Cancel
     connecttask.*       Connecting by profile in a background thread: stages, cancel, hand-over to the UI thread
     secretstore.*       Passwords: Windows Credential Manager / QtKeychain
     uizoom.*            Zoom of window parts, interface font size, cursor settings (accessibility)
@@ -268,11 +302,13 @@ src/
     viewerregistry.*    File extension -> viewer factory
     texteditorview.*, imageview.*, hexview.*
     findbar.*           Find / replace bar of the text editor
+    textdiff.*, diffdialog.*   Line diff and the "compare with server" window
 
   tools/
     toolview.h          ToolHost (what a tool can ask the app) and ToolView (a tab without a file)
     toolregistry.*      Tools: id, title, placement (tab or bottom panel), shortcut, multi-instance
-    gitclient.*, gitview.*        Git history browser
+    gitclient.*, gitview.*        Git: commands, the Git tab (Changes | History)
+    gitchangesview.*    Working copy: stage, commit, branches, pull / push
     terminalview.*, shellsessions.cpp   Terminal tab and the SSH shell session
     commandview.*       Run Command
     findinfilesview.*   Find in Files
@@ -292,14 +328,16 @@ src/
 
   widgets/
     filetreepanel.*     File tree of the current connection
+    sidepanel.*         Right panel with tabs (Claude, Git); pages are created when first shown
     connectionindicator.*  Connection status dot in the status bar (connected, connecting, lost)
     accessibilitydialog.*  First-run and View menu setup: language, theme, text sizes, cursor
+    tour.*              First-run tour: dims the window and points at one part per step
     pane.*, workspace.*, workspacedock.*   Panes, workspaces, workspace tiles
     bottompanel.*, chatpanel.*
 
 resources/       logo (SVG + PNG sizes), resources.qrc
 themes/          light.ini, dark.ini, hc-dark.ini, hc-light.ini
-translations/    ssheditor_ru.ts / .qm
+translations/    ssheditor_ru.ts / .qm (the app), qtbase_ru.qm (Qt's own buttons and dialogs)
 packaging/       windows (app.ico, app.rc.in), macos (corecode.icns), linux (corecode.desktop),
                  msix (manifest template, store.config.json, tile assets)
 scripts/         build-windows.ps1, build-store.ps1, build-linux.sh, build-macos.sh
@@ -335,10 +373,9 @@ appears in the *Tools* menu automatically.
 
 ## Known limitations
 
-- The hex viewer shows only the first 2 MB of a file.
-- Git is read-only: no staging, committing or checkout yet.
+- Git has no merge-conflict editor: conflicted files are listed and can be opened, edited and staged as resolved.
+- A command that prints nothing for 60 seconds is stopped (a `git push` with progress output can run longer).
 - Unsaved changes are not kept between runs: closing asks to save them, and the session reopens the saved files.
-- Some newer UI strings are not translated to Russian yet, and the terminal's own messages are in Russian only.
 - Plugins are compiled in; there is no runtime plugin loading.
 - The connection form in `ProfileEditorDialog` is written by hand per type, not generated from a schema.
 
@@ -349,4 +386,4 @@ appears in the *Tools* menu automatically.
 3. ~~Terminal~~
 4. ~~LLM chat (Anthropic and OpenAI-compatible providers) in the right sidebar~~
 5. ~~MCP client, so the chat can use tools~~
-6. Git write operations, ~~workspace persistence~~
+6. ~~Git write operations, workspace persistence~~

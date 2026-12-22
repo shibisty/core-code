@@ -118,7 +118,7 @@ void ProfileEditorDialog::buildUi()
 
     // Список типов в выпадающем списке — из реестра, а не хардкод.
     for (const auto &info : BackendRegistry::instance().allTypes())
-        m_typeCombo->addItem(info.displayName, info.id);
+        m_typeCombo->addItem(info.title(), info.id);
 
     int sshIdx = m_typeCombo->findData("ssh");
     m_typeCombo->setCurrentIndex(sshIdx >= 0 ? sshIdx : 0);

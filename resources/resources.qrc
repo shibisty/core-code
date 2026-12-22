@@ -21,5 +21,6 @@
     </qresource>
     <qresource prefix="/translations">
         <file alias="ssheditor_ru.qm">../translations/ssheditor_ru.qm</file>
+        <file alias="qtbase_ru.qm">../translations/qtbase_ru.qm</file>
     </qresource>
 </RCC>

@@ -5,7 +5,8 @@
 #   brew install cmake ninja qt qscintilla2 libssh2 openssl@3
 #
 # Signing: by default the app is signed ad hoc (runs on this Mac). For distribution set
-#   CODESIGN_IDENTITY="Developer ID Application: ..." and notarize the dmg with notarytool.
+#   CODESIGN_IDENTITY="Developer ID Application: ..." (hardened runtime + timestamp), and to notarize
+#   the dmg also NOTARY_APPLE_ID, NOTARY_TEAM_ID and NOTARY_PASSWORD (an app-specific password).
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
@@ -29,11 +30,27 @@ macdeployqt="${MACDEPLOYQT:-$qt/bin/macdeployqt}"
 "$macdeployqt" "$app" -always-overwrite
 
 echo "==> Sign"
-codesign --force --deep --sign "${CODESIGN_IDENTITY:--}" "$app"
+identity="${CODESIGN_IDENTITY:--}"
+if [ "$identity" = "-" ]; then
+    codesign --force --deep --sign - "$app"
+else
+    # Developer ID: hardened runtime and a secure timestamp are required for notarization
+    codesign --force --deep --options runtime --timestamp --sign "$identity" "$app"
+    codesign --verify --deep --strict --verbose=2 "$app"
+fi
 
 echo "==> DMG"
 mkdir -p dist
 dmg="$root/dist/CoreCode-$version-macos-$(uname -m).dmg"
 rm -f "$dmg"
 hdiutil create -volname "Core Code" -srcfolder "$app" -ov -format UDZO "$dmg"
+if [ "$identity" != "-" ]; then
+    codesign --force --timestamp --sign "$identity" "$dmg"
+    if [ -n "${NOTARY_APPLE_ID:-}" ] && [ -n "${NOTARY_TEAM_ID:-}" ] && [ -n "${NOTARY_PASSWORD:-}" ]; then
+        echo "==> Notarize"
+        xcrun notarytool submit "$dmg" --apple-id "$NOTARY_APPLE_ID" --team-id "$NOTARY_TEAM_ID" \
+            --password "$NOTARY_PASSWORD" --wait
+        xcrun stapler staple "$dmg"
+    fi
+fi
 echo "DMG: $dmg"

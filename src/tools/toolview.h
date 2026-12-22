@@ -19,6 +19,8 @@ public:
     virtual QString currentDirectory() const = 0;  // папка открытого файла, иначе корень
     virtual const Theme &currentTheme() const = 0;
     virtual void openFileAt(const QString &path, int line) = 0; // открыть во вкладке (line ≤ 0 — без перехода)
+    // Инструмент поменял файлы на диске (git pull, checkout, discard): обновить дерево и вкладки
+    virtual void workingTreeChanged() {}
 };
 
 // Вкладка-инструмент: не привязана к файлу (displayPath пуст), живёт в

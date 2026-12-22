@@ -29,7 +29,9 @@ class SshManager : public QObject, public FileBackend, public CommandExecutor
 {
     Q_OBJECT
 public:
+    RemoteStat stat(const QString &path) override;
     void moveToThreadHook(QThread *t) override { moveToThread(t); }
+    void abortOperation() override;
     explicit SshManager(QObject *parent = nullptr);
     ~SshManager() override;
 

@@ -8,6 +8,7 @@
 class LocalBackend : public FileBackend, public CommandExecutor
 {
 public:
+    RemoteStat stat(const QString &path) override;
     bool connectUsingProfile(const ConnectionProfile &profile) override
     {
         return connectToPath(profile.remoteDir);

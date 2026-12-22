@@ -238,7 +238,7 @@ QString SshManager::convertPpkNative(const QString &keyPath)
     BIGNUM *iqmp = BN_bin2bn(reinterpret_cast<const unsigned char *>(iqmpBytes.constData()), iqmpBytes.size(), nullptr);
 
     if (!n || !e || !d || !p || !q || !iqmp) {
-        m_lastError = "Не удалось разобрать числа ключа .ppk";
+        m_lastError = QCoreApplication::translate("Backend", "Cannot read the numbers of the .ppk key");
         return QString();
     }
 
@@ -272,7 +272,7 @@ QString SshManager::convertPpkNative(const QString &keyPath)
     RSA_free(rsa);
 
     if (!ok) {
-        m_lastError = "Не удалось записать сконвертированный ключ во временный файл";
+        m_lastError = QCoreApplication::translate("Backend", "Cannot write the converted key to a temporary file");
         return QString();
     }
 
@@ -296,9 +296,7 @@ QString SshManager::preparePrivateKey(const QString &keyPath)
     QString puttygen = findPuttygen();
     if (puttygen.isEmpty()) {
         if (m_lastError.isEmpty()) {
-            m_lastError = "Ключ в формате .ppk, но puttygen.exe не найден, а автоматический разбор "
-                           "не сработал (ключ зашифрован или не RSA). Установите PuTTY "
-                           "или экспортируйте ключ в OpenSSH-формат вручную через PuTTYgen.";
+            m_lastError = QCoreApplication::translate("Backend", "The key is in .ppk format, puttygen.exe was not found and the built-in conversion failed (the key is encrypted or not RSA). Install PuTTY or export the key to OpenSSH format with PuTTYgen.");
         }
         return QString();
     }
@@ -309,11 +307,11 @@ QString SshManager::preparePrivateKey(const QString &keyPath)
     QProcess proc;
     proc.start(puttygen, {keyPath, "-O", "private-openssh", "-o", tempPath});
     if (!proc.waitForFinished(15000)) {
-        m_lastError = "puttygen не отвечает (таймаут конвертации .ppk).";
+        m_lastError = QCoreApplication::translate("Backend", "puttygen does not respond (timed out converting the .ppk key).");
         return QString();
     }
     if (proc.exitCode() != 0 || !QFile::exists(tempPath)) {
-        m_lastError = "Не удалось сконвертировать .ppk ключ: " +
+        m_lastError = QCoreApplication::translate("Backend", "Cannot convert the .ppk key: ") +
                        QString::fromLocal8Bit(proc.readAllStandardError());
         return QString();
     }
@@ -342,7 +340,7 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
     const QByteArray portUtf8 = QByteArray::number(port);
 
     if (getaddrinfo(hostUtf8.constData(), portUtf8.constData(), &hints, &res) != 0) {
-        m_lastError = QStringLiteral("Не удалось разрешить хост %1").arg(host);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot resolve host %1").arg(host);
         return false;
     }
     if (connectCancelled()) {
@@ -429,7 +427,7 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
     reportStage(QCoreApplication::translate("Connect", "SSH handshake\u2026"));
     m_session = libssh2_session_init();
     if (!m_session) {
-        m_lastError = "Не удалось создать SSH сессию";
+        m_lastError = QCoreApplication::translate("Backend", "Cannot create an SSH session");
         return false;
     }
 
@@ -475,7 +473,7 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
     }
 
     if (authRc != 0) {
-        setSftpError("Аутентификация не удалась");
+        setSftpError(QCoreApplication::translate("Backend", "Authentication failed"));
         disconnectFromHost();
         return false;
     }
@@ -488,7 +486,7 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
     reportStage(QCoreApplication::translate("Connect", "Opening SFTP\u2026"));
     m_sftp = libssh2_sftp_init(m_session);
     if (!m_sftp) {
-        setSftpError("Не удалось инициализировать SFTP");
+        setSftpError(QCoreApplication::translate("Backend", "Cannot start SFTP"));
         disconnectFromHost();
         return false;
     }
@@ -498,6 +496,20 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
     libssh2_keepalive_config(m_session, 1, 15); // таймер окна — раз в 30 с, отправка каждый раз
 
     return true;
+}
+
+void SshManager::abortOperation()
+{
+    // Из другого потока: только сокет — libssh2 в своём потоке получит ошибку
+    // и пометит соединение потерянным (noteLostConnection)
+    const int s = m_sock;
+    if (s >= 0) {
+#ifdef _WIN32
+        ::shutdown(s, SD_BOTH);
+#else
+        ::shutdown(s, SHUT_RDWR);
+#endif
+    }
 }
 
 void SshManager::disconnectFromHost()
@@ -533,7 +545,7 @@ bool SshManager::listDir(const QString &remotePath, QVector<FileEntry> &out)
 {
     out.clear();
     if (!m_sftp) {
-        m_lastError = "Нет активного SFTP соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active SFTP connection");
         return false;
     }
 
@@ -541,7 +553,7 @@ bool SshManager::listDir(const QString &remotePath, QVector<FileEntry> &out)
     LIBSSH2_SFTP_HANDLE *handle =
         libssh2_sftp_opendir(m_sftp, pathUtf8.constData());
     if (!handle) {
-        setSftpError(QStringLiteral("Не удалось открыть директорию %1").arg(remotePath));
+        setSftpError(QCoreApplication::translate("Backend", "Cannot open folder %1").arg(remotePath));
         return false;
     }
 
@@ -575,7 +587,7 @@ bool SshManager::downloadFile(const QString &remotePath, const QString &localPat
                                const CancelCallback &onCancelRequested)
 {
     if (!m_sftp) {
-        m_lastError = "Нет активного SFTP соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active SFTP connection");
         return false;
     }
 
@@ -583,14 +595,14 @@ bool SshManager::downloadFile(const QString &remotePath, const QString &localPat
     LIBSSH2_SFTP_HANDLE *handle = libssh2_sftp_open(
         m_sftp, remoteUtf8.constData(), LIBSSH2_FXF_READ, 0);
     if (!handle) {
-        setSftpError(QStringLiteral("Не удалось открыть файл %1").arg(remotePath));
+        setSftpError(QCoreApplication::translate("Backend", "Cannot open file %1").arg(remotePath));
         return false;
     }
 
     QFile local(localPath);
     if (!local.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         libssh2_sftp_close(handle);
-        m_lastError = QStringLiteral("Не удалось создать локальный файл %1").arg(localPath);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot create local file %1").arg(localPath);
         return false;
     }
 
@@ -603,7 +615,7 @@ bool SshManager::downloadFile(const QString &remotePath, const QString &localPat
     while ((n = libssh2_sftp_read(handle, buf.data(), buf.size())) > 0) {
         if (local.write(buf.constData(), n) != n) {
             ok = false;
-            m_lastError = "Не удалось записать на локальный диск (закончилось место?)";
+            m_lastError = QCoreApplication::translate("Backend", "Cannot write to the local disk (out of space?)");
             break;
         }
         totalDone += n;
@@ -611,12 +623,12 @@ bool SshManager::downloadFile(const QString &remotePath, const QString &localPat
             onProgress(totalDone);
         if (onCancelRequested && onCancelRequested()) {
             ok = false;
-            m_lastError = "Отменено пользователем";
+            m_lastError = QCoreApplication::translate("Backend", "Cancelled by the user");
             break;
         }
     }
     if (n < 0 && ok) {
-        setSftpError("Ошибка чтения по SFTP");
+        setSftpError(QCoreApplication::translate("Backend", "SFTP read error"));
         ok = false;
     }
 
@@ -632,13 +644,13 @@ bool SshManager::uploadFile(const QString &localPath, const QString &remotePath,
                              const CancelCallback &onCancelRequested)
 {
     if (!m_sftp) {
-        m_lastError = "Нет активного SFTP соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active SFTP connection");
         return false;
     }
 
     QFile local(localPath);
     if (!local.open(QIODevice::ReadOnly)) {
-        m_lastError = QStringLiteral("Не удалось открыть локальный файл %1").arg(localPath);
+        m_lastError = QCoreApplication::translate("Backend", "Cannot open local file %1").arg(localPath);
         return false;
     }
 
@@ -649,7 +661,7 @@ bool SshManager::uploadFile(const QString &localPath, const QString &remotePath,
         LIBSSH2_SFTP_S_IRUSR | LIBSSH2_SFTP_S_IWUSR |
         LIBSSH2_SFTP_S_IRGRP | LIBSSH2_SFTP_S_IROTH);
     if (!handle) {
-        setSftpError(QStringLiteral("Не удалось создать файл на сервере %1").arg(remotePath));
+        setSftpError(QCoreApplication::translate("Backend", "Cannot create file on the server %1").arg(remotePath));
         return false;
     }
 
@@ -663,7 +675,7 @@ bool SshManager::uploadFile(const QString &localPath, const QString &remotePath,
         while (remaining > 0) {
             ssize_t written = libssh2_sftp_write(handle, ptr, static_cast<size_t>(remaining));
             if (written < 0) {
-                setSftpError("Ошибка записи по SFTP");
+                setSftpError(QCoreApplication::translate("Backend", "SFTP write error"));
                 ok = false;
                 break;
             }
@@ -676,7 +688,7 @@ bool SshManager::uploadFile(const QString &localPath, const QString &remotePath,
             onProgress(totalDone);
         if (onCancelRequested && onCancelRequested()) {
             ok = false;
-            m_lastError = "Отменено пользователем";
+            m_lastError = QCoreApplication::translate("Backend", "Cancelled by the user");
             break;
         }
     }
@@ -688,7 +700,7 @@ bool SshManager::uploadFile(const QString &localPath, const QString &remotePath,
 bool SshManager::createEmptyFile(const QString &remotePath)
 {
     if (!m_sftp) {
-        m_lastError = "Нет активного SFTP соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active SFTP connection");
         return false;
     }
     const QByteArray remoteUtf8 = remotePath.toUtf8();
@@ -698,7 +710,7 @@ bool SshManager::createEmptyFile(const QString &remotePath)
         LIBSSH2_SFTP_S_IRUSR | LIBSSH2_SFTP_S_IWUSR |
         LIBSSH2_SFTP_S_IRGRP | LIBSSH2_SFTP_S_IROTH);
     if (!handle) {
-        setSftpError(QStringLiteral("Не удалось создать файл %1").arg(remotePath));
+        setSftpError(QCoreApplication::translate("Backend", "Cannot create file %1").arg(remotePath));
         return false;
     }
     libssh2_sftp_close(handle);
@@ -708,12 +720,12 @@ bool SshManager::createEmptyFile(const QString &remotePath)
 bool SshManager::removeFile(const QString &remotePath)
 {
     if (!m_sftp) {
-        m_lastError = "Нет активного SFTP соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active SFTP connection");
         return false;
     }
     const QByteArray remoteUtf8 = remotePath.toUtf8();
     if (libssh2_sftp_unlink(m_sftp, remoteUtf8.constData()) != 0) {
-        setSftpError(QStringLiteral("Не удалось удалить файл %1").arg(remotePath));
+        setSftpError(QCoreApplication::translate("Backend", "Cannot delete file %1").arg(remotePath));
         return false;
     }
     return true;
@@ -722,7 +734,7 @@ bool SshManager::removeFile(const QString &remotePath)
 bool SshManager::createDir(const QString &remotePath)
 {
     if (!m_sftp) {
-        m_lastError = "Нет активного SFTP соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active SFTP connection");
         return false;
     }
     const QByteArray remoteUtf8 = remotePath.toUtf8();
@@ -730,7 +742,7 @@ bool SshManager::createDir(const QString &remotePath)
                             LIBSSH2_SFTP_S_IRWXU | LIBSSH2_SFTP_S_IRGRP |
                             LIBSSH2_SFTP_S_IXGRP | LIBSSH2_SFTP_S_IROTH |
                             LIBSSH2_SFTP_S_IXOTH) != 0) {
-        setSftpError(QStringLiteral("Не удалось создать директорию %1").arg(remotePath));
+        setSftpError(QCoreApplication::translate("Backend", "Cannot create folder %1").arg(remotePath));
         return false;
     }
     return true;
@@ -739,7 +751,7 @@ bool SshManager::createDir(const QString &remotePath)
 bool SshManager::removeDirRecursive(const QString &remotePath)
 {
     if (!m_sftp) {
-        m_lastError = "Нет активного SFTP соединения";
+        m_lastError = QCoreApplication::translate("Backend", "No active SFTP connection");
         return false;
     }
 
@@ -760,7 +772,7 @@ bool SshManager::removeDirRecursive(const QString &remotePath)
 
     const QByteArray remoteUtf8 = remotePath.toUtf8();
     if (libssh2_sftp_rmdir(m_sftp, remoteUtf8.constData()) != 0) {
-        setSftpError(QStringLiteral("Не удалось удалить директорию %1").arg(remotePath));
+        setSftpError(QCoreApplication::translate("Backend", "Cannot delete folder %1").arg(remotePath));
         return false;
     }
     return true;
@@ -814,12 +826,12 @@ bool SshManager::exec(const QString &workDir, const QString &program, const QStr
 
     LIBSSH2_CHANNEL *ch = libssh2_channel_open_session(m_session);
     if (!ch) {
-        setSocketError(QStringLiteral("Open exec channel"));
+        setSftpError(QStringLiteral("Open exec channel"));
         return false;
     }
     const QByteArray cmdUtf8 = cmd.toUtf8();
     if (libssh2_channel_exec(ch, cmdUtf8.constData()) != 0) {
-        setSocketError(QStringLiteral("Exec"));
+        setSftpError(QStringLiteral("Exec"));
         libssh2_channel_free(ch);
         return false;
     }
@@ -851,8 +863,10 @@ bool SshManager::exec(const QString &workDir, const QString &program, const QStr
         }
         if (result.truncated)
             break;
-        if (got)
+        if (got) {
+            timer.restart(); // тайм-аут — по тишине, а не по общей длительности (долгий git push с прогрессом)
             continue;
+        }
         if (libssh2_channel_eof(ch))
             break;
         if ((n < 0 && n != LIBSSH2_ERROR_EAGAIN) || (e < 0 && e != LIBSSH2_ERROR_EAGAIN))
@@ -890,12 +904,12 @@ bool SshManager::shellOpen(int cols, int rows)
     shellClose();
     m_shell = libssh2_channel_open_session(m_session);
     if (!m_shell) {
-        setSocketError(QStringLiteral("Open shell channel"));
+        setSftpError(QStringLiteral("Open shell channel"));
         return false;
     }
     if (libssh2_channel_request_pty_ex(m_shell, "xterm-256color", 14, nullptr, 0, cols, rows, 0, 0) != 0
         || libssh2_channel_shell(m_shell) != 0) {
-        setSocketError(QStringLiteral("Start shell"));
+        setSftpError(QStringLiteral("Start shell"));
         libssh2_channel_free(m_shell);
         m_shell = nullptr;
         return false;
@@ -965,6 +979,28 @@ void SshManager::shellClose()
     }
     libssh2_channel_free(m_shell);
     m_shell = nullptr;
+}
+
+RemoteStat SshManager::stat(const QString &path)
+{
+    RemoteStat st;
+    if (!m_sftp) {
+        m_lastError = QStringLiteral("Not connected");
+        return st;
+    }
+    LIBSSH2_SFTP_ATTRIBUTES attrs{};
+    const QByteArray p = path.toUtf8();
+    if (libssh2_sftp_stat_ex(m_sftp, p.constData(), unsigned(p.size()), LIBSSH2_SFTP_STAT, &attrs) != 0) {
+        setSftpError(QStringLiteral("stat %1").arg(path));
+        if (libssh2_session_last_errno(m_session) == LIBSSH2_ERROR_SFTP_PROTOCOL
+            && libssh2_sftp_last_error(m_sftp) == LIBSSH2_FX_NO_SUCH_FILE)
+            st.notFound = true;
+        return st;
+    }
+    st.ok = true;
+    st.size = (attrs.flags & LIBSSH2_SFTP_ATTR_SIZE) ? qint64(attrs.filesize) : -1;
+    st.mtimeMs = (attrs.flags & LIBSSH2_SFTP_ATTR_ACMODTIME) ? qint64(attrs.mtime) * 1000 : 0;
+    return st;
 }
 
 bool SshManager::rename(const QString &from, const QString &to)

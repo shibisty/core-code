@@ -15,7 +15,9 @@ class QTcpSocket;
 class FtpBackend : public FileBackend
 {
 public:
+    RemoteStat stat(const QString &path) override;
     void moveToThreadHook(QThread *t) override;
+    void abortOperation() override;
     ~FtpBackend() override;
 
     bool connectUsingProfile(const ConnectionProfile &profile) override

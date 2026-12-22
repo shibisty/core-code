@@ -8,6 +8,15 @@
 #include <memory>
 #include "connectionprofile.h"
 
+// Размер и время изменения файла на сервере — чтобы заметить чужие правки
+struct RemoteStat {
+    bool ok = false;
+    bool notFound = false;  // файла больше нет (удалён или переименован)
+    qint64 size = -1;
+    qint64 mtimeMs = 0;     // мс с 1970 (SFTP и FTP — с точностью до секунды)
+    bool sameAs(const RemoteStat &o) const { return ok == o.ok && size == o.size && mtimeMs == o.mtimeMs; }
+};
+
 // Единая запись о файле/папке — одинаковая для всех типов подключения.
 struct FileEntry {
     QString name;
@@ -46,6 +55,9 @@ public:
     // Подключение шло в другом потоке: перевести свои Qt-объекты (сокеты) в поток окна.
     // Вызывается из потока, где бэкенд создан.
     virtual void moveToThreadHook(class QThread *) {}
+    // Прервать идущую операцию из другого потока (Cancel): закрыть сокет, чтобы
+    // блокирующий вызов вернулся с ошибкой. Соединение после этого потеряно.
+    virtual void abortOperation() {}
 
     // Подключается, используя поля профиля так, как это нужно конкретному
     // типу бэкенда (SSH использует host/port/user/password/keyPath, Local —
@@ -79,6 +91,14 @@ public:
         Q_UNUSED(from); Q_UNUSED(to);
         m_lastError = QStringLiteral("Renaming is not supported by this connection type");
         return false;
+    }
+
+    // Размер и время изменения файла (без чтения содержимого)
+    virtual RemoteStat stat(const QString &path)
+    {
+        Q_UNUSED(path);
+        m_lastError = QStringLiteral("Not supported by this connection type");
+        return RemoteStat();
     }
 
     // Для локального бэкенда "путь на сервере" — это и есть реальный путь на

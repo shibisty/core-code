@@ -54,7 +54,7 @@ QString areaName(Area area)
 {
     switch (area) {
     case Tree: return QCoreApplication::translate("UiZoom", "File tree");
-    case Chat: return QCoreApplication::translate("UiZoom", "Chat");
+    case Chat: return QCoreApplication::translate("UiZoom", "Right panel");
     case Bottom: return QCoreApplication::translate("UiZoom", "Bottom panel");
     case Center: return QCoreApplication::translate("UiZoom", "Editor");
     }
