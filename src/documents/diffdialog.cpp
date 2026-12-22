@@ -27,6 +27,8 @@ DiffDialog::DiffDialog(const QString &title, const QString &diff, bool offerChoi
     lay->addWidget(summary);
 
     auto *view = new QPlainTextEdit(this);
+
+    view->setLayoutDirection(Qt::LeftToRight); // a diff reads left-to-right in any language
     view->setReadOnly(true);
     view->setLineWrapMode(QPlainTextEdit::NoWrap);
     view->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));

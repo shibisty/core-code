@@ -1,0 +1,2846 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="awa">
+    <context>
+        <name>AccessibilityDialog</name>
+        <message>
+            <source>System default</source>
+            <translation>सिस्टम डिफ़ॉल्ट</translation>
+        </message>
+        <message>
+            <source>%1 pt</source>
+            <translation>%1 pt</translation>
+        </message>
+        <message>
+            <source>Welcome to Core Code</source>
+            <translation>Core Code मा आपकै स्वागत है</translation>
+        </message>
+        <message>
+            <source>Accessibility &amp; Appearance</source>
+            <translation>सुलभता अउर रूप-रंग</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Set up Core Code so it is comfortable for you.&lt;/b&gt;&lt;br&gt;Changes are shown right away. You can change them later in &lt;i&gt;View → Accessibility &amp;amp; Appearance…&lt;/i&gt; or with the &lt;b&gt;Aa&lt;/b&gt; button in the top bar.</source>
+            <translation>&lt;b&gt;Core Code कै अइसे सेट करौ कि ई आपकै खातिर आरामदायक हो।&lt;/b&gt;&lt;br&gt;बदलाव तुरंत दिखत हैं। आप इनका बाद मा &lt;i&gt;दृश्य → सुलभता &amp;amp; रूप-रंग…&lt;/i&gt; मा या ऊपरी पट्टी कै &lt;b&gt;Aa&lt;/b&gt; बटन से बदल सकत हौ।</translation>
+        </message>
+        <message>
+            <source>Changes are shown right away. &lt;i&gt;Cancel&lt;/i&gt; brings back the previous settings.</source>
+            <translation>बदलाव तुरंत दिखत हैं। &lt;i&gt;रद्द करौ&lt;/i&gt; पिछली सेटिंग्स वापस ले आत है।</translation>
+        </message>
+        <message>
+            <source>Language:</source>
+            <translation>भाषा:</translation>
+        </message>
+        <message>
+            <source>Theme:</source>
+            <translation>थीम:</translation>
+        </message>
+        <message>
+            <source>Interface text size:</source>
+            <translation>इंटरफ़ेस टेक्स्ट कै आकार:</translation>
+        </message>
+        <message>
+            <source>Editor font:</source>
+            <translation>एडिटर फ़ॉन्ट:</translation>
+        </message>
+        <message>
+            <source>File tree size:</source>
+            <translation>फ़ाइल ट्री कै आकार:</translation>
+        </message>
+        <message>
+            <source>Right panel size:</source>
+            <translation>दाएँ पैनल कै आकार:</translation>
+        </message>
+        <message>
+            <source>Bottom panel size:</source>
+            <translation>निचले पैनल कै आकार:</translation>
+        </message>
+        <message>
+            <source>Cursor width:</source>
+            <translation>कर्सर कै चौड़ाई:</translation>
+        </message>
+        <message>
+            <source>Blinking cursor</source>
+            <translation>टिमटिमाता कर्सर</translation>
+        </message>
+        <message>
+            <source> pt</source>
+            <translation> pt</translation>
+        </message>
+        <message>
+            <source> px</source>
+            <translation> px</translation>
+        </message>
+        <message>
+            <source>High contrast themes use black or white backgrounds and bright text.</source>
+            <translation>हाई कॉन्ट्रास्ट थीम काली या सफ़ेद पृष्ठभूमि अउर चमकीला टेक्स्ट इस्तेमाल करत हैं।</translation>
+        </message>
+        <message>
+            <source>Tip: Ctrl + mouse wheel, Ctrl+= and Ctrl+- zoom the part of the window under the cursor or with the focus: code, file tree, right panel (Claude, Git) or bottom panel. Ctrl+0 resets it.</source>
+            <translation>सुझाव: Ctrl + माउस व्हील, Ctrl+= अउर Ctrl+- कर्सर कै नीचे वाले या फ़ोकस वाले हिस्से कै ज़ूम करत हैं: कोड, फ़ाइल ट्री, दायाँ पैनल (Claude, Git) या निचला पैनल। Ctrl+0 इसे रीसेट करत है।</translation>
+        </message>
+        <message>
+            <source>Restore Defaults</source>
+            <translation>डिफ़ॉल्ट बहाल करौ</translation>
+        </message>
+    </context>
+    <context>
+        <name>AiChatPage</name>
+        <message>
+            <source>Chat history</source>
+            <translation>चैट इतिहास</translation>
+        </message>
+        <message>
+            <source>New chat</source>
+            <translation>नई चैट</translation>
+        </message>
+        <message>
+            <source>AI settings</source>
+            <translation>AI सेटिंग्स</translation>
+        </message>
+        <message>
+            <source>Allow</source>
+            <translation>अनुमति दौ</translation>
+        </message>
+        <message>
+            <source>Allow everything in this chat</source>
+            <translation>इ चैट मा सब कुछ कै अनुमति दौ</translation>
+        </message>
+        <message>
+            <source>Deny</source>
+            <translation>अस्वीकार करौ</translation>
+        </message>
+        <message>
+            <source>Remove attachments</source>
+            <translation>अटैचमेंट हटावौ</translation>
+        </message>
+        <message>
+            <source>Ask about your code… (Enter to send, Shift+Enter for a new line)</source>
+            <translation>आपन कोड कै बारे मा पूछौ… (भेजने खातिर Enter, नई पंक्ति खातिर Shift+Enter)</translation>
+        </message>
+        <message>
+            <source>Send</source>
+            <translation>भेजौ</translation>
+        </message>
+        <message>
+            <source>AI</source>
+            <translation>AI</translation>
+        </message>
+        <message>
+            <source> and %1 more</source>
+            <translation> अउर %1 अन्य</translation>
+        </message>
+        <message>
+            <source>No API key is set. Open the &lt;a href="corecode://settings"&gt;AI settings&lt;/a&gt;.</source>
+            <translation>कोई API कुंजी सेट नाहीं है। &lt;a href="corecode://settings"&gt;AI सेटिंग्स&lt;/a&gt; खोलौ।</translation>
+        </message>
+        <message>
+            <source>No model is selected. Open the &lt;a href="corecode://settings"&gt;AI settings&lt;/a&gt;.</source>
+            <translation>कोई मॉडल चुना नाहीं गवा है। &lt;a href="corecode://settings"&gt;AI सेटिंग्स&lt;/a&gt; खोलौ।</translation>
+        </message>
+        <message>
+            <source>Too many steps in a row, stopped. Write “continue” if needed.</source>
+            <translation>लगातार बहुत ज़्यादा चरण, रोक दीन गवा। ज़रूरत हो तो “जारी रखो” लिखौ।</translation>
+        </message>
+        <message>
+            <source>The answer was cut off at the length limit (AI settings).</source>
+            <translation>जवाब लंबाई कै सीमा पर कट गवा (AI सेटिंग्स)।</translation>
+        </message>
+        <message>
+            <source>waiting for your permission</source>
+            <translation>आपकै अनुमति कै प्रतीक्षा</translation>
+        </message>
+        <message>
+            <source>Stop</source>
+            <translation>रोकें</translation>
+        </message>
+        <message>
+            <source>Stop the answer (Esc)</source>
+            <translation>जवाब रोकें (Esc)</translation>
+        </message>
+        <message>
+            <source>Ask about your code: “explain this function”, “find where the config is loaded”, “what changed in the last commit?”, “add error handling to the open file”. The assistant sees the open files, the selection and the current connection.</source>
+            <translation>आपन कोड कै बारे मा पूछौ: “इ फ़ंक्शन कै समझाओ”, “पता करो कि कॉन्फ़िग कहाँ लोड होत है”, “पिछले commit मा क्या बदला?”, “खुली फ़ाइल मा एरर हैंडलिंग जोड़ो”। असिस्टेंट खुली फ़ाइलें, चयन अउर मौजूदा कनेक्शन देखत है।</translation>
+        </message>
+        <message>
+            <source>First set an API key in the &lt;a href="corecode://settings"&gt;AI settings&lt;/a&gt;.</source>
+            <translation>पहिले &lt;a href="corecode://settings"&gt;AI सेटिंग्स&lt;/a&gt; मा API कुंजी सेट करौ।</translation>
+        </message>
+        <message>
+            <source>You</source>
+            <translation>आप</translation>
+        </message>
+        <message>
+            <source>Thinking…</source>
+            <translation>सोच रहा है…</translation>
+        </message>
+        <message>
+            <source>No saved chats</source>
+            <translation>कोई सहेजी गै चैट नाहीं</translation>
+        </message>
+        <message>
+            <source>Delete this chat</source>
+            <translation>ई चैट हटावौ</translation>
+        </message>
+    </context>
+    <context>
+        <name>AiSettingsDialog</name>
+        <message>
+            <source>AI Settings</source>
+            <translation>AI सेटिंग्स</translation>
+        </message>
+        <message>
+            <source>OpenAI-compatible: OpenAI, OpenRouter, Ollama, LM Studio…</source>
+            <translation>OpenAI-संगत: OpenAI, OpenRouter, Ollama, LM Studio…</translation>
+        </message>
+        <message>
+            <source>Service:</source>
+            <translation>सेवा:</translation>
+        </message>
+        <message>
+            <source>Presets</source>
+            <translation>प्रीसेट</translation>
+        </message>
+        <message>
+            <source>Ollama (this computer)</source>
+            <translation>Ollama (ई कंप्यूटर)</translation>
+        </message>
+        <message>
+            <source>LM Studio (this computer)</source>
+            <translation>LM Studio (ई कंप्यूटर)</translation>
+        </message>
+        <message>
+            <source>API address:</source>
+            <translation>API पता:</translation>
+        </message>
+        <message>
+            <source>stored in %1</source>
+            <translation>%1 मा सहेजा गवा</translation>
+        </message>
+        <message>
+            <source>stored in the settings file (no secure storage on this system)</source>
+            <translation>सेटिंग्स फ़ाइल मा सहेजा गवा (इ सिस्टम पर सुरक्षित भंडारण नाहीं है)</translation>
+        </message>
+        <message>
+            <source>API key:</source>
+            <translation>API कुंजी:</translation>
+        </message>
+        <message>
+            <source>Load list</source>
+            <translation>सूची लोड करौ</translation>
+        </message>
+        <message>
+            <source>Model:</source>
+            <translation>मॉडल:</translation>
+        </message>
+        <message>
+            <source>Answer length, tokens:</source>
+            <translation>जवाब कै लंबाई, टोकन:</translation>
+        </message>
+        <message>
+            <source>Read only: never change anything</source>
+            <translation>केवल पढ़ना: कभी कुछ न बदलौ</translation>
+        </message>
+        <message>
+            <source>Ask before every change</source>
+            <translation>हर बदलाव से पहिले पूछौ</translation>
+        </message>
+        <message>
+            <source>Allow everything without asking</source>
+            <translation>बिना पूछे सब कुछ कै अनुमति दौ</translation>
+        </message>
+        <message>
+            <source>AI permissions:</source>
+            <translation>AI अनुमतियाँ:</translation>
+        </message>
+        <message>
+            <source>Changes are writing and editing files, creating and deleting, and running commands. Reading files, searching and read-only git commands never ask.</source>
+            <translation>बदलाव कै मतलब है फ़ाइलें लिखना अउर संपादित करना, बनाना अउर हटाना, अउर कमांड चलाना। फ़ाइलें पढ़ना, खोजना अउर केवल-पढ़ने वाले git कमांड कभी नाहीं पूछते।</translation>
+        </message>
+        <message>
+            <source>MCP servers: none</source>
+            <translation>MCP सर्वर: कोई नाहीं</translation>
+        </message>
+        <message>
+            <source>MCP servers: %1 of %2 connected, %3 tools</source>
+            <translation>MCP सर्वर: %2 मा से %1 जुड़े, %3 टूल</translation>
+        </message>
+        <message>
+            <source>MCP Servers…</source>
+            <translation>MCP सर्वर…</translation>
+        </message>
+        <message>
+            <source>MCP server for Claude Code, Cursor and others</source>
+            <translation>Claude Code, Cursor अउर अन्य खातिर MCP सर्वर</translation>
+        </message>
+        <message>
+            <source>Lets an external AI client work with the files of the current connection through Core Code: on an SSH connection it reads, searches and edits code on the server, and runs git and commands there. Listens only on this computer (127.0.0.1) and requires the key below.</source>
+            <translation>बाहरी AI क्लाइंट कै Core Code कै ज़रिए मौजूदा कनेक्शन कै फ़ाइलों पर काम करने देत है: SSH कनेक्शन पर ऊ सर्वर पर कोड पढ़ता, खोजता अउर संपादित करत है, अउर वहीं git व कमांड चलात है। केवल इसी कंप्यूटर (127.0.0.1) पर सुनत है अउर नीचे दी गै कुंजी माँगत है।</translation>
+        </message>
+        <message>
+            <source>Turn on the MCP server</source>
+            <translation>MCP सर्वर चालू करौ</translation>
+        </message>
+        <message>
+            <source>Address:</source>
+            <translation>पता:</translation>
+        </message>
+        <message>
+            <source>Port:</source>
+            <translation>पोर्ट:</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>दिखावौ</translation>
+        </message>
+        <message>
+            <source>New key</source>
+            <translation>नई कुंजी</translation>
+        </message>
+        <message>
+            <source>The old key stops working: update the clients</source>
+            <translation>पुरानी कुंजी काम करना बंद कर देगी: क्लाइंट अपडेट करौ</translation>
+        </message>
+        <message>
+            <source>Key:</source>
+            <translation>कुंजी:</translation>
+        </message>
+        <message>
+            <source>Client permissions:</source>
+            <translation>क्लाइंट अनुमतियाँ:</translation>
+        </message>
+        <message>
+            <source>Copy command for Claude Code</source>
+            <translation>Claude Code खातिर कमांड कॉपी करौ</translation>
+        </message>
+        <message>
+            <source>claude mcp add … — run it in a terminal once</source>
+            <translation>claude mcp add … — इसे टर्मिनल मा एक बार चलावौ</translation>
+        </message>
+        <message>
+            <source>Copy JSON (Claude Desktop, Cursor)</source>
+            <translation>JSON कॉपी करौ (Claude Desktop, Cursor)</translation>
+        </message>
+        <message>
+            <source>For mcpServers in claude_desktop_config.json, ~/.cursor/mcp.json: starts “SshEditor --mcp”, a bridge to the running app</source>
+            <translation>claude_desktop_config.json, ~/.cursor/mcp.json मा mcpServers खातिर: “SshEditor --mcp” शुरू करत है, जो चल रहे ऐप से जोड़ने वाला पुल है</translation>
+        </message>
+        <message>
+            <source>(off)</source>
+            <translation>(बंद)</translation>
+        </message>
+        <message>
+            <source>Running.</source>
+            <translation>चल रहा है।</translation>
+        </message>
+        <message>
+            <source>Last request: %1 — %2</source>
+            <translation>आख़िरी अनुरोध: %1 — %2</translation>
+        </message>
+        <message>
+            <source>MCP server</source>
+            <translation>MCP सर्वर</translation>
+        </message>
+        <message>
+            <source>Cannot start the MCP server: %1</source>
+            <translation>MCP सर्वर शुरू नाहीं हो सका: %1</translation>
+        </message>
+        <message>
+            <source>Get a key in the Anthropic Console (API Keys). “Load list” shows every model available to you.</source>
+            <translation>Anthropic Console (API Keys) से कुंजी लौ। “सूची लोड करौ” आपकै खातिर उपलब्ध सभी मॉडल दिखात है।</translation>
+        </message>
+        <message>
+            <source>Ollama and LM Studio need no key. The model must support tool calling.</source>
+            <translation>Ollama अउर LM Studio कै कुंजी कै ज़रूरत नाहीं। मॉडल कै टूल कॉलिंग कै समर्थन करना चाहिए।</translation>
+        </message>
+        <message>
+            <source>Loading the list of models…</source>
+            <translation>मॉडल कै सूची लोड हो रही है…</translation>
+        </message>
+        <message>
+            <source>Could not get the list: %1</source>
+            <translation>सूची नाहीं मिल सकी: %1</translation>
+        </message>
+        <message>
+            <source>empty answer</source>
+            <translation>खाली जवाब</translation>
+        </message>
+        <message>
+            <source>Models: %1</source>
+            <translation>मॉडल: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>AiTools</name>
+        <message>
+            <source>Use “%1” of the MCP server “%2”</source>
+            <translation>MCP सर्वर “%2” कै “%1” इस्तेमाल करौ</translation>
+        </message>
+        <message>
+            <source>Write file %1</source>
+            <translation>फ़ाइल %1 लिखौ</translation>
+        </message>
+        <message>
+            <source>%1 lines</source>
+            <translation>%1 पंक्तियाँ</translation>
+        </message>
+        <message>
+            <source>Edit file %1</source>
+            <translation>फ़ाइल %1 संपादित करौ</translation>
+        </message>
+        <message>
+            <source>Create folder %1</source>
+            <translation>फ़ोल्डर %1 बनावौ</translation>
+        </message>
+        <message>
+            <source>Delete %1 (with everything inside, if it is a folder)</source>
+            <translation>%1 हटावौ (फ़ोल्डर हो तो अंदर कै सभी चीज़ों कै साथ)</translation>
+        </message>
+        <message>
+            <source>Run a command</source>
+            <translation>कमांड चलावौ</translation>
+        </message>
+        <message>
+            <source>Looking at the editor</source>
+            <translation>एडिटर देख रहा है</translation>
+        </message>
+        <message>
+            <source>Listing folder</source>
+            <translation>फ़ोल्डर कै सूची</translation>
+        </message>
+        <message>
+            <source>Reading file</source>
+            <translation>फ़ाइल पढ़ रहा है</translation>
+        </message>
+        <message>
+            <source>Searching</source>
+            <translation>खोज रहा है</translation>
+        </message>
+        <message>
+            <source>Git</source>
+            <translation>Git</translation>
+        </message>
+        <message>
+            <source>Opening in editor</source>
+            <translation>एडिटर मा खोल रहा है</translation>
+        </message>
+        <message>
+            <source>Writing file</source>
+            <translation>फ़ाइल लिख रहा है</translation>
+        </message>
+        <message>
+            <source>Editing file</source>
+            <translation>फ़ाइल संपादित कर रहा है</translation>
+        </message>
+        <message>
+            <source>Creating folder</source>
+            <translation>फ़ोल्डर बना रहा है</translation>
+        </message>
+        <message>
+            <source>Deleting</source>
+            <translation>हटा रहा है</translation>
+        </message>
+        <message>
+            <source>Running command</source>
+            <translation>कमांड चला रहा है</translation>
+        </message>
+    </context>
+    <context>
+        <name>Backend</name>
+        <message>
+            <source>No active FTP connection</source>
+            <translation>कोई सक्रिय FTP कनेक्शन नाहीं</translation>
+        </message>
+        <message>
+            <source>Timed out sending an FTP command</source>
+            <translation>FTP कमांड भेजते समय समय-सीमा समाप्त</translation>
+        </message>
+        <message>
+            <source>The FTP server did not reply in time</source>
+            <translation>FTP सर्वर ने समय पर जवाब नाहीं दीन</translation>
+        </message>
+        <message>
+            <source>Cannot connect to %1:%2: %3</source>
+            <translation>%1:%2 से कनेक्ट नाहीं हो सका: %3</translation>
+        </message>
+        <message>
+            <source>The FTP server sent no greeting: %1</source>
+            <translation>FTP सर्वर ने अभिवादन नाहीं भेजा: %1</translation>
+        </message>
+        <message>
+            <source>Authentication failed: %1</source>
+            <translation>प्रमाणीकरण विफल: %1</translation>
+        </message>
+        <message>
+            <source>USER failed: %1</source>
+            <translation>USER विफल: %1</translation>
+        </message>
+        <message>
+            <source>Cannot switch to binary mode: %1</source>
+            <translation>बाइनरी मोड मा नाहीं जा सका: %1</translation>
+        </message>
+        <message>
+            <source>PASV failed: %1</source>
+            <translation>PASV विफल: %1</translation>
+        </message>
+        <message>
+            <source>Cannot parse the PASV reply: %1</source>
+            <translation>PASV जवाब पढ़ा नाहीं जा सका: %1</translation>
+        </message>
+        <message>
+            <source>Cannot open the data connection %1:%2</source>
+            <translation>डेटा कनेक्शन %1:%2 नाहीं खुल सका</translation>
+        </message>
+        <message>
+            <source>LIST failed: %1</source>
+            <translation>LIST विफल: %1</translation>
+        </message>
+        <message>
+            <source>RETR failed: %1</source>
+            <translation>RETR विफल: %1</translation>
+        </message>
+        <message>
+            <source>Cannot create local file %1</source>
+            <translation>स्थानीय फ़ाइल %1 नाहीं बन सकी</translation>
+        </message>
+        <message>
+            <source>Cannot write to the local disk</source>
+            <translation>स्थानीय डिस्क पर नाहीं लिखा जा सका</translation>
+        </message>
+        <message>
+            <source>Cancelled by the user</source>
+            <translation>उपयोगकर्ता ने रद्द कीन</translation>
+        </message>
+        <message>
+            <source>Cannot open local file %1</source>
+            <translation>स्थानीय फ़ाइल %1 नाहीं खुल सकी</translation>
+        </message>
+        <message>
+            <source>STOR failed: %1</source>
+            <translation>STOR विफल: %1</translation>
+        </message>
+        <message>
+            <source>Error writing to the data connection</source>
+            <translation>डेटा कनेक्शन मा लिखते समय त्रुटि</translation>
+        </message>
+        <message>
+            <source>Cannot create file: %1</source>
+            <translation>फ़ाइल नाहीं बन सकी: %1</translation>
+        </message>
+        <message>
+            <source>Cannot delete file: %1</source>
+            <translation>फ़ाइल नाहीं हटाई जा सकी: %1</translation>
+        </message>
+        <message>
+            <source>Cannot create folder: %1</source>
+            <translation>फ़ोल्डर नाहीं बन सका: %1</translation>
+        </message>
+        <message>
+            <source>Cannot delete folder: %1</source>
+            <translation>फ़ोल्डर नाहीं हटाया जा सका: %1</translation>
+        </message>
+        <message>
+            <source>Cannot read the numbers of the .ppk key</source>
+            <translation>.ppk कुंजी कै संख्याएँ पढ़ी नाहीं जा सकीं</translation>
+        </message>
+        <message>
+            <source>Cannot write the converted key to a temporary file</source>
+            <translation>बदली गै कुंजी अस्थायी फ़ाइल मा नाहीं लिखी जा सकी</translation>
+        </message>
+        <message>
+            <source>The key is in .ppk format, puttygen.exe was not found and the built-in conversion failed (the key is encrypted or not RSA). Install PuTTY or export the key to OpenSSH format with PuTTYgen.</source>
+            <translation>कुंजी .ppk फ़ॉर्मैट मा है, puttygen.exe नाहीं मिला अउर बिल्ट-इन रूपांतरण विफल रहा (कुंजी एन्क्रिप्टेड है या RSA नाहीं है)। PuTTY इंस्टॉल करौ या PuTTYgen से कुंजी कै OpenSSH फ़ॉर्मैट मा एक्सपोर्ट करौ।</translation>
+        </message>
+        <message>
+            <source>puttygen does not respond (timed out converting the .ppk key).</source>
+            <translation>puttygen जवाब नाहीं दे रहा (.ppk कुंजी बदलते समय समय-सीमा समाप्त)।</translation>
+        </message>
+        <message>
+            <source>Cannot convert the .ppk key: </source>
+            <translation>.ppk कुंजी नाहीं बदली जा सकी:</translation>
+        </message>
+        <message>
+            <source>Cannot resolve host %1</source>
+            <translation>होस्ट %1 नाहीं मिला</translation>
+        </message>
+        <message>
+            <source>Cannot create an SSH session</source>
+            <translation>SSH सत्र नाहीं बन सका</translation>
+        </message>
+        <message>
+            <source>Authentication failed</source>
+            <translation>प्रमाणीकरण विफल</translation>
+        </message>
+        <message>
+            <source>Cannot start SFTP</source>
+            <translation>SFTP शुरू नाहीं हो सका</translation>
+        </message>
+        <message>
+            <source>No active SFTP connection</source>
+            <translation>कोई सक्रिय SFTP कनेक्शन नाहीं</translation>
+        </message>
+        <message>
+            <source>Cannot open folder %1</source>
+            <translation>फ़ोल्डर %1 नाहीं खुल सका</translation>
+        </message>
+        <message>
+            <source>Cannot open file %1</source>
+            <translation>फ़ाइल %1 नाहीं खुल सकी</translation>
+        </message>
+        <message>
+            <source>Cannot write to the local disk (out of space?)</source>
+            <translation>स्थानीय डिस्क पर नाहीं लिखा जा सका (जगह ख़त्म?)</translation>
+        </message>
+        <message>
+            <source>SFTP read error</source>
+            <translation>SFTP पढ़ने मा त्रुटि</translation>
+        </message>
+        <message>
+            <source>Cannot create file on the server %1</source>
+            <translation>सर्वर पर फ़ाइल %1 नाहीं बन सकी</translation>
+        </message>
+        <message>
+            <source>SFTP write error</source>
+            <translation>SFTP लिखने मा त्रुटि</translation>
+        </message>
+        <message>
+            <source>Cannot create file %1</source>
+            <translation>फ़ाइल %1 नाहीं बन सकी</translation>
+        </message>
+        <message>
+            <source>Cannot delete file %1</source>
+            <translation>फ़ाइल %1 नाहीं हटाई जा सकी</translation>
+        </message>
+        <message>
+            <source>Cannot create folder %1</source>
+            <translation>फ़ोल्डर %1 नाहीं बन सका</translation>
+        </message>
+        <message>
+            <source>Cannot delete folder %1</source>
+            <translation>फ़ोल्डर %1 नाहीं हटाया जा सका</translation>
+        </message>
+    </context>
+    <context>
+        <name>BackendProxy</name>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करौ</translation>
+        </message>
+        <message>
+            <source>Working…</source>
+            <translation>काम चल रहा है…</translation>
+        </message>
+        <message>
+            <source>Cancelled</source>
+            <translation>रद्द कीन गवा</translation>
+        </message>
+        <message>
+            <source>Disconnecting…</source>
+            <translation>डिस्कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Reading folder %1…</source>
+            <translation>फ़ोल्डर %1 पढ़ा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Downloading %1…</source>
+            <translation>%1 डाउनलोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Uploading %1…</source>
+            <translation>%1 अपलोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Creating %1…</source>
+            <translation>%1 बनाया जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Deleting %1…</source>
+            <translation>%1 हटाया जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Creating folder %1…</source>
+            <translation>फ़ोल्डर %1 बनाया जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Deleting folder %1…</source>
+            <translation>फ़ोल्डर %1 हटाया जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Renaming %1…</source>
+            <translation>%1 कै नाम बदला जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Checking %1…</source>
+            <translation>%1 जाँचा जा रहा है…</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommandView</name>
+        <message>
+            <source>Command to run in the current folder, e.g. git status</source>
+            <translation>मौजूदा फ़ोल्डर मा चलाने खातिर कमांड, जैसे git status</translation>
+        </message>
+        <message>
+            <source>Run</source>
+            <translation>चलावौ</translation>
+        </message>
+        <message>
+            <source>Not connected.</source>
+            <translation>कनेक्ट नाहीं है।</translation>
+        </message>
+        <message>
+            <source>Error: %1</source>
+            <translation>त्रुटि: %1</translation>
+        </message>
+        <message>
+            <source>[output truncated]</source>
+            <translation>[आउटपुट छोटा कीन गवा]</translation>
+        </message>
+        <message>
+            <source>[exit code %1]</source>
+            <translation>[एग्ज़िट कोड %1]</translation>
+        </message>
+    </context>
+    <context>
+        <name>Connect</name>
+        <message>
+            <source>Connecting to %1:%2…</source>
+            <translation>%1:%2 से कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Signing in as %1…</source>
+            <translation>%1 कै रूप मा साइन इन हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Looking up %1…</source>
+            <translation>%1 खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>SSH handshake…</source>
+            <translation>SSH हैंडशेक…</translation>
+        </message>
+        <message>
+            <source>Signing in as %1 with a key…</source>
+            <translation>%1 कै रूप मा कुंजी से साइन इन हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Opening SFTP…</source>
+            <translation>SFTP खुल रहा है…</translation>
+        </message>
+    </context>
+    <context>
+        <name>ConnectTask</name>
+        <message>
+            <source>Starting…</source>
+            <translation>शुरू हो रहा है…</translation>
+        </message>
+    </context>
+    <context>
+        <name>ConnectionIndicator</name>
+        <message>
+            <source> — next attempt in %1 s</source>
+            <translation> — अगला प्रयास %1 सेकंड मा</translation>
+        </message>
+    </context>
+    <context>
+        <name>ConnectionManager</name>
+        <message>
+            <source>Connections</source>
+            <translation>कनेक्शन</translation>
+        </message>
+        <message>
+            <source>New...</source>
+            <translation>नया...</translation>
+        </message>
+        <message>
+            <source>Edit...</source>
+            <translation>संपादित करौ...</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>हटावौ</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>कनेक्ट करौ</translation>
+        </message>
+        <message>
+            <source>Confirm</source>
+            <translation>पुष्टि करौ</translation>
+        </message>
+        <message>
+            <source>Delete connection "%1"?</source>
+            <translation>कनेक्शन "%1" हटावौ?</translation>
+        </message>
+        <message>
+            <source>Select a connection first, or create a new one.</source>
+            <translation>पहिले कोई कनेक्शन चुनौ, या नया बनावौ।</translation>
+        </message>
+        <message>
+            <source>Connecting to “%1”…</source>
+            <translation>“%1” से कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करौ</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>बंद करौ</translation>
+        </message>
+        <message>
+            <source>Cannot connect to “%1”: %2</source>
+            <translation>“%1” से कनेक्ट नाहीं हो सका: %2</translation>
+        </message>
+        <message>
+            <source>Connecting was cancelled.</source>
+            <translation>कनेक्ट करना रद्द कीन गवा।</translation>
+        </message>
+    </context>
+    <context>
+        <name>Connections</name>
+        <message>
+            <source>Cannot open file %1</source>
+            <translation>फ़ाइल %1 नाहीं खुल सकी</translation>
+        </message>
+        <message>
+            <source>XML error: %1 (line %2)</source>
+            <translation>XML त्रुटि: %1 (पंक्ति %2)</translation>
+        </message>
+        <message>
+            <source>No connections (&lt;Server&gt;...&lt;/Server&gt;) were found in the file</source>
+            <translation>फ़ाइल मा कोई कनेक्शन (&lt;Server&gt;...&lt;/Server&gt;) नाहीं मिला</translation>
+        </message>
+        <message>
+            <source>No saved PuTTY sessions were found in the registry.</source>
+            <translation>रजिस्ट्री मा कोई सहेजा गवा PuTTY सत्र नाहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Import from PuTTY is only available on Windows (PuTTY keeps its sessions in the registry).</source>
+            <translation>PuTTY से इम्पोर्ट केवल Windows पर उपलब्ध है (PuTTY आपन सत्र रजिस्ट्री मा रखत है)।</translation>
+        </message>
+        <message>
+            <source>Cannot create file %1</source>
+            <translation>फ़ाइल %1 नाहीं बन सकी</translation>
+        </message>
+        <message>
+            <source>There are no connections to export (Local Folder profiles are not exported to FileZilla).</source>
+            <translation>एक्सपोर्ट करने खातिर कोई कनेक्शन नाहीं (स्थानीय फ़ोल्डर प्रोफ़ाइल FileZilla मा एक्सपोर्ट नाहीं होतीं)।</translation>
+        </message>
+        <message>
+            <source>There are no SSH connections to export to PuTTY (FTP and Local profiles are skipped).</source>
+            <translation>PuTTY मा एक्सपोर्ट करने खातिर कोई SSH कनेक्शन नाहीं (FTP अउर स्थानीय प्रोफ़ाइल छोड़ दी जात हैं)।</translation>
+        </message>
+        <message>
+            <source>Export to PuTTY is only available on Windows.</source>
+            <translation>PuTTY मा एक्सपोर्ट केवल Windows पर उपलब्ध है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>DiffDialog</name>
+        <message>
+            <source>The server version and yours are the same.</source>
+            <translation>सर्वर कै संस्करण अउर आपकै संस्करण एक जैसे हैं।</translation>
+        </message>
+        <message>
+            <source>Lines marked &lt;b&gt;-&lt;/b&gt; are only on the server, lines marked &lt;b&gt;+&lt;/b&gt; only in your version (%1 removed, %2 added).</source>
+            <translation>&lt;b&gt;-&lt;/b&gt; से चिह्नित पंक्तियाँ केवल सर्वर पर हैं, &lt;b&gt;+&lt;/b&gt; से चिह्नित केवल आपकै संस्करण मा (%1 हटाई गईं, %2 जोड़ी गईं)।</translation>
+        </message>
+        <message>
+            <source>Use Server Version</source>
+            <translation>सर्वर कै संस्करण इस्तेमाल करौ</translation>
+        </message>
+        <message>
+            <source>Reload the file from the server; your unsaved changes are lost.</source>
+            <translation>सर्वर से फ़ाइल फिर से लोड करौ; आपकै न सहेजे गए बदलाव खो जाएँगे।</translation>
+        </message>
+        <message>
+            <source>Keep Mine</source>
+            <translation>मेरा रखौ</translation>
+        </message>
+        <message>
+            <source>Keep your version; saving will replace the server version.</source>
+            <translation>आपन संस्करण रखौ; सहेजने पर सर्वर कै संस्करण बदल जाएगा।</translation>
+        </message>
+    </context>
+    <context>
+        <name>FileTreePanel</name>
+        <message>
+            <source>Files tree</source>
+            <translation>फ़ाइल ट्री</translation>
+        </message>
+        <message>
+            <source>Error</source>
+            <translation>त्रुटि</translation>
+        </message>
+    </context>
+    <context>
+        <name>FindBar</name>
+        <message>
+            <source>Find</source>
+            <translation>खोजौ</translation>
+        </message>
+        <message>
+            <source>Replace with</source>
+            <translation>इससे बदलौ</translation>
+        </message>
+        <message>
+            <source>Match case</source>
+            <translation>अक्षरों कै केस मिलाएँ</translation>
+        </message>
+        <message>
+            <source>Whole words</source>
+            <translation>पूरे शब्द</translation>
+        </message>
+        <message>
+            <source>Regular expression (\1 in the replacement inserts a group)</source>
+            <translation>रेगुलर एक्सप्रेशन (बदलाव मा \1 एक ग्रुप डालत है)</translation>
+        </message>
+        <message>
+            <source>Previous match (Shift+F3, Shift+Enter)</source>
+            <translation>पिछला मिलान (Shift+F3, Shift+Enter)</translation>
+        </message>
+        <message>
+            <source>Next match (F3, Enter)</source>
+            <translation>अगला मिलान (F3, Enter)</translation>
+        </message>
+        <message>
+            <source>Replace</source>
+            <translation>बदलौ</translation>
+        </message>
+        <message>
+            <source>Replace All</source>
+            <translation>सभी बदलौ</translation>
+        </message>
+        <message>
+            <source>Close (Esc)</source>
+            <translation>बंद करौ (Esc)</translation>
+        </message>
+        <message>
+            <source>No matches</source>
+            <translation>कोई मिलान नाहीं</translation>
+        </message>
+        <message>
+            <source>Bad expression</source>
+            <translation>गलत एक्सप्रेशन</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 मा से %1</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n match(es)</source>
+            <translation>
+                <numerusform>%n मिलान</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Replaced: %1</source>
+            <translation>बदले गए: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>FindInFilesView</name>
+        <message>
+            <source>Text to find in all files</source>
+            <translation>सभी फ़ाइलों मा खोजने खातिर टेक्स्ट</translation>
+        </message>
+        <message>
+            <source>Folder (empty: the whole connection)</source>
+            <translation>फ़ोल्डर (खाली: पूरा कनेक्शन)</translation>
+        </message>
+        <message>
+            <source>Match case</source>
+            <translation>अक्षरों कै केस मिलाएँ</translation>
+        </message>
+        <message>
+            <source>Regex</source>
+            <translation>Regex</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>खोजौ</translation>
+        </message>
+        <message>
+            <source>Bad regular expression</source>
+            <translation>गलत रेगुलर एक्सप्रेशन</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>खोज जारी है…</translation>
+        </message>
+        <message>
+            <source>No matches.</source>
+            <translation>कोई मिलान नाहीं।</translation>
+        </message>
+        <message>
+            <source>%1 matches in %2 files%3</source>
+            <translation>%2 फ़ाइलों मा %1 मिलान%3</translation>
+        </message>
+        <message>
+            <source> (first %1 shown; narrow the search)</source>
+            <translation> (पहिले %1 दिखाए गए; खोज कै सीमित करौ)</translation>
+        </message>
+    </context>
+    <context>
+        <name>GitChangesView</name>
+        <message>
+            <source>Fetching…</source>
+            <translation>Fetch हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Pull</source>
+            <translation>Pull</translation>
+        </message>
+        <message>
+            <source>git pull — get new commits from the remote</source>
+            <translation>git pull — रिमोट से नए commit लाएँ</translation>
+        </message>
+        <message>
+            <source>Push</source>
+            <translation>Push</translation>
+        </message>
+        <message>
+            <source>git push — send your commits to the remote</source>
+            <translation>git push — आपन commit रिमोट पर भेजौ</translation>
+        </message>
+        <message>
+            <source>Fetch</source>
+            <translation>Fetch</translation>
+        </message>
+        <message>
+            <source>git fetch --all — check the remote without changing your files</source>
+            <translation>git fetch --all — आपन फ़ाइलें बदले बिना रिमोट जाँचें</translation>
+        </message>
+        <message>
+            <source>Commit message (Ctrl+Enter to commit)</source>
+            <translation>Commit संदेश (commit करने खातिर Ctrl+Enter)</translation>
+        </message>
+        <message>
+            <source>Amend last commit</source>
+            <translation>पिछला commit सुधारें</translation>
+        </message>
+        <message>
+            <source>Commit</source>
+            <translation>Commit</translation>
+        </message>
+        <message>
+            <source>Stage</source>
+            <translation>Stage करौ</translation>
+        </message>
+        <message>
+            <source>Add the selected files to the next commit (Space)</source>
+            <translation>चुनी गै फ़ाइलें अगले commit मा जोड़ौ (Space)</translation>
+        </message>
+        <message>
+            <source>Unstage</source>
+            <translation>Unstage करौ</translation>
+        </message>
+        <message>
+            <source>Remove the selected files from the next commit (Space)</source>
+            <translation>चुनी गै फ़ाइलें अगले commit से हटावौ (Space)</translation>
+        </message>
+        <message>
+            <source>Discard…</source>
+            <translation>छोड़ौ…</translation>
+        </message>
+        <message>
+            <source>Throw away changes in the selected files (Delete)</source>
+            <translation>चुनी गै फ़ाइलों कै बदलाव फेंक दौ (Delete)</translation>
+        </message>
+        <message>
+            <source>Merge Conflicts</source>
+            <translation>Merge टकराव</translation>
+        </message>
+        <message>
+            <source>Staged Changes</source>
+            <translation>Stage किए गए बदलाव</translation>
+        </message>
+        <message>
+            <source>Changes</source>
+            <translation>बदलाव</translation>
+        </message>
+        <message>
+            <source>No changes — the working copy matches the last commit.</source>
+            <translation>कोई बदलाव नाहीं — वर्किंग कॉपी पिछले commit जैसी है।</translation>
+        </message>
+        <message>
+            <source>detached HEAD</source>
+            <translation>अलग HEAD</translation>
+        </message>
+        <message>
+            <source>Branch %1 (no upstream). Click to switch or create a branch.</source>
+            <translation>ब्रांच %1 (कोई upstream नाहीं)। ब्रांच बदलने या बनाने खातिर क्लिक करौ।</translation>
+        </message>
+        <message>
+            <source>Branch %1 tracking %2: %3 to push, %4 to pull. Click to switch or create a branch.</source>
+            <translation>ब्रांच %1, %2 कै ट्रैक कर रही है: भेजने खातिर %3, लाने खातिर %4। ब्रांच बदलने या बनाने खातिर क्लिक करौ।</translation>
+        </message>
+        <message>
+            <source>Push %1</source>
+            <translation>Push %1</translation>
+        </message>
+        <message>
+            <source>Pull %1</source>
+            <translation>Pull %1</translation>
+        </message>
+        <message>
+            <source>(no textual changes)</source>
+            <translation>(टेक्स्ट मा कोई बदलाव नाहीं)</translation>
+        </message>
+        <message>
+            <source>Staging…</source>
+            <translation>Stage हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Unstaging…</source>
+            <translation>Unstage हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Discard changes in “%1”?</source>
+            <translation>“%1” कै बदलाव छोड़ौ?</translation>
+        </message>
+        <message numerus="yes">
+            <source>Discard changes in %n files?</source>
+            <translation>
+                <numerusform>%n फ़ाइल कै बदलाव छोड़ौ?</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>New files will be deleted: %1</source>
+            <translation>नई फ़ाइलें हटा दी जाएँगी: %1</translation>
+        </message>
+        <message>
+            <source>This cannot be undone.</source>
+            <translation>इसे पूर्ववत नाहीं कीन जा सकता।</translation>
+        </message>
+        <message>
+            <source>Discard Changes</source>
+            <translation>बदलाव छोड़ौ</translation>
+        </message>
+        <message>
+            <source>Discarding…</source>
+            <translation>छोड़ा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Committing…</source>
+            <translation>Commit हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Nothing to commit.</source>
+            <translation>Commit करने खातिर कुछ नाहीं।</translation>
+        </message>
+        <message numerus="yes">
+            <source>No changes are staged. Stage all %n changed file(s) and commit them?</source>
+            <translation>
+                <numerusform>कोई बदलाव stage नाहीं है। बदली गै %n फ़ाइल stage करके commit करौ?</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>New Branch…</source>
+            <translation>नई ब्रांच…</translation>
+        </message>
+        <message>
+            <source>Remote Branches</source>
+            <translation>रिमोट ब्रांच</translation>
+        </message>
+        <message>
+            <source>Switching to %1…</source>
+            <translation>%1 पर जा रहा है…</translation>
+        </message>
+        <message>
+            <source>New Branch</source>
+            <translation>नई ब्रांच</translation>
+        </message>
+        <message>
+            <source>Name of the new branch (created from the current commit):</source>
+            <translation>नई ब्रांच कै नाम (मौजूदा commit से बनेगी):</translation>
+        </message>
+        <message>
+            <source>Creating %1…</source>
+            <translation>%1 बनाया जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Done.</source>
+            <translation>हो गवा।</translation>
+        </message>
+        <message>
+            <source>Pulling…</source>
+            <translation>Pull हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Your branch and the remote both have new commits.
+
+Merge creates a merge commit; Rebase puts your commits on top of the remote ones.</source>
+            <translation>आपकै ब्रांच अउर रिमोट दोनों मा नए commit हैं।
+
+Merge एक merge commit बनात है; Rebase आपकै commit रिमोट वालों कै ऊपर रखत है।</translation>
+        </message>
+        <message>
+            <source>Merge</source>
+            <translation>Merge</translation>
+        </message>
+        <message>
+            <source>Rebase</source>
+            <translation>Rebase</translation>
+        </message>
+        <message>
+            <source>Pull cancelled: the branches have diverged.</source>
+            <translation>Pull रद्द: ब्रांचें अलग हो गै हैं।</translation>
+        </message>
+        <message>
+            <source>Pulled.</source>
+            <translation>Pull हो गवा।</translation>
+        </message>
+        <message>
+            <source>Pushing…</source>
+            <translation>Push हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Branch “%1” is not on the remote yet. Push it to origin and track it?</source>
+            <translation>ब्रांच “%1” अभी रिमोट पर नाहीं है। इसे origin पर push करके ट्रैक करौ?</translation>
+        </message>
+        <message>
+            <source>Pushed.</source>
+            <translation>Push हो गवा।</translation>
+        </message>
+        <message>
+            <source>Unstage All</source>
+            <translation>सभी unstage करौ</translation>
+        </message>
+        <message>
+            <source>Stage All</source>
+            <translation>सभी stage करौ</translation>
+        </message>
+        <message>
+            <source>Discard All…</source>
+            <translation>सभी छोड़ौ…</translation>
+        </message>
+        <message>
+            <source>Open File</source>
+            <translation>फ़ाइल खोलौ</translation>
+        </message>
+        <message>
+            <source>Mark Resolved (Stage)</source>
+            <translation>हल भवा चिह्नित करौ (stage)</translation>
+        </message>
+        <message>
+            <source>Discard Changes…</source>
+            <translation>बदलाव छोड़ौ…</translation>
+        </message>
+    </context>
+    <context>
+        <name>GitClient</name>
+        <message>
+            <source>Not connected.</source>
+            <translation>कनेक्ट नाहीं है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>GitView</name>
+        <message>
+            <source>Previous visited commit (Alt+Left)</source>
+            <translation>पिछला देखा गवा commit (Alt+बायाँ)</translation>
+        </message>
+        <message>
+            <source>Next visited commit (Alt+Right)</source>
+            <translation>अगला देखा गवा commit (Alt+दायाँ)</translation>
+        </message>
+        <message>
+            <source>Refresh (F5)</source>
+            <translation>रीफ़्रेश करौ (F5)</translation>
+        </message>
+        <message>
+            <source>Search message, @author or commit hash</source>
+            <translation>संदेश, @लेखक या commit हैश खोजौ</translation>
+        </message>
+        <message>
+            <source>Commit</source>
+            <translation>Commit</translation>
+        </message>
+        <message>
+            <source>Author</source>
+            <translation>लेखक</translation>
+        </message>
+        <message>
+            <source>Date</source>
+            <translation>तारीख़</translation>
+        </message>
+        <message>
+            <source>Hash</source>
+            <translation>हैश</translation>
+        </message>
+        <message>
+            <source>Changes (%1)</source>
+            <translation>बदलाव (%1)</translation>
+        </message>
+        <message>
+            <source>Changes</source>
+            <translation>बदलाव</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>इतिहास</translation>
+        </message>
+        <message>
+            <source>Connection changed — the history reloads when this tab is shown.</source>
+            <translation>कनेक्शन बदल गवा — ई टैब दिखने पर इतिहास फिर से लोड होई।</translation>
+        </message>
+        <message>
+            <source>Looking for repository…</source>
+            <translation>रिपॉज़िटरी खोजी जा रही है…</translation>
+        </message>
+        <message>
+            <source>%1 — %2</source>
+            <translation>%1 — %2</translation>
+        </message>
+        <message>
+            <source>Repository: %1</source>
+            <translation>रिपॉज़िटरी: %1</translation>
+        </message>
+        <message>
+            <source>Current branch (HEAD)</source>
+            <translation>मौजूदा ब्रांच (HEAD)</translation>
+        </message>
+        <message>
+            <source>All branches</source>
+            <translation>सभी ब्रांच</translation>
+        </message>
+        <message>
+            <source>%1 commits%2</source>
+            <translation>%1 commit%2</translation>
+        </message>
+        <message>
+            <source>Parents:</source>
+            <translation>पैरेंट:</translation>
+        </message>
+        <message>
+            <source>All changes (%1 files)</source>
+            <translation>सभी बदलाव (%1 फ़ाइलें)</translation>
+        </message>
+        <message>
+            <source>Commit %1 is not in the loaded list.</source>
+            <translation>Commit %1 लोड कै गै सूची मा नाहीं है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>HexView</name>
+        <message>
+            <source>Error</source>
+            <translation>त्रुटि</translation>
+        </message>
+        <message>
+            <source>Failed to open file for hex view.</source>
+            <translation>फ़ाइल हेक्स व्यू खातिर नाहीं खुल सकी।</translation>
+        </message>
+        <message>
+            <source>%1 bytes</source>
+            <translation>%1 बाइट</translation>
+        </message>
+        <message>
+            <source>Offset: 0x%1 (%2)  Byte: 0x%3 = %4%5</source>
+            <translation>ऑफ़सेट: 0x%1 (%2)  बाइट: 0x%3 = %4%5</translation>
+        </message>
+        <message>
+            <source>Go to Offset</source>
+            <translation>ऑफ़सेट पर जावौ</translation>
+        </message>
+        <message>
+            <source>Offset (decimal, or hex with 0x):</source>
+            <translation>ऑफ़सेट (दशमलव, या 0x कै साथ हेक्स):</translation>
+        </message>
+        <message>
+            <source>The file has %1 bytes.</source>
+            <translation>फ़ाइल मा %1 बाइट हैं।</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageView</name>
+        <message>
+            <source>Error</source>
+            <translation>त्रुटि</translation>
+        </message>
+        <message>
+            <source>Could not display this image: %1</source>
+            <translation>ई चित्र नाहीं दिखाया जा सका: %1</translation>
+        </message>
+        <message>
+            <source>%1 MB</source>
+            <translation>%1 MB</translation>
+        </message>
+        <message>
+            <source>%1 KB</source>
+            <translation>%1 KB</translation>
+        </message>
+        <message>
+            <source>%1×%2  %3  %4</source>
+            <translation>%1×%2  %3  %4</translation>
+        </message>
+    </context>
+    <context>
+        <name>MainWindow</name>
+        <message>
+            <source>length / lines</source>
+            <translation>लंबाई / पंक्तियाँ</translation>
+        </message>
+        <message>
+            <source>Ln / Col / Pos</source>
+            <translation>पं / स्तं / स्थान</translation>
+        </message>
+        <message>
+            <source>Click to change line ending style</source>
+            <translation>पंक्ति कै अंत कै शैली बदलने खातिर क्लिक करौ</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>फ़ाइल</translation>
+        </message>
+        <message>
+            <source>Connections...</source>
+            <translation>कनेक्शन...</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>डिस्कनेक्ट करौ</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजौ</translation>
+        </message>
+        <message>
+            <source>Save As...</source>
+            <translation>इ रूप मा सहेजौ...</translation>
+        </message>
+        <message>
+            <source>Save All</source>
+            <translation>सभी सहेजौ</translation>
+        </message>
+        <message>
+            <source>Restore Session on Startup</source>
+            <translation>शुरू होने पर सत्र बहाल करौ</translation>
+        </message>
+        <message>
+            <source>Reload Unedited Files Changed on Server</source>
+            <translation>सर्वर पर बदली गै, बिना संपादित फ़ाइलें फिर से लोड करौ</translation>
+        </message>
+        <message>
+            <source>Tabs without unsaved changes reload by themselves; tabs with changes show a notice</source>
+            <translation>बिना न-सहेजे बदलावों वाले टैब अपने-आप लोड होत हैं; बदलाव वाले टैब सूचना दिखात हैं</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>इम्पोर्ट</translation>
+        </message>
+        <message>
+            <source>Import from FileZilla...</source>
+            <translation>FileZilla से इम्पोर्ट करौ...</translation>
+        </message>
+        <message>
+            <source>Import from PuTTY</source>
+            <translation>PuTTY से इम्पोर्ट करौ</translation>
+        </message>
+        <message>
+            <source>Export</source>
+            <translation>एक्सपोर्ट</translation>
+        </message>
+        <message>
+            <source>Export to FileZilla...</source>
+            <translation>FileZilla मा एक्सपोर्ट करौ...</translation>
+        </message>
+        <message>
+            <source>Export to PuTTY</source>
+            <translation>PuTTY मा एक्सपोर्ट करौ</translation>
+        </message>
+        <message>
+            <source>Exit</source>
+            <translation>बाहर निकलें</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>संपादन</translation>
+        </message>
+        <message>
+            <source>New File</source>
+            <translation>नई फ़ाइल</translation>
+        </message>
+        <message>
+            <source>New Folder</source>
+            <translation>नया फ़ोल्डर</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>हटावौ</translation>
+        </message>
+        <message>
+            <source>Refresh Tree</source>
+            <translation>ट्री रीफ़्रेश करौ</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>खोज</translation>
+        </message>
+        <message>
+            <source>Find…</source>
+            <translation>खोजौ…</translation>
+        </message>
+        <message>
+            <source>Replace…</source>
+            <translation>बदलौ…</translation>
+        </message>
+        <message>
+            <source>Find Next</source>
+            <translation>अगला खोजौ</translation>
+        </message>
+        <message>
+            <source>Find Previous</source>
+            <translation>पिछला खोजौ</translation>
+        </message>
+        <message>
+            <source>Find in Files…</source>
+            <translation>फ़ाइलों मा खोजौ…</translation>
+        </message>
+        <message>
+            <source>Go to Line…</source>
+            <translation>पंक्ति पर जावौ…</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>दृश्य</translation>
+        </message>
+        <message>
+            <source>Zoom In</source>
+            <translation>ज़ूम इन</translation>
+        </message>
+        <message>
+            <source>Zoom Out</source>
+            <translation>ज़ूम आउट</translation>
+        </message>
+        <message>
+            <source>Reset Zoom</source>
+            <translation>ज़ूम रीसेट करौ</translation>
+        </message>
+        <message>
+            <source>Reset Zoom Everywhere</source>
+            <translation>हर जगह ज़ूम रीसेट करौ</translation>
+        </message>
+        <message>
+            <source>Editor Font…</source>
+            <translation>एडिटर फ़ॉन्ट…</translation>
+        </message>
+        <message>
+            <source>Accessibility &amp;&amp; Appearance…</source>
+            <translation>सुलभता &amp;&amp; रूप-रंग…</translation>
+        </message>
+        <message>
+            <source>Right Panel</source>
+            <translation>दायाँ पैनल</translation>
+        </message>
+        <message>
+            <source>Claude Chat</source>
+            <translation>Claude चैट</translation>
+        </message>
+        <message>
+            <source>Bottom Panel</source>
+            <translation>निचला पैनल</translation>
+        </message>
+        <message>
+            <source>New Workspace</source>
+            <translation>नया वर्कस्पेस</translation>
+        </message>
+        <message>
+            <source>Close Workspace</source>
+            <translation>वर्कस्पेस बंद करौ</translation>
+        </message>
+        <message>
+            <source>Previous Workspace</source>
+            <translation>पिछला वर्कस्पेस</translation>
+        </message>
+        <message>
+            <source>Next Workspace</source>
+            <translation>अगला वर्कस्पेस</translation>
+        </message>
+        <message>
+            <source>Split Pane</source>
+            <translation>पेन विभाजित करौ</translation>
+        </message>
+        <message>
+            <source>Close Pane</source>
+            <translation>पेन बंद करौ</translation>
+        </message>
+        <message>
+            <source>Encoding</source>
+            <translation>एन्कोडिंग</translation>
+        </message>
+        <message>
+            <source>Tools</source>
+            <translation>टूल</translation>
+        </message>
+        <message>
+            <source>Help</source>
+            <translation>सहायता</translation>
+        </message>
+        <message>
+            <source>Quick Tour</source>
+            <translation>झटपट परिचय</translation>
+        </message>
+        <message>
+            <source>About Core Code</source>
+            <translation>Core Code कै बारे मा</translation>
+        </message>
+        <message>
+            <source>&lt;h3&gt;Core Code %1&lt;/h3&gt;&lt;p&gt;An editor for code on your servers: SSH/SFTP, FTP or a local folder, with Git, terminals and Claude.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/shibisty/core-code"&gt;github.com/shibisty/core-code&lt;/a&gt;&lt;/p&gt;</source>
+            <translation>&lt;h3&gt;Core Code %1&lt;/h3&gt;&lt;p&gt;आपकै सर्वरों पर कोड खातिर एडिटर: SSH/SFTP, FTP या स्थानीय फ़ोल्डर, Git, टर्मिनल अउर Claude कै साथ।&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/shibisty/core-code"&gt;github.com/shibisty/core-code&lt;/a&gt;&lt;/p&gt;</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>Language</source>
+            <translation>भाषा</translation>
+        </message>
+        <message>
+            <source>No translation file found for "%1" yet (translations/ssheditor_%2.qm) — staying in English.</source>
+            <translation>“%1” खातिर अभी कोई अनुवाद फ़ाइल नाहीं है (translations/ssheditor_%2.qm) — इंटरफ़ेस अंग्रेज़ी मा रहेगा।</translation>
+        </message>
+        <message>
+            <source>The connection to “%1” was lost. Reconnecting…</source>
+            <translation>“%1” से कनेक्शन टूट गवा। फिर से कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करौ</translation>
+        </message>
+        <message>
+            <source>Reconnecting</source>
+            <translation>फिर से कनेक्ट हो रहा है</translation>
+        </message>
+        <message>
+            <source>Reconnect Failed</source>
+            <translation>फिर से कनेक्ट नाहीं हो सका</translation>
+        </message>
+        <message>
+            <source>Cannot reconnect to “%1”:
+%2</source>
+            <translation>“%1” से फिर से कनेक्ट नाहीं हो सका:
+%2</translation>
+        </message>
+        <message>
+            <source>Reconnecting to %1 (attempt %2 of %3)</source>
+            <translation>%1 से फिर से कनेक्ट हो रहा है (%3 मा से प्रयास %2)</translation>
+        </message>
+        <message>
+            <source>Connecting to %1</source>
+            <translation>%1 से कनेक्ट हो रहा है</translation>
+        </message>
+        <message>
+            <source>Starting…</source>
+            <translation>शुरू हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Reconnected to %1</source>
+            <translation>%1 से फिर से कनेक्ट भवा</translation>
+        </message>
+        <message>
+            <source>%1 — next attempt in %2 s</source>
+            <translation>%1 — अगला प्रयास %2 सेकंड मा</translation>
+        </message>
+        <message>
+            <source>cancelled</source>
+            <translation>रद्द कीन गवा</translation>
+        </message>
+        <message>
+            <source>Connection to %1 lost</source>
+            <translation>%1 से कनेक्शन टूट गवा</translation>
+        </message>
+        <message>
+            <source>click to reconnect</source>
+            <translation>फिर से कनेक्ट करने खातिर क्लिक करौ</translation>
+        </message>
+        <message>
+            <source> — click to reconnect</source>
+            <translation> — फिर से कनेक्ट करने खातिर क्लिक करौ</translation>
+        </message>
+        <message>
+            <source>Not connected</source>
+            <translation>कनेक्ट नाहीं है</translation>
+        </message>
+        <message>
+            <source>click to connect</source>
+            <translation>कनेक्ट करने खातिर क्लिक करौ</translation>
+        </message>
+        <message>
+            <source>Stop Connecting</source>
+            <translation>कनेक्ट करना रोकें</translation>
+        </message>
+        <message>
+            <source>Reconnect</source>
+            <translation>फिर से कनेक्ट करौ</translation>
+        </message>
+        <message>
+            <source>Reconnect Now</source>
+            <translation>अभी फिर से कनेक्ट करौ</translation>
+        </message>
+        <message>
+            <source>Connections…</source>
+            <translation>कनेक्शन…</translation>
+        </message>
+        <message>
+            <source>Unsaved Changes</source>
+            <translation>न सहेजे गए बदलाव</translation>
+        </message>
+        <message>
+            <source>There are unsaved changes in open tabs. Continue without saving them?</source>
+            <translation>खुले टैब मा न सहेजे गए बदलाव हैं। उनका सहेजे बिना जारी रखौ?</translation>
+        </message>
+        <message>
+            <source>Error</source>
+            <translation>त्रुटि</translation>
+        </message>
+        <message>
+            <source>File not found: %1</source>
+            <translation>फ़ाइल नाहीं मिली: %1</translation>
+        </message>
+        <message>
+            <source>Rename…</source>
+            <translation>नाम बदलौ…</translation>
+        </message>
+        <message>
+            <source>Open as Hex</source>
+            <translation>हेक्स कै रूप मा खोलौ</translation>
+        </message>
+        <message>
+            <source>Upload Files Here…</source>
+            <translation>फ़ाइलें यहाँ अपलोड करौ…</translation>
+        </message>
+        <message>
+            <source>Upload Folder Here…</source>
+            <translation>फ़ोल्डर यहाँ अपलोड करौ…</translation>
+        </message>
+        <message>
+            <source>Download Folder…</source>
+            <translation>फ़ोल्डर डाउनलोड करौ…</translation>
+        </message>
+        <message>
+            <source>Download…</source>
+            <translation>डाउनलोड करौ…</translation>
+        </message>
+        <message>
+            <source>Copy Path</source>
+            <translation>पथ कॉपी करौ</translation>
+        </message>
+        <message>
+            <source>Copy Name</source>
+            <translation>नाम कॉपी करौ</translation>
+        </message>
+        <message>
+            <source>Find in This Folder…</source>
+            <translation>इ फ़ोल्डर मा खोजौ…</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>रीफ़्रेश करौ</translation>
+        </message>
+        <message>
+            <source>%1 (Hex)</source>
+            <translation>%1 (हेक्स)</translation>
+        </message>
+        <message>
+            <source>"%1" has unsaved changes. Close without saving?</source>
+            <translation>"%1" मा न सहेजे गए बदलाव हैं। बिना सहेजे बंद करौ?</translation>
+        </message>
+        <message>
+            <source>File name:</source>
+            <translation>फ़ाइल कै नाम:</translation>
+        </message>
+        <message>
+            <source>Folder name:</source>
+            <translation>फ़ोल्डर कै नाम:</translation>
+        </message>
+        <message>
+            <source>Confirm</source>
+            <translation>पुष्टि करौ</translation>
+        </message>
+        <message>
+            <source>Delete folder "%1"?</source>
+            <translation>फ़ोल्डर "%1" हटावौ?</translation>
+        </message>
+        <message>
+            <source>Delete file "%1"?</source>
+            <translation>फ़ाइल "%1" हटावौ?</translation>
+        </message>
+        <message>
+            <source>Saved: %1</source>
+            <translation>सहेजा गवा: %1</translation>
+        </message>
+        <message>
+            <source>Save As</source>
+            <translation>इ रूप मा सहेजौ</translation>
+        </message>
+        <message>
+            <source>Path:</source>
+            <translation>पथ:</translation>
+        </message>
+        <message>
+            <source>Import from FileZilla</source>
+            <translation>FileZilla से इम्पोर्ट करौ</translation>
+        </message>
+        <message>
+            <source>FileZilla export (*.xml)</source>
+            <translation>FileZilla एक्सपोर्ट (*.xml)</translation>
+        </message>
+        <message>
+            <source>Import Error</source>
+            <translation>इम्पोर्ट त्रुटि</translation>
+        </message>
+        <message>
+            <source>No connections found in the file.</source>
+            <translation>फ़ाइल मा कोई कनेक्शन नाहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Import Complete</source>
+            <translation>इम्पोर्ट पूरा भवा</translation>
+        </message>
+        <message numerus="yes">
+            <source>Imported %n connection(s) from FileZilla.</source>
+            <translation>
+                <numerusform>FileZilla से %n कनेक्शन इम्पोर्ट भवा।</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No PuTTY sessions found.</source>
+            <translation>कोई PuTTY सत्र नाहीं मिला।</translation>
+        </message>
+        <message numerus="yes">
+            <source>Imported %n connection(s) from PuTTY.
+
+Note: PuTTY does not store passwords in the registry — you'll need to enter a password (or point to a key) the first time you connect.</source>
+            <translation>
+                <numerusform>PuTTY से %n कनेक्शन इम्पोर्ट भवा।
+
+नोट: PuTTY रजिस्ट्री मा पासवर्ड नाहीं रखता — पहली बार कनेक्ट करते समय आपका पासवर्ड डालना (या कुंजी चुननी) होई।</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>No saved connections to export.</source>
+            <translation>एक्सपोर्ट करने खातिर कोई सहेजा गवा कनेक्शन नाहीं।</translation>
+        </message>
+        <message>
+            <source>Export to FileZilla</source>
+            <translation>FileZilla मा एक्सपोर्ट करौ</translation>
+        </message>
+        <message>
+            <source>Export Error</source>
+            <translation>एक्सपोर्ट त्रुटि</translation>
+        </message>
+        <message>
+            <source>Export Complete</source>
+            <translation>एक्सपोर्ट पूरा भवा</translation>
+        </message>
+        <message>
+            <source>Connections exported to:
+%1</source>
+            <translation>कनेक्शन यहाँ एक्सपोर्ट भए:
+%1</translation>
+        </message>
+        <message>
+            <source>This will write your saved SSH connections directly into the Windows registry (PuTTY's session storage). Continue?</source>
+            <translation>इससे आपकै सहेजे गए SSH कनेक्शन सीधे Windows रजिस्ट्री (PuTTY कै सत्र भंडार) मा लिखे जाएँगे। जारी रखौ?</translation>
+        </message>
+        <message>
+            <source>SSH connections exported to PuTTY's session list.
+
+Note: passwords are not exported — PuTTY does not store them for security reasons.</source>
+            <translation>SSH कनेक्शन PuTTY कै सत्र सूची मा एक्सपोर्ट हो गए।
+
+नोट: पासवर्ड एक्सपोर्ट नाहीं होते — सुरक्षा कारणों से PuTTY उनका नाहीं रखता।</translation>
+        </message>
+        <message>
+            <source>Core Code — %1</source>
+            <translation>Core Code — %1</translation>
+        </message>
+        <message>
+            <source>Core Code</source>
+            <translation>Core Code</translation>
+        </message>
+        <message>
+            <source>Theme</source>
+            <translation>थीम</translation>
+        </message>
+        <message>
+            <source>Accessibility and appearance: text size, contrast, zoom</source>
+            <translation>सुलभता अउर रूप-रंग: टेक्स्ट कै आकार, कॉन्ट्रास्ट, ज़ूम</translation>
+        </message>
+        <message>
+            <source>Accessibility and appearance</source>
+            <translation>सुलभता अउर रूप-रंग</translation>
+        </message>
+        <message>
+            <source>Workspace %1</source>
+            <translation>वर्कस्पेस %1</translation>
+        </message>
+        <message>
+            <source>Workspace "%1" has unsaved changes. Close it without saving?</source>
+            <translation>वर्कस्पेस "%1" मा न सहेजे गए बदलाव हैं। बिना सहेजे बंद करौ?</translation>
+        </message>
+        <message>
+            <source>Rename Workspace</source>
+            <translation>वर्कस्पेस कै नाम बदलौ</translation>
+        </message>
+        <message>
+            <source>Name:</source>
+            <translation>नाम:</translation>
+        </message>
+        <message>
+            <source>Move to Pane %1</source>
+            <translation>पेन %1 मा ले जावौ</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>बंद करौ</translation>
+        </message>
+        <message>
+            <source>Go to Line</source>
+            <translation>पंक्ति पर जावौ</translation>
+        </message>
+        <message>
+            <source>Line (1–%1):</source>
+            <translation>पंक्ति (1–%1):</translation>
+        </message>
+        <message>
+            <source>Reopen with Encoding</source>
+            <translation>एन्कोडिंग कै साथ फिर से खोलौ</translation>
+        </message>
+        <message>
+            <source>Convert to Encoding</source>
+            <translation>एन्कोडिंग मा बदलौ</translation>
+        </message>
+        <message>
+            <source>Current: %1</source>
+            <translation>मौजूदा: %1</translation>
+        </message>
+        <message>
+            <source>%1: %2%</source>
+            <translation>%1: %2%</translation>
+        </message>
+        <message>
+            <source>Welcome to Core Code</source>
+            <translation>Core Code मा आपकै स्वागत है</translation>
+        </message>
+        <message>
+            <source>Core Code edits code where it lives: on a server over SSH/SFTP or FTP, or in a local folder. This short tour shows the main parts of the window. It takes a minute.</source>
+            <translation>Core Code कोड कै वहीं संपादित करत है जहाँ ऊ है: SSH/SFTP या FTP कै ज़रिए सर्वर पर, या स्थानीय फ़ोल्डर मा। ई छोटा परिचय विंडो कै मुख्य हिस्से दिखात है। इसमें एक मिनट लगत है।</translation>
+        </message>
+        <message>
+            <source>Connection</source>
+            <translation>कनेक्शन</translation>
+        </message>
+        <message>
+            <source>Open a connection with &lt;b&gt;File → Connections…&lt;/b&gt;. This corner always shows its state: green when connected, a spinner while connecting, red if the connection is lost. Click it to reconnect or disconnect. Dropped connections come back by themselves.</source>
+            <translation>&lt;b&gt;फ़ाइल → कनेक्शन…&lt;/b&gt; से कनेक्शन खोलौ। ई कोना हमेशा ओकरी स्थिति दिखात है: कनेक्ट होने पर हरा, कनेक्ट होते समय घूमता निशान, कनेक्शन टूटने पर लाल। फिर से कनेक्ट या डिस्कनेक्ट करने खातिर इ पर क्लिक करौ। टूटे कनेक्शन अपने-आप लौट आत हैं।</translation>
+        </message>
+        <message>
+            <source>Files</source>
+            <translation>फ़ाइलें</translation>
+        </message>
+        <message>
+            <source>The files of the connection. Double-click to open. &lt;b&gt;F2&lt;/b&gt; renames, &lt;b&gt;Del&lt;/b&gt; deletes, drag a file onto a folder to move it, drop files from your computer to upload them. Right-click for more.</source>
+            <translation>कनेक्शन कै फ़ाइलें। खोलने खातिर डबल-क्लिक करौ। &lt;b&gt;F2&lt;/b&gt; नाम बदलत है, &lt;b&gt;Del&lt;/b&gt; हटात है; फ़ाइल कै किसी फ़ोल्डर पर खींचकर ले जावौ, आपन कंप्यूटर से फ़ाइलें छोड़कर अपलोड करौ। अउर विकल्पों खातिर राइट-क्लिक करौ।</translation>
+        </message>
+        <message>
+            <source>Tabs and panes</source>
+            <translation>टैब अउर पेन</translation>
+        </message>
+        <message>
+            <source>Open files appear here as tabs. Split the area into up to four panes with &lt;b&gt;Ctrl+\&lt;/b&gt;. &lt;b&gt;Ctrl+F&lt;/b&gt; finds, &lt;b&gt;Ctrl+H&lt;/b&gt; replaces, &lt;b&gt;Ctrl+Shift+F&lt;/b&gt; searches all files. Files changed on the server reload by themselves.</source>
+            <translation>खुली फ़ाइलें यहाँ टैब कै रूप मा दिखत हैं। &lt;b&gt;Ctrl+\&lt;/b&gt; से जगह कै चार पेन तक बाँटौ। &lt;b&gt;Ctrl+F&lt;/b&gt; खोजत है, &lt;b&gt;Ctrl+H&lt;/b&gt; बदलत है, &lt;b&gt;Ctrl+Shift+F&lt;/b&gt; सभी फ़ाइलों मा खोजत है। सर्वर पर बदली फ़ाइलें अपने-आप फिर से लोड होत हैं।</translation>
+        </message>
+        <message>
+            <source>Workspaces</source>
+            <translation>वर्कस्पेस</translation>
+        </message>
+        <message>
+            <source>Each workspace keeps its own set of panes and tabs, e.g. one per task. &lt;b&gt;Ctrl+Shift+N&lt;/b&gt; creates one; click a tile to switch. Everything is restored the next time you start Core Code.</source>
+            <translation>हर वर्कस्पेस कै आपन पेन अउर टैब होत हैं, जैसे हर काम खातिर एक। &lt;b&gt;Ctrl+Shift+N&lt;/b&gt; नया बनात है; बदलने खातिर किसी टाइल पर क्लिक करौ। अगली बार Core Code शुरू करने पर सब कुछ बहाल हो जात है।</translation>
+        </message>
+        <message>
+            <source>Claude and Git</source>
+            <translation>Claude अउर Git</translation>
+        </message>
+        <message>
+            <source>Ask Claude about the open code, let it edit files or run commands (it asks first). The &lt;b&gt;Git&lt;/b&gt; tab shows changes and history: stage, commit, switch branches, pull and push, all on the server.</source>
+            <translation>खुले कोड कै बारे मा Claude से पूछौ, उसे फ़ाइलें संपादित करने या कमांड चलाने दौ (ऊ पहिले पूछत है)। &lt;b&gt;Git&lt;/b&gt; टैब बदलाव अउर इतिहास दिखात है: stage, commit, ब्रांच बदलना, pull अउर push — सब सर्वर पर।</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Tools&lt;/b&gt; opens terminals (local and SSH), Find in Files and Run Command in the bottom panel (&lt;b&gt;Ctrl+J&lt;/b&gt;). &lt;b&gt;Ctrl&lt;/b&gt; + mouse wheel zooms the part of the window under the pointer.</source>
+            <translation>&lt;b&gt;टूल&lt;/b&gt; निचले पैनल मा टर्मिनल (स्थानीय अउर SSH), फ़ाइलों मा खोज अउर कमांड चलाना खोलत है (&lt;b&gt;Ctrl+J&lt;/b&gt;)। &lt;b&gt;Ctrl&lt;/b&gt; + माउस व्हील पॉइंटर कै नीचे वाला हिस्सा ज़ूम करत है।</translation>
+        </message>
+        <message>
+            <source>Theme and accessibility</source>
+            <translation>थीम अउर सुलभता</translation>
+        </message>
+        <message>
+            <source>Pick a theme here, including high contrast ones. &lt;b&gt;Aa&lt;/b&gt; opens text size, editor font, panel sizes and cursor settings. You can run this tour again from &lt;b&gt;Help → Quick Tour&lt;/b&gt;.</source>
+            <translation>यहाँ थीम चुनौ, हाई कॉन्ट्रास्ट वाली भी। &lt;b&gt;Aa&lt;/b&gt; टेक्स्ट कै आकार, एडिटर फ़ॉन्ट, पैनल कै आकार अउर कर्सर सेटिंग्स खोलत है। ई परिचय आप &lt;b&gt;सहायता → झटपट परिचय&lt;/b&gt; से फिर देख सकत हौ।</translation>
+        </message>
+        <message>
+            <source>Editor Font</source>
+            <translation>एडिटर फ़ॉन्ट</translation>
+        </message>
+        <message>
+            <source>Rename Folder</source>
+            <translation>फ़ोल्डर कै नाम बदलौ</translation>
+        </message>
+        <message>
+            <source>Rename File</source>
+            <translation>फ़ाइल कै नाम बदलौ</translation>
+        </message>
+        <message>
+            <source>New name:</source>
+            <translation>नया नाम:</translation>
+        </message>
+        <message>
+            <source>Rename</source>
+            <translation>नाम बदलौ</translation>
+        </message>
+        <message>
+            <source>The name cannot contain / or \.</source>
+            <translation>नाम मा / या \ नाहीं हो सकता।</translation>
+        </message>
+        <message>
+            <source>Move</source>
+            <translation>ले जावौ</translation>
+        </message>
+        <message>
+            <source>Move “%1” to
+%2?</source>
+            <translation>“%1” कै यहाँ ले जावौ
+%2?</translation>
+        </message>
+        <message>
+            <source>Upload Folder</source>
+            <translation>फ़ोल्डर अपलोड करौ</translation>
+        </message>
+        <message>
+            <source>Upload Files</source>
+            <translation>फ़ाइलें अपलोड करौ</translation>
+        </message>
+        <message>
+            <source>Upload</source>
+            <translation>अपलोड करौ</translation>
+        </message>
+        <message>
+            <source>Already in %1:
+%2
+
+Replace?</source>
+            <translation>%1 मा पहिले से है:
+%2
+
+बदलौ?</translation>
+        </message>
+        <message>
+            <source>Uploading…</source>
+            <translation>अपलोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Uploading %1 (%2 of %3)</source>
+            <translation>%1 अपलोड हो रहा है (%3 मा से %2)</translation>
+        </message>
+        <message>
+            <source>Not uploaded:
+%1</source>
+            <translation>अपलोड नाहीं भवा:
+%1</translation>
+        </message>
+        <message numerus="yes">
+            <source>Uploaded %n file(s) to %1</source>
+            <translation>
+                <numerusform>%n फ़ाइल %1 मा अपलोड हुई</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Download to</source>
+            <translation>यहाँ डाउनलोड करौ</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>डाउनलोड करौ</translation>
+        </message>
+        <message>
+            <source>Downloading…</source>
+            <translation>डाउनलोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Downloading %1 (%2 of %3)</source>
+            <translation>%1 डाउनलोड हो रहा है (%3 मा से %2)</translation>
+        </message>
+        <message>
+            <source>Not downloaded:
+%1</source>
+            <translation>डाउनलोड नाहीं भवा:
+%1</translation>
+        </message>
+        <message>
+            <source>Downloaded to %1</source>
+            <translation>%1 मा डाउनलोड भवा</translation>
+        </message>
+        <message>
+            <source>Not saved:
+%1</source>
+            <translation>सहेजा नाहीं गवा:
+%1</translation>
+        </message>
+        <message numerus="yes">
+            <source>Saved %n file(s)</source>
+            <translation>
+                <numerusform>%n फ़ाइल सहेजी गै</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>These files have unsaved changes:
+%1
+
+Save them before closing?</source>
+            <translation>इन फ़ाइलों मा न सहेजे गए बदलाव हैं:
+%1
+
+बंद करने से पहिले सहेजौ?</translation>
+        </message>
+        <message>
+            <source>Connecting to “%1”…</source>
+            <translation>“%1” से कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Restoring Session</source>
+            <translation>सत्र बहाल हो रहा है</translation>
+        </message>
+        <message>
+            <source>Cannot connect to “%1”:
+%2</source>
+            <translation>“%1” से कनेक्ट नाहीं हो सका:
+%2</translation>
+        </message>
+        <message>
+            <source>Not reopened: %1</source>
+            <translation>फिर से नाहीं खुला: %1</translation>
+        </message>
+        <message>
+            <source>Reload</source>
+            <translation>फिर से लोड करौ</translation>
+        </message>
+        <message>
+            <source>Your unsaved changes in “%1” will be lost. Reload it from the server?</source>
+            <translation>“%1” मा आपकै न सहेजे गए बदलाव खो जाएँगे। सर्वर से फिर से लोड करौ?</translation>
+        </message>
+        <message>
+            <source>“%1” changed on the server — reloaded</source>
+            <translation>“%1” सर्वर पर बदला — फिर से लोड कीन गवा</translation>
+        </message>
+        <message>
+            <source>Compare</source>
+            <translation>तुलना करौ</translation>
+        </message>
+        <message>
+            <source>%1 (server)</source>
+            <translation>%1 (सर्वर)</translation>
+        </message>
+        <message>
+            <source>%1 (yours)</source>
+            <translation>%1 (आपकै)</translation>
+        </message>
+        <message>
+            <source>Compare “%1” with the server</source>
+            <translation>“%1” कै सर्वर से तुलना करौ</translation>
+        </message>
+        <message>
+            <source>File Changed on Server</source>
+            <translation>सर्वर पर फ़ाइल बदली</translation>
+        </message>
+        <message>
+            <source>“%1” was changed on the server after you opened it.
+
+Saving will replace those changes with your version.</source>
+            <translation>आपकै खोलने कै बाद “%1” सर्वर पर बदल गै।
+
+सहेजने पर वे बदलाव आपकै संस्करण से बदल जाएँगे।</translation>
+        </message>
+        <message>
+            <source>Overwrite</source>
+            <translation>ओवरराइट करौ</translation>
+        </message>
+        <message>
+            <source>Compare…</source>
+            <translation>तुलना करौ…</translation>
+        </message>
+    </context>
+    <context>
+        <name>Mcp</name>
+        <message>
+            <source>No "mcpServers" section in this JSON.</source>
+            <translation>इ JSON मा "mcpServers" खंड नाहीं है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>McpClient</name>
+        <message>
+            <source>No server address.</source>
+            <translation>सर्वर कै पता नाहीं है।</translation>
+        </message>
+        <message>
+            <source>No command to start the server.</source>
+            <translation>सर्वर शुरू करने कै कमांड नाहीं है।</translation>
+        </message>
+        <message>
+            <source>Cannot start "%1": %2</source>
+            <translation>"%1" शुरू नाहीं हो सका: %2</translation>
+        </message>
+        <message>
+            <source>The server exited (code %1).</source>
+            <translation>सर्वर बंद हो गवा (कोड %1)।</translation>
+        </message>
+        <message>
+            <source>Initialization failed: %1</source>
+            <translation>आरंभ विफल: %1</translation>
+        </message>
+        <message>
+            <source>Cannot list tools: %1</source>
+            <translation>टूल कै सूची नाहीं मिल सकी: %1</translation>
+        </message>
+        <message>
+            <source>MCP server "%1" is not connected: %2</source>
+            <translation>MCP सर्वर "%1" जुड़ा नाहीं है: %2</translation>
+        </message>
+        <message>
+            <source>starting</source>
+            <translation>शुरू हो रहा है</translation>
+        </message>
+        <message>
+            <source>%1: no answer from the server (timeout)</source>
+            <translation>%1: सर्वर से कोई जवाब नाहीं (समय-सीमा समाप्त)</translation>
+        </message>
+    </context>
+    <context>
+        <name>McpManager</name>
+        <message>
+            <source>MCP tool %1 is not available (server disconnected?)</source>
+            <translation>MCP टूल %1 उपलब्ध नाहीं है (सर्वर डिस्कनेक्ट?)</translation>
+        </message>
+        <message>
+            <source>MCP server not found</source>
+            <translation>MCP सर्वर नाहीं मिला</translation>
+        </message>
+    </context>
+    <context>
+        <name>McpServer</name>
+        <message>
+            <source>%1 asks for permission</source>
+            <translation>%1 अनुमति माँग रहा है</translation>
+        </message>
+        <message>
+            <source>Allow</source>
+            <translation>अनुमति दौ</translation>
+        </message>
+        <message>
+            <source>Deny</source>
+            <translation>अस्वीकार करौ</translation>
+        </message>
+    </context>
+    <context>
+        <name>McpServerDialog</name>
+        <message>
+            <source>Add MCP Server</source>
+            <translation>MCP सर्वर जोड़ौ</translation>
+        </message>
+        <message>
+            <source>MCP Server — %1</source>
+            <translation>MCP सर्वर — %1</translation>
+        </message>
+        <message>
+            <source>Name:</source>
+            <translation>नाम:</translation>
+        </message>
+        <message>
+            <source>Program on this computer (stdio)</source>
+            <translation>इ कंप्यूटर पर प्रोग्राम (stdio)</translation>
+        </message>
+        <message>
+            <source>Remote server (HTTP)</source>
+            <translation>रिमोट सर्वर (HTTP)</translation>
+        </message>
+        <message>
+            <source>Type:</source>
+            <translation>प्रकार:</translation>
+        </message>
+        <message>
+            <source>Command:</source>
+            <translation>कमांड:</translation>
+        </message>
+        <message>
+            <source>optional</source>
+            <translation>वैकल्पिक</translation>
+        </message>
+        <message>
+            <source>Working folder:</source>
+            <translation>वर्किंग फ़ोल्डर:</translation>
+        </message>
+        <message>
+            <source>Environment
+(KEY=VALUE per line):</source>
+            <translation>एनवायरनमेंट
+(हर पंक्ति मा KEY=VALUE):</translation>
+        </message>
+        <message>
+            <source>Address:</source>
+            <translation>पता:</translation>
+        </message>
+        <message>
+            <source>optional, sent as “Authorization: Bearer …”</source>
+            <translation>वैकल्पिक, “Authorization: Bearer …” कै रूप मा भेजा जात है</translation>
+        </message>
+        <message>
+            <source>Token:</source>
+            <translation>टोकन:</translation>
+        </message>
+        <message>
+            <source>Environment variables and the token are stored in %1.</source>
+            <translation>एनवायरनमेंट वेरिएबल अउर टोकन %1 मा सहेजे जात हैं।</translation>
+        </message>
+        <message>
+            <source>Environment variables and the token are stored in the settings file.</source>
+            <translation>एनवायरनमेंट वेरिएबल अउर टोकन सेटिंग्स फ़ाइल मा सहेजे जात हैं।</translation>
+        </message>
+        <message>
+            <source>Enter a name.</source>
+            <translation>नाम दर्ज करौ।</translation>
+        </message>
+        <message>
+            <source>Enter the server address.</source>
+            <translation>सर्वर कै पता दर्ज करौ।</translation>
+        </message>
+        <message>
+            <source>Enter the command.</source>
+            <translation>कमांड दर्ज करौ।</translation>
+        </message>
+    </context>
+    <context>
+        <name>McpSettingsDialog</name>
+        <message>
+            <source>MCP Servers</source>
+            <translation>MCP सर्वर</translation>
+        </message>
+        <message>
+            <source>MCP servers give the chat more tools: databases, issue trackers, browsers, documentation… Their tools appear next to the built-in ones; changes ask for permission like any other (tools the server marks read-only run without asking).</source>
+            <translation>MCP सर्वर चैट कै अउर टूल देत हैं: डेटाबेस, इश्यू ट्रैकर, ब्राउज़र, दस्तावेज़… उनके टूल बिल्ट-इन टूल कै पास दिखत हैं; बदलाव बाकी कै तरह अनुमति माँगत हैं (जिन टूल कै सर्वर केवल-पढ़ने वाला बतात है, वे बिना पूछे चलत हैं)।</translation>
+        </message>
+        <message>
+            <source>Add…</source>
+            <translation>जोड़ौ…</translation>
+        </message>
+        <message>
+            <source>Edit…</source>
+            <translation>संपादित करौ…</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटावौ</translation>
+        </message>
+        <message>
+            <source>Restart</source>
+            <translation>फिर से शुरू करौ</translation>
+        </message>
+        <message>
+            <source>Import JSON…</source>
+            <translation>JSON इम्पोर्ट करौ…</translation>
+        </message>
+        <message>
+            <source>claude_desktop_config.json, .mcp.json (Claude Code), mcp.json (Cursor)</source>
+            <translation>claude_desktop_config.json, .mcp.json (Claude Code), mcp.json (Cursor)</translation>
+        </message>
+        <message>
+            <source>off</source>
+            <translation>बंद</translation>
+        </message>
+        <message>
+            <source>not started</source>
+            <translation>शुरू नाहीं भवा</translation>
+        </message>
+        <message numerus="yes">
+            <source>● connected, %n tool(s)</source>
+            <translation>
+                <numerusform>● जुड़ा, %n टूल</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>connecting…</source>
+            <translation>कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>⚠ error</source>
+            <translation>⚠ त्रुटि</translation>
+        </message>
+        <message>
+            <source>stopped</source>
+            <translation>रुका भवा</translation>
+        </message>
+        <message>
+            <source>Checkbox: server on/off</source>
+            <translation>चेकबॉक्स: सर्वर चालू/बंद</translation>
+        </message>
+        <message>
+            <source>No servers yet. Add one, or import the list from Claude Desktop, Claude Code (.mcp.json) or Cursor.</source>
+            <translation>अभी कोई सर्वर नाहीं। एक जोड़ौ, या Claude Desktop, Claude Code (.mcp.json) या Cursor से सूची इम्पोर्ट करौ।</translation>
+        </message>
+        <message>
+            <source>Command:</source>
+            <translation>कमांड:</translation>
+        </message>
+        <message>
+            <source>Server:</source>
+            <translation>सर्वर:</translation>
+        </message>
+        <message>
+            <source>Tools:</source>
+            <translation>टूल:</translation>
+        </message>
+        <message>
+            <source>Remove MCP server</source>
+            <translation>MCP सर्वर हटावौ</translation>
+        </message>
+        <message>
+            <source>Remove “%1”?</source>
+            <translation>“%1” हटावौ?</translation>
+        </message>
+        <message>
+            <source>Import MCP servers</source>
+            <translation>MCP सर्वर इम्पोर्ट करौ</translation>
+        </message>
+        <message>
+            <source>JSON (*.json);;All files (*)</source>
+            <translation>JSON (*.json);;सभी फ़ाइलें (*)</translation>
+        </message>
+        <message>
+            <source>No servers found.</source>
+            <translation>कोई सर्वर नाहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Added: %1. Skipped (already in the list): %2.</source>
+            <translation>जोड़े गए: %1। छोड़े गए (पहिले से सूची मा): %2।</translation>
+        </message>
+    </context>
+    <context>
+        <name>Pane</name>
+        <message>
+            <source>Split Pane</source>
+            <translation>पेन विभाजित करौ</translation>
+        </message>
+        <message>
+            <source>Close Pane</source>
+            <translation>पेन बंद करौ</translation>
+        </message>
+        <message>
+            <source>Pane menu</source>
+            <translation>पेन मेन्यू</translation>
+        </message>
+        <message>
+            <source>Empty pane.
+Open a file from the tree — it appears in the active pane.</source>
+            <translation>खाली पेन।
+ट्री से कोई फ़ाइल खोलौ — ऊ सक्रिय पेन मा दिखेगी।</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditorDialog</name>
+        <message>
+            <source>Connection Profile</source>
+            <translation>कनेक्शन प्रोफ़ाइल</translation>
+        </message>
+        <message>
+            <source>e.g. My Server</source>
+            <translation>जैसे मेरा सर्वर</translation>
+        </message>
+        <message>
+            <source>Browse...</source>
+            <translation>ब्राउज़ करौ...</translation>
+        </message>
+        <message>
+            <source>Folder:</source>
+            <translation>फ़ोल्डर:</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>पासवर्ड</translation>
+        </message>
+        <message>
+            <source>Private Key</source>
+            <translation>निजी कुंजी</translation>
+        </message>
+        <message>
+            <source>Password (or passphrase for the key)</source>
+            <translation>पासवर्ड (या कुंजी कै पासफ़्रेज़)</translation>
+        </message>
+        <message>
+            <source>Host:</source>
+            <translation>होस्ट:</translation>
+        </message>
+        <message>
+            <source>Port:</source>
+            <translation>पोर्ट:</translation>
+        </message>
+        <message>
+            <source>Username:</source>
+            <translation>यूज़रनेम:</translation>
+        </message>
+        <message>
+            <source>Login method:</source>
+            <translation>लॉगिन तरीका:</translation>
+        </message>
+        <message>
+            <source>Password / passphrase:</source>
+            <translation>पासवर्ड / पासफ़्रेज़:</translation>
+        </message>
+        <message>
+            <source>Key file:</source>
+            <translation>कुंजी फ़ाइल:</translation>
+        </message>
+        <message>
+            <source>Directory:</source>
+            <translation>डायरेक्टरी:</translation>
+        </message>
+        <message>
+            <source>Password:</source>
+            <translation>पासवर्ड:</translation>
+        </message>
+        <message>
+            <source>Name:</source>
+            <translation>नाम:</translation>
+        </message>
+        <message>
+            <source>Type:</source>
+            <translation>प्रकार:</translation>
+        </message>
+        <message>
+            <source>Select Folder</source>
+            <translation>फ़ोल्डर चुनौ</translation>
+        </message>
+        <message>
+            <source>Select Private Key</source>
+            <translation>निजी कुंजी चुनौ</translation>
+        </message>
+    </context>
+    <context>
+        <name>QObject</name>
+        <message>
+            <source>Local Folder</source>
+            <translation>स्थानीय फ़ोल्डर</translation>
+        </message>
+        <message>
+            <source>SSH</source>
+            <translation>SSH</translation>
+        </message>
+        <message>
+            <source>FTP</source>
+            <translation>FTP</translation>
+        </message>
+        <message>
+            <source>SSH terminal is available only for SSH connections.</source>
+            <translation>SSH टर्मिनल केवल SSH कनेक्शन खातिर उपलब्ध है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>Terminal</name>
+        <message>
+            <source>The built-in terminal needs Windows 10 version 1809 or later.</source>
+            <translation>बिल्ट-इन टर्मिनल खातिर Windows 10 संस्करण 1809 या बाद कै चाहिए।</translation>
+        </message>
+        <message>
+            <source>Cannot create the terminal pipes</source>
+            <translation>टर्मिनल पाइप नाहीं बन सके</translation>
+        </message>
+        <message>
+            <source>Cannot create a pseudo console</source>
+            <translation>स्यूडो कंसोल नाहीं बन सका</translation>
+        </message>
+        <message>
+            <source>Cannot start %1 (code %2)</source>
+            <translation>%1 शुरू नाहीं हो सका (कोड %2)</translation>
+        </message>
+        <message>
+            <source>Cannot create the pipes for the administrator terminal</source>
+            <translation>एडमिनिस्ट्रेटर टर्मिनल खातिर पाइप नाहीं बन सके</translation>
+        </message>
+        <message>
+            <source>Running as administrator was cancelled</source>
+            <translation>एडमिनिस्ट्रेटर कै रूप मा चलाना रद्द भवा</translation>
+        </message>
+        <message>
+            <source>Cannot start the terminal as administrator</source>
+            <translation>टर्मिनल एडमिनिस्ट्रेटर कै रूप मा शुरू नाहीं हो सका</translation>
+        </message>
+        <message>
+            <source>Running as administrator is only available on Windows</source>
+            <translation>एडमिनिस्ट्रेटर कै रूप मा चलाना केवल Windows पर उपलब्ध है</translation>
+        </message>
+        <message>
+            <source>Cannot create a pseudo terminal</source>
+            <translation>स्यूडो टर्मिनल नाहीं बन सका</translation>
+        </message>
+    </context>
+    <context>
+        <name>TerminalView</name>
+        <message>
+            <source>[Process exited with code %1]</source>
+            <translation>[प्रोसेस कोड %1 कै साथ समाप्त]</translation>
+        </message>
+        <message>
+            <source>Open an SSH connection first.</source>
+            <translation>पहिले SSH कनेक्शन खोलौ।</translation>
+        </message>
+        <message>
+            <source>Connecting…</source>
+            <translation>कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>[Connection changed — session closed]</source>
+            <translation>[कनेक्शन बदला — सत्र बंद]</translation>
+        </message>
+    </context>
+    <context>
+        <name>TextEditorView</name>
+        <message>
+            <source>Downloading %1...</source>
+            <translation>%1 डाउनलोड हो रहा है...</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करौ</translation>
+        </message>
+        <message>
+            <source>Error</source>
+            <translation>त्रुटि</translation>
+        </message>
+        <message>
+            <source>Failed to write the temporary file.</source>
+            <translation>अस्थायी फ़ाइल नाहीं लिखी जा सकी।</translation>
+        </message>
+        <message>
+            <source>Uploading %1...</source>
+            <translation>%1 अपलोड हो रहा है...</translation>
+        </message>
+        <message>
+            <source>Upload Error</source>
+            <translation>अपलोड त्रुटि</translation>
+        </message>
+        <message>
+            <source>Failed to read the temporary file copy.</source>
+            <translation>फ़ाइल कै अस्थायी कॉपी पढ़ी नाहीं जा सकी।</translation>
+        </message>
+        <message>
+            <source>Loading file into editor...</source>
+            <translation>फ़ाइल एडिटर मा लोड हो रही है...</translation>
+        </message>
+        <message>
+            <source>Writing file...</source>
+            <translation>फ़ाइल लिखी जा रही है...</translation>
+        </message>
+        <message>
+            <source>Encoding</source>
+            <translation>एन्कोडिंग</translation>
+        </message>
+        <message>
+            <source>Some characters cannot be stored in %1 and were saved as “?”. Use UTF-8 to keep them (status bar → encoding).</source>
+            <translation>कुछ अक्षर %1 मा नाहीं रखे जा सकते अउर “?” कै रूप मा सहेजे गए। उनका रखने खातिर UTF-8 इस्तेमाल करौ (स्टेटस बार → एन्कोडिंग)।</translation>
+        </message>
+        <message>
+            <source>Length: %1  Lines: %2%3</source>
+            <translation>लंबाई: %1  पंक्तियाँ: %2%3</translation>
+        </message>
+        <message>
+            <source>  (highlighting off — large file)</source>
+            <translation>  (हाइलाइटिंग बंद — बड़ी फ़ाइल)</translation>
+        </message>
+        <message>
+            <source>Ln: %1  Col: %2  Pos: %3</source>
+            <translation>पं: %1  स्तं: %2  स्थान: %3</translation>
+        </message>
+        <message>
+            <source>Reopen with Encoding</source>
+            <translation>एन्कोडिंग कै साथ फिर से खोलौ</translation>
+        </message>
+        <message>
+            <source>Convert to Encoding</source>
+            <translation>एन्कोडिंग मा बदलौ</translation>
+        </message>
+        <message>
+            <source>Unsaved changes will be lost. Reopen “%1” in %2?</source>
+            <translation>न सहेजे गए बदलाव खो जाएँगे। “%1” कै %2 मा फिर से खोलौ?</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;This file was changed on the server&lt;/b&gt; while you were editing it.</source>
+            <translation>&lt;b&gt;ई फ़ाइल सर्वर पर बदल गै&lt;/b&gt; जब आप इसे संपादित कर रहे थे।</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;This file was changed on the server.&lt;/b&gt;</source>
+            <translation>&lt;b&gt;ई फ़ाइल सर्वर पर बदल गै।&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>Reload</source>
+            <translation>फिर से लोड करौ</translation>
+        </message>
+        <message>
+            <source>Compare…</source>
+            <translation>तुलना करौ…</translation>
+        </message>
+        <message>
+            <source>Keep Mine</source>
+            <translation>मेरा रखौ</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;This file was deleted or renamed on the server.&lt;/b&gt;</source>
+            <translation>&lt;b&gt;ई फ़ाइल सर्वर पर हटा दी गै या ओकर नाम बदल दीन गवा।&lt;/b&gt;</translation>
+        </message>
+        <message>
+            <source>Save to Recreate</source>
+            <translation>फिर से बनाने खातिर सहेजौ</translation>
+        </message>
+        <message>
+            <source>Close Tab</source>
+            <translation>टैब बंद करौ</translation>
+        </message>
+        <message>
+            <source>Dismiss</source>
+            <translation>छिपाएँ</translation>
+        </message>
+    </context>
+    <context>
+        <name>Themes</name>
+        <message>
+            <source>System</source>
+            <translation>सिस्टम</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>हल्की</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>गहरी</translation>
+        </message>
+        <message>
+            <source>High Contrast Dark</source>
+            <translation>हाई कॉन्ट्रास्ट गहरी</translation>
+        </message>
+        <message>
+            <source>High Contrast Light</source>
+            <translation>हाई कॉन्ट्रास्ट हल्की</translation>
+        </message>
+    </context>
+    <context>
+        <name>Tools</name>
+        <message>
+            <source>Run Command</source>
+            <translation>कमांड चलावौ</translation>
+        </message>
+        <message>
+            <source>Find in Files</source>
+            <translation>फ़ाइलों मा खोजौ</translation>
+        </message>
+        <message>
+            <source>Git</source>
+            <translation>Git</translation>
+        </message>
+        <message>
+            <source>Terminal: CMD</source>
+            <translation>टर्मिनल: CMD</translation>
+        </message>
+        <message>
+            <source>Terminal: PowerShell</source>
+            <translation>टर्मिनल: PowerShell</translation>
+        </message>
+        <message>
+            <source>Terminal: CMD (administrator)</source>
+            <translation>टर्मिनल: CMD (एडमिनिस्ट्रेटर)</translation>
+        </message>
+        <message>
+            <source>Terminal: PowerShell (administrator)</source>
+            <translation>टर्मिनल: PowerShell (एडमिनिस्ट्रेटर)</translation>
+        </message>
+        <message>
+            <source>Terminal: Shell</source>
+            <translation>टर्मिनल: Shell</translation>
+        </message>
+        <message>
+            <source>Terminal: SSH (server)</source>
+            <translation>टर्मिनल: SSH (सर्वर)</translation>
+        </message>
+    </context>
+    <context>
+        <name>TourOverlay</name>
+        <message>
+            <source>Skip Tour</source>
+            <translation>परिचय छोड़ौ</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>पीछे</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 मा से %1</translation>
+        </message>
+        <message>
+            <source>Finish</source>
+            <translation>समाप्त</translation>
+        </message>
+        <message>
+            <source>Next</source>
+            <translation>आगे</translation>
+        </message>
+    </context>
+    <context>
+        <name>UiZoom</name>
+        <message>
+            <source>File tree</source>
+            <translation>फ़ाइल ट्री</translation>
+        </message>
+        <message>
+            <source>Right panel</source>
+            <translation>दायाँ पैनल</translation>
+        </message>
+        <message>
+            <source>Bottom panel</source>
+            <translation>निचला पैनल</translation>
+        </message>
+        <message>
+            <source>Editor</source>
+            <translation>एडिटर</translation>
+        </message>
+    </context>
+    <context>
+        <name>Workspace</name>
+        <message>
+            <source>Pane</source>
+            <translation>पेन</translation>
+        </message>
+    </context>
+    <context>
+        <name>WorkspaceDock</name>
+        <message>
+            <source>New Workspace</source>
+            <translation>नया वर्कस्पेस</translation>
+        </message>
+        <message>
+            <source>Rename...</source>
+            <translation>नाम बदलौ...</translation>
+        </message>
+        <message>
+            <source>Color</source>
+            <translation>रंग</translation>
+        </message>
+        <message>
+            <source>Close Workspace</source>
+            <translation>वर्कस्पेस बंद करौ</translation>
+        </message>
+    </context>
+</TS>

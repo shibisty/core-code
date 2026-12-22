@@ -225,7 +225,7 @@ private:
     bool m_darkTheme = false;
     QString m_themeId = QStringLiteral("system");
     Theme m_currentTheme;
-    QTranslator *m_translator = nullptr;
+    QList<QTranslator *> m_translators; // the language, then its fallbacks (ssheditor_*.qm)
     QTranslator *m_qtTranslator = nullptr; // стандартные кнопки и диалоги Qt (OK, Отмена, Закрыть…)
 
     FileTreePanel *m_treePanel;

@@ -120,13 +120,16 @@ static QString eolModeLabel(QsciScintilla::EolMode mode)
 TextEditorView::TextEditorView(QWidget *parent) : DocumentView(parent)
 {
     m_editor = new QsciScintilla(this);
+    // Stays left-to-right when the interface is mirrored (Arabic, Persian, Urdu…)
+    m_editor->setLayoutDirection(Qt::LeftToRight);
     m_editor->setUtf8(true);
     // Сочетания, которые QScintilla забирает себе, а в окне они заняты командами:
     // Ctrl+\ — «разделить панель», Ctrl+G/H/F, Ctrl+Q и пр. уже свободны
     if (QsciCommandSet *cmds = m_editor->standardCommands()) {
         for (QsciCommand *c : cmds->commands()) {
             const int k = c->key(), alt = c->alternateKey();
-            for (int bad : {int(Qt::Key_Backslash | Qt::CTRL), int(Qt::Key_Backslash | Qt::CTRL | Qt::SHIFT)}) {
+            for (int bad : {QKeyCombination(Qt::CTRL, Qt::Key_Backslash).toCombined(),
+                            QKeyCombination(Qt::CTRL | Qt::SHIFT, Qt::Key_Backslash).toCombined()}) {
                 if (k == bad)
                     c->setKey(0);
                 if (alt == bad)

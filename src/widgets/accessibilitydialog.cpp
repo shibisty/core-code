@@ -55,7 +55,8 @@ AccessibilityDialog::AccessibilityDialog(const Hooks &hooks, bool firstRun, QWid
     m_form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     m_language = new QComboBox(this);
     for (const auto &l : interfaceLanguages())
-        m_language->addItem(l.first, l.second);
+        m_language->addItem(isReviewedLanguage(l.second) ? l.first : l.first + QStringLiteral(" (beta)"),
+                            l.second);
     m_theme = new QComboBox(this);
     m_uiFont = new QComboBox(this);
     m_editorFamily = new QFontComboBox(this);

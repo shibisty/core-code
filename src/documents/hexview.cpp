@@ -17,6 +17,8 @@
 
 HexArea::HexArea(QWidget *parent) : QAbstractScrollArea(parent)
 {
+    // Stays left-to-right when the interface is mirrored (Arabic, Persian, Urdu…)
+    setLayoutDirection(Qt::LeftToRight);
     setFocusPolicy(Qt::StrongFocus);
     viewport()->setCursor(Qt::IBeamCursor);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);

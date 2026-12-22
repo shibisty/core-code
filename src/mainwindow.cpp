@@ -482,7 +482,10 @@ void MainWindow::buildLanguageMenu(QMenuBar *menuBar)
 
     QListWidgetItem *currentItem = nullptr;
     for (const auto &lang : interfaceLanguages()) {
-        auto *item = new QListWidgetItem(lang.first, listWidget);
+        // Machine-drafted translations not yet checked by a native speaker
+        const QString name = isReviewedLanguage(lang.second) ? lang.first
+                                                              : lang.first + QStringLiteral(" (beta)");
+        auto *item = new QListWidgetItem(name, listWidget);
         item->setData(Qt::UserRole, lang.second);
         if (lang.second == currentCode)
             currentItem = item;
@@ -500,7 +503,7 @@ void MainWindow::buildLanguageMenu(QMenuBar *menuBar)
         QString code = item->data(Qt::UserRole).toString();
         languageMenu->close();
         setLanguage(code);
-        const bool loaded = code == QLatin1String("en") || m_translator;
+        const bool loaded = code == QLatin1String("en") || !m_translators.isEmpty();
 
         if (!loaded) {
             QMessageBox::information(this, tr("Language"),
@@ -1301,42 +1304,61 @@ void MainWindow::onExportPutty()
 
 bool MainWindow::installTranslatorForLanguage(const QString &code)
 {
-    if (m_translator) {
-        QApplication::removeTranslator(m_translator);
-        delete m_translator;
-        m_translator = nullptr;
+    for (QTranslator *t : std::as_const(m_translators)) {
+        QApplication::removeTranslator(t);
+        delete t;
     }
+    m_translators.clear();
     if (m_qtTranslator) {
         QApplication::removeTranslator(m_qtTranslator);
         delete m_qtTranslator;
         m_qtTranslator = nullptr;
     }
 
+    // Arabic-script languages: the whole window is mirrored; code, terminals and
+    // hex stay left-to-right (they set their own direction)
+    QApplication::setLayoutDirection(isRightToLeftLanguage(code) ? Qt::RightToLeft : Qt::LeftToRight);
+
     if (code == "en")
         return true; // английский — исходный язык, переводчик не нужен
 
+    // The language first, then its fallbacks (Bhojpuri → Hindi …), then English
+    QStringList chain{code};
+    chain += languageFallbacks(code);
+
     // Перевод самого Qt (кнопки QDialogButtonBox, QMessageBox, диалоги файлов):
-    // рядом с программой (windeployqt кладёт qtbase_*.qm), в установке Qt, во встроенных ресурсах
-    auto *qt = new QTranslator(this);
-    const QString qtName = QStringLiteral("qtbase_") + code;
-    if (qt->load(qtName, QApplication::applicationDirPath() + QStringLiteral("/translations"))
-        || qt->load(qtName, QLibraryInfo::path(QLibraryInfo::TranslationsPath))
-        || qt->load(qtName, QStringLiteral(":/translations"))) {
-        QApplication::installTranslator(qt);
-        m_qtTranslator = qt;
-    } else {
+    // рядом с программой (windeployqt кладёт qtbase_*.qm), в установке Qt, во встроенных ресурсах.
+    // The first language of the chain that Qt has a translation for.
+    for (const QString &c : std::as_const(chain)) {
+        auto *qt = new QTranslator(this);
+        const QString qtName = QStringLiteral("qtbase_") + qtTranslationCode(c);
+        if (qt->load(qtName, QApplication::applicationDirPath() + QStringLiteral("/translations"))
+            || qt->load(qtName, QLibraryInfo::path(QLibraryInfo::TranslationsPath))
+            || qt->load(qtName, QStringLiteral(":/translations"))) {
+            QApplication::installTranslator(qt);
+            m_qtTranslator = qt;
+            break;
+        }
         delete qt;
     }
 
-    auto *t = new QTranslator(this);
-    const QString qmPath = QApplication::applicationDirPath() + "/translations/ssheditor_" + code + ".qm";
-    if (t->load(qmPath) || t->load(":/translations/ssheditor_" + code + ".qm")) {
-        QApplication::installTranslator(t);
-        m_translator = t;
-        return true;
+    // Qt asks the most recently installed translator first: install the chain from its end
+    bool primaryLoaded = false;
+    for (int i = chain.size() - 1; i >= 0; --i) {
+        const QString &c = chain.at(i);
+        auto *t = new QTranslator(this);
+        const QString file = QStringLiteral("ssheditor_") + c + QStringLiteral(".qm");
+        if (t->load(QApplication::applicationDirPath() + "/translations/" + file)
+            || t->load(":/translations/" + file)) {
+            QApplication::installTranslator(t);
+            m_translators.append(t);
+            if (i == 0)
+                primaryLoaded = true;
+        } else {
+            delete t;
+        }
     }
-    delete t;
-    return false; // .qm не найден — молча остаёмся на английском
+    return primaryLoaded || !m_translators.isEmpty();
 }
 
 void MainWindow::retranslateUi()

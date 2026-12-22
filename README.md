@@ -172,11 +172,36 @@ On Windows the build copies libssh2 and the OpenSSL DLLs next to the exe, so it 
 Qt Creator. Themes and translations are built into the executable as a fallback; copies in
 `themes/` and `translations/` next to the exe take priority (handy for editing a theme).
 
-**Translations.** Every UI string, including connection and terminal errors, goes through `tr()`. After changing
-strings, update and compile the Russian translation (Qt Linguist tools):
-`lupdate -no-obsolete -locations none src -ts translations/ssheditor_ru.ts`, translate the new entries (Qt Linguist
-or any editor), then `lrelease translations/ssheditor_ru.ts -qm translations/ssheditor_ru.qm`. A new language is a new
-`ssheditor_<code>.ts`; Qt's own strings come from `qtbase_<code>.qm`, which `windeployqt` copies next to the exe.
+**Translations.** Every UI string, including connection and terminal errors, goes through `tr()`.
+
+- **Languages.** The interface is translated into 67 languages besides English:
+  am, ar, as, awa, az, be, bgc, bho, bn, ceb, cs, ctg, dcc, de, el, es, fa, ff, fr, gu, ha, hi, hne, hu, id, ig, it, ja, jv,
+  kn, ko, mad, mag, mai, mg, ml, mr, ms, mwr, my, ne, nl, om, or, pa, pl, ps, pt (Brazil), ro, ru, sd, sh (Serbo-Croatian,
+  Latin script), si, skr, sn, su, ta, te, th, tl, tr, uk, ur, uz, vi, yo, zh (Simplified).
+  Russian is reviewed. The rest are machine drafts and show "(beta)" in the language menu until a native speaker reviews them.
+  Awadhi, Marwari, Magahi, Haryanvi, Chhattisgarhi, Saraiki, Deccani and Chittagonian were derived from the Hindi,
+  Bhojpuri, Urdu and Bengali drafts with each language's grammar, so they need review the most.
+- **Languages without their own file** use a close language through a fallback chain in `src/core/languages.h`.
+  Zhuang (za) has no file and shows Chinese. Strings missing from a file also fall through to the next language in the
+  chain, and then to English.
+- **Right-to-left layout.** ar, fa, ur, ps and sd mirror the whole window. The code editor, terminal, hex view and diff
+  stay left-to-right.
+
+**Updating after string changes** (Qt Linguist tools):
+
+```sh
+lupdate -no-obsolete -locations none src -ts translations/ssheditor_<code>.ts
+# translate the new (unfinished) entries in Qt Linguist or any editor
+lrelease translations/ssheditor_<code>.ts -qm translations/ssheditor_<code>.qm
+```
+
+**Adding a language:**
+
+1. Add its code to `languages.h`, with a fallback if a close language exists.
+2. Create `ssheditor_<code>.ts` with `lupdate -target-language <code>` and translate it.
+3. Add the `.qm` to the `/translations` prefix in `resources/resources.qrc`.
+
+Qt's own strings come from `qtbase_<code>.qm`, which `windeployqt` copies next to the exe.
 
 ### Release packages
 
@@ -337,7 +362,7 @@ src/
 
 resources/       logo (SVG + PNG sizes), resources.qrc
 themes/          light.ini, dark.ini, hc-dark.ini, hc-light.ini
-translations/    ssheditor_ru.ts / .qm (the app), qtbase_ru.qm (Qt's own buttons and dialogs)
+translations/    ssheditor_<code>.ts / .qm for 67 languages (the app), qtbase_ru.qm (Qt's own buttons and dialogs)
 packaging/       windows (app.ico, app.rc.in), macos (corecode.icns), linux (corecode.desktop),
                  msix (manifest template, store.config.json, tile assets)
 scripts/         build-windows.ps1, build-store.ps1, build-linux.sh, build-macos.sh

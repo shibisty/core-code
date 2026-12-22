@@ -23,6 +23,13 @@
 #include <openssl/bn.h>
 #include <openssl/pem.h>
 #include <openssl/bio.h>
+#include <openssl/opensslv.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/evp.h>
+#include <openssl/core_names.h>
+#include <openssl/param_build.h>
+#include <openssl/encoder.h>
+#endif
 
 // Читает SSH-строку (4-байтная big-endian длина + данные) из буфера,
 // сдвигая pos. Используется для разбора публичного/приватного блобов .ppk.
@@ -230,46 +237,89 @@ QString SshManager::convertPpkNative(const QString &keyPath)
     if (dBytes.isEmpty() || pBytes.isEmpty() || qBytes.isEmpty() || iqmpBytes.isEmpty())
         return QString();
 
-    BIGNUM *n = BN_bin2bn(reinterpret_cast<const unsigned char *>(nBytes.constData()), nBytes.size(), nullptr);
-    BIGNUM *e = BN_bin2bn(reinterpret_cast<const unsigned char *>(eBytes.constData()), eBytes.size(), nullptr);
-    BIGNUM *d = BN_bin2bn(reinterpret_cast<const unsigned char *>(dBytes.constData()), dBytes.size(), nullptr);
-    BIGNUM *p = BN_bin2bn(reinterpret_cast<const unsigned char *>(pBytes.constData()), pBytes.size(), nullptr);
-    BIGNUM *q = BN_bin2bn(reinterpret_cast<const unsigned char *>(qBytes.constData()), qBytes.size(), nullptr);
-    BIGNUM *iqmp = BN_bin2bn(reinterpret_cast<const unsigned char *>(iqmpBytes.constData()), iqmpBytes.size(), nullptr);
-
-    if (!n || !e || !d || !p || !q || !iqmp) {
+    auto bn = [](const QByteArray &b) {
+        return BN_bin2bn(reinterpret_cast<const unsigned char *>(b.constData()), int(b.size()), nullptr);
+    };
+    BIGNUM *n = bn(nBytes), *e = bn(eBytes), *d = bn(dBytes);
+    BIGNUM *p = bn(pBytes), *q = bn(qBytes), *iqmp = bn(iqmpBytes);
+    BIGNUM *dmp1 = BN_new(), *dmq1 = BN_new();
+    auto freeAll = [&] {
+        for (BIGNUM *x : {n, e, d, p, q, iqmp, dmp1, dmq1})
+            BN_clear_free(x);
+    };
+    if (!n || !e || !d || !p || !q || !iqmp || !dmp1 || !dmq1) {
+        freeAll();
         m_lastError = QCoreApplication::translate("Backend", "Cannot read the numbers of the .ppk key");
         return QString();
     }
 
-    RSA *rsa = RSA_new();
-    RSA_set0_key(rsa, n, e, d);    // rsa забирает владение n, e, d
-    RSA_set0_factors(rsa, p, q);   // rsa забирает владение p, q
-
-    BN_CTX *ctx = BN_CTX_new();
-    BIGNUM *p1 = BN_dup(p);
-    BIGNUM *q1 = BN_dup(q);
-    BN_sub_word(p1, 1);
-    BN_sub_word(q1, 1);
-    BIGNUM *dmp1 = BN_new();
-    BIGNUM *dmq1 = BN_new();
-    BN_mod(dmp1, d, p1, ctx);
-    BN_mod(dmq1, d, q1, ctx);
-    RSA_set0_crt_params(rsa, dmp1, dmq1, iqmp); // rsa забирает владение dmp1, dmq1, iqmp
-    BN_free(p1);
-    BN_free(q1);
-    BN_CTX_free(ctx);
+    // .ppk не хранит d mod (p-1) и d mod (q-1): считаем сами
+    {
+        BN_CTX *ctx = BN_CTX_new();
+        BIGNUM *p1 = BN_dup(p), *q1 = BN_dup(q);
+        BN_sub_word(p1, 1);
+        BN_sub_word(q1, 1);
+        BN_mod(dmp1, d, p1, ctx);
+        BN_mod(dmq1, d, q1, ctx);
+        BN_free(p1);
+        BN_free(q1);
+        BN_CTX_free(ctx);
+    }
 
     QString tempPath = QDir::temp().filePath(
         QString("sshkey_%1.pem").arg(QDateTime::currentMSecsSinceEpoch()));
 
     bool ok = false;
-    BIO *bio = BIO_new_file(tempPath.toLocal8Bit().constData(), "w");
-    if (bio) {
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+    // OpenSSL 3: ключ собирается из параметров, RSA_* устарели
+    EVP_PKEY *pkey = nullptr;
+    OSSL_PARAM_BLD *bld = OSSL_PARAM_BLD_new();
+    OSSL_PARAM *params = nullptr;
+    if (bld
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_N, n)
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_E, e)
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_D, d)
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_FACTOR1, p)
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_FACTOR2, q)
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_EXPONENT1, dmp1)
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_EXPONENT2, dmq1)
+        && OSSL_PARAM_BLD_push_BN(bld, OSSL_PKEY_PARAM_RSA_COEFFICIENT1, iqmp))
+        params = OSSL_PARAM_BLD_to_param(bld);
+    if (params) {
+        if (EVP_PKEY_CTX *pctx = EVP_PKEY_CTX_new_from_name(nullptr, "RSA", nullptr)) {
+            if (EVP_PKEY_fromdata_init(pctx) == 1)
+                EVP_PKEY_fromdata(pctx, &pkey, EVP_PKEY_KEYPAIR, params);
+            EVP_PKEY_CTX_free(pctx);
+        }
+    }
+    OSSL_PARAM_free(params);
+    OSSL_PARAM_BLD_free(bld);
+    freeAll();
+    if (pkey) {
+        if (BIO *bio = BIO_new_file(tempPath.toLocal8Bit().constData(), "w")) {
+            // "type-specific" = традиционный "BEGIN RSA PRIVATE KEY", как раньше
+            if (OSSL_ENCODER_CTX *ectx = OSSL_ENCODER_CTX_new_for_pkey(
+                    pkey, OSSL_KEYMGMT_SELECT_KEYPAIR, "PEM", "type-specific", nullptr)) {
+                ok = OSSL_ENCODER_to_bio(ectx, bio) == 1;
+                OSSL_ENCODER_CTX_free(ectx);
+            }
+            BIO_free(bio);
+        }
+        EVP_PKEY_free(pkey);
+    }
+#else
+    RSA *rsa = RSA_new();
+    RSA_set0_key(rsa, n, e, d);                 // rsa забирает владение
+    RSA_set0_factors(rsa, p, q);
+    RSA_set0_crt_params(rsa, dmp1, dmq1, iqmp);
+    if (BIO *bio = BIO_new_file(tempPath.toLocal8Bit().constData(), "w")) {
         ok = PEM_write_bio_RSAPrivateKey(bio, rsa, nullptr, nullptr, 0, nullptr, nullptr) == 1;
         BIO_free(bio);
     }
     RSA_free(rsa);
+#endif
+    if (!ok)
+        QFile::remove(tempPath);
 
     if (!ok) {
         m_lastError = QCoreApplication::translate("Backend", "Cannot write the converted key to a temporary file");

@@ -63,6 +63,8 @@ TerminalWidget::TerminalWidget(QWidget *parent)
     , m_palette(buildPalette())
 {
     setFont(terminalFont());
+    // Stays left-to-right when the interface is mirrored (Arabic, Persian, Urdu…)
+    setLayoutDirection(Qt::LeftToRight);
     setFocusPolicy(Qt::StrongFocus);
     setAttribute(Qt::WA_InputMethodEnabled);
     setFrameShape(QFrame::NoFrame);
