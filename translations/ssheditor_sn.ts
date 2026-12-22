@@ -2608,6 +2608,26 @@ Vhura faira kubva pamuti — richaonekwa muhwindo riri kushanda.</translation>
             <translation>Tanga wavhura kubatana kweSSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Chikamu chavharwa]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Kubatana kwadambuka — kubatanazve…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Hazvina kukwanisika kubatanazve: %1. Kuedza kunotevera mumasekondi %2 — dzvanya Enter kuti uedze izvozvi]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Zvabatanazve]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Zvabatanazve — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Kubatana…</translation>
         </message>

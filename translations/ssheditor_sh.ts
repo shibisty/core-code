@@ -2618,6 +2618,26 @@ Otvorite datoteku iz stabla — pojavit će se u aktivnom oknu.</translation>
             <translation>Najprije otvorite SSH vezu.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sesija zatvorena]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Veza izgubljena — ponovno povezivanje…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Ponovno povezivanje nije uspjelo: %1. Sljedeći pokušaj za %2 s — pritisnite Enter za pokušaj odmah]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Ponovno povezano]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Ponovno povezano — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Povezivanje…</translation>
         </message>

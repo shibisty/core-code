@@ -1,5 +1,8 @@
 #include "terminalwidget.h"
 
+#include <QRegularExpression>
+#include <QUrl>
+
 #include "ptyprocess.h"
 #include "termcompat.h"
 #include "shellsession.h"
@@ -203,8 +206,7 @@ void TerminalWidget::feed(const QByteArray &data)
         case Osc:
             if (c == 0x07) {
                 m_state = Ground;
-                if (m_seq.startsWith(QStringLiteral("0;")) || m_seq.startsWith(QStringLiteral("2;")))
-                    emit titleChanged(m_seq.mid(2));
+                oscFinished();
             } else if (c == 0x1b) {
                 m_state = OscEsc;
             } else if (m_seq.size() < 4096) {
@@ -213,12 +215,28 @@ void TerminalWidget::feed(const QByteArray &data)
             break;
         case OscEsc:
             m_state = Ground;
-            if (c == '\\' && (m_seq.startsWith(QStringLiteral("0;")) || m_seq.startsWith(QStringLiteral("2;"))))
-                emit titleChanged(m_seq.mid(2));
+            if (c == '\\')
+                oscFinished();
             break;
         }
     }
     scheduleUpdate();
+}
+
+void TerminalWidget::oscFinished()
+{
+    if (m_seq.startsWith(QStringLiteral("0;")) || m_seq.startsWith(QStringLiteral("2;"))) {
+        emit titleChanged(m_seq.mid(2));
+    } else if (m_seq.startsWith(QStringLiteral("7;file://"))) {
+        // OSC 7: текущая папка оболочки, file://host/path (путь бывает в %-кодировке)
+        const int slash = m_seq.indexOf(QLatin1Char('/'), 9);
+        if (slash > 0) {
+            QString path = m_seq.mid(slash);
+            if (path.contains(QRegularExpression(QStringLiteral("%[0-9A-Fa-f]{2}"))))
+                path = QUrl::fromPercentEncoding(path.toUtf8());
+            emit workDirChanged(path);
+        }
+    }
 }
 
 void TerminalWidget::control(char32_t c)

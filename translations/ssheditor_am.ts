@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>መጀመሪያ የSSH ግንኙነት ይክፈቱ።</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[ክፍለ ጊዜው ተዘግቷል]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[ግንኙነቱ ተቋርጧል — እንደገና በመገናኘት ላይ…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[እንደገና መገናኘት አልተቻለም: %1። ቀጣዩ ሙከራ በ%2 ሰከንድ — አሁን ለመሞከር Enter ይጫኑ]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[እንደገና ተገናኝቷል]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[እንደገና ተገናኝቷል — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>በመገናኘት ላይ…</translation>
         </message>

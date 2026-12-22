@@ -2608,6 +2608,26 @@ Buɗe fayil daga bishiya — zai bayyana a taga mai aiki.</translation>
             <translation>Da farko buɗe haɗin SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[An rufe zama]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Haɗi ya katse — ana sake haɗawa…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Ba a iya sake haɗawa ba: %1. Ƙoƙari na gaba cikin daƙiƙa %2 — danna Enter don gwadawa yanzu]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[An sake haɗawa]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[An sake haɗawa — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Ana haɗawa…</translation>
         </message>

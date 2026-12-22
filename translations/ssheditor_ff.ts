@@ -2598,6 +2598,26 @@ Uddit fiilde iwde e lekki — feeñoto e henorde gollotoonde.</translation>
             <translation>Adan uddit jokkondiral SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Naatnde uddaama]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Jokkondiral taƴii — ina jokkondira kadi…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Waawaa jokkondirde kadi: %1. Etagol garoowol e nder majaango %2 — ñoƴƴu Enter ngam etaade jooni]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Jokkondiraama kadi]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Jokkondiraama kadi — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Ina jokkondira…</translation>
         </message>

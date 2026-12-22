@@ -35,6 +35,7 @@ public:
 signals:
     void finished(int code);
     void titleChanged(const QString &title);
+    void workDirChanged(const QString &path); // оболочка сообщила текущую папку (OSC 7)
 
 protected:
     void paintEvent(QPaintEvent *) override;
@@ -83,6 +84,7 @@ private:
     void resizeScreen(int cols, int rows);
     void setAltScreen(bool on);
     void reply(const QByteArray &s);
+    void oscFinished();
     void updateScrollBar();
     void scheduleUpdate();
     void copySelection();

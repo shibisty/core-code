@@ -2598,6 +2598,26 @@ Bukak berkas saka wit — bakal katon ing panel aktif.</translation>
             <translation>Bukak sambungan SSH dhisik.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sesi ditutup]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Sambungan pedhot — nyambung manèh…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Ora bisa nyambung manèh: %1. Jajal manèh sajroning %2 detik — pencet Enter kanggo nyoba saiki]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Wis kasambung manèh]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Wis kasambung manèh — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Nyambung…</translation>
         </message>

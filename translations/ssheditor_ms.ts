@@ -2598,6 +2598,26 @@ Buka fail dari pepohon — fail muncul di panel aktif.</translation>
             <translation>Buka sambungan SSH terlebih dahulu.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sesi ditutup]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Sambungan terputus — menyambung semula…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Tidak dapat menyambung semula: %1. Cubaan seterusnya dalam %2 saat — tekan Enter untuk mencuba sekarang]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Disambung semula]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Disambung semula — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Menyambung…</translation>
         </message>

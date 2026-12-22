@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>لومړی یو SSH اتصال پرانیزئ.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[ناسته وتړل شوه]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[اړیکه پرې شوه — بیا نښلول کیږي…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[بیا نښلول ونه شول: %1. بله هڅه په %2 ثانیو کې — همدا اوس هڅې لپاره Enter کېکاږئ]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[بیا ونښلول شو]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[بیا ونښلول شو — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>نښلي…</translation>
         </message>

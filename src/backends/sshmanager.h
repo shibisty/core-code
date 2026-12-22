@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QString>
 #include <QVector>
+#include <QElapsedTimer>
 #include <functional>
 #include <libssh2.h>
 #include <libssh2_sftp.h>
@@ -75,9 +76,16 @@ public:
     // Интерактивная оболочка с PTY на этом же соединении. Соединение должно
     // быть выделено под неё (после shellOpen сессия — неблокирующая) и
     // использоваться только из одного потока.
-    bool shellOpen(int cols, int rows);
-    // 1 — получены данные (дописаны в out), 0 — пока нет (ждём до waitMs), -1 — оболочка закрыта
+    // workDir — папка, в которой запустить оболочку (пусто — домашняя). Первыми
+    // байтами вывода приходит ESC ] 7770 ; <PID оболочки> BEL.
+    bool shellOpen(int cols, int rows, const QString &workDir = QString());
+    // 1 — получены данные (дописаны в out), 0 — пока нет (ждём до waitMs),
+    // -1 — оболочка завершилась сама (exit), -2 — соединение оборвалось
     int shellPoll(QByteArray &out, int waitMs);
+    // Шлёт keepalive; false — от сервера ничего не было дольше deadAfterMs (тихий обрыв)
+    bool shellAlive(int deadAfterMs);
+    // Короткая команда (/bin/sh -c) в отдельном канале при открытом терминале; вывод без пробелов по краям
+    QString shellQuery(const QString &command, int timeoutMs = 5000);
     bool shellWrite(const QByteArray &data);
     void shellResize(int cols, int rows);
     void shellClose();
@@ -94,6 +102,7 @@ private:
     LIBSSH2_SESSION *m_session = nullptr;
     LIBSSH2_SFTP *m_sftp = nullptr;
     LIBSSH2_CHANNEL *m_shell = nullptr;
+    QElapsedTimer m_shellRx; // когда сервер последний раз что-то присылал (для терминала)
     bool m_lost = false; // соединение оборвалось (ошибка сокета/таймаут) — нужен реконнект
     void noteLostConnection();
     QString m_convertedKeyTempPath; // временный OpenSSH-ключ, полученный из .ppk (если был)

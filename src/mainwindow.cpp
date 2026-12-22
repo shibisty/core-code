@@ -639,7 +639,7 @@ void MainWindow::onReconnectResult(int generation, FileBackend *backend, const Q
         m_reconnecting = false;
         m_reconnectTry = 0;
         m_reconnectError.clear();
-        resetToolConnection();
+        restoreToolConnection();
         const QStringList open = m_treePanel->expandedPaths();
         m_treePanel->setBackend(m_backend, m_remoteRoot);
         m_treePanel->expandPaths(open.isEmpty() ? QStringList{m_remoteRoot} : open); // как было до обрыва
@@ -1799,6 +1799,16 @@ void MainWindow::resetToolConnection()
     }
     for (ToolView *tv : allTools())
         tv->connectionReset();
+}
+
+void MainWindow::restoreToolConnection()
+{
+    if (m_toolWorker) {
+        delete m_toolWorker; // работал через оборванное соединение
+        m_toolWorker = nullptr;
+    }
+    for (ToolView *tv : allTools())
+        tv->connectionRestored();
 }
 
 QString MainWindow::currentDirectory() const

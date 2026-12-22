@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>ابتدا یک اتصال SSH باز کنید.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[نشست بسته شد]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[اتصال قطع شد — در حال اتصال دوباره…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[اتصال دوباره ممکن نشد: %1. تلاش بعدی تا %2 ثانیه دیگر — برای تلاش فوری Enter را بزنید]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[دوباره متصل شد]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[دوباره متصل شد — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>در حال اتصال…</translation>
         </message>

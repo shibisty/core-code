@@ -2598,6 +2598,26 @@ Muka irraa faayilii banaa — foddaa hojii irra jiru keessatti mul'ata.</transla
             <translation>Jalqaba walqunnamtii SSH banaa.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Yeroon cufame]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Walqunnamtiin cite — irra deebi'ee walqunnamaa jira…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Irra deebi'anii walqunnamuun hin danda'amne: %1. Yaaliin itti aanu sekondii %2 keessatti — amma yaaluuf Enter tuqaa]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Irra deebi'ee walqunname]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Irra deebi'ee walqunname — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Walqunnamaa jira…</translation>
         </message>

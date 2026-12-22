@@ -2608,6 +2608,26 @@ Ağacdan fayl açın — aktiv bölmədə görünəcək.</translation>
             <translation>Əvvəlcə SSH bağlantısı açın.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sessiya bağlandı]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Bağlantı kəsildi — yenidən qoşulur…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Yenidən qoşulmaq alınmadı: %1. Növbəti cəhd %2 san sonra — indi cəhd etmək üçün Enter basın]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Yenidən qoşuldu]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Yenidən qoşuldu — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Qoşulur…</translation>
         </message>

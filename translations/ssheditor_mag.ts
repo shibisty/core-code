@@ -351,7 +351,7 @@
         </message>
         <message>
             <source>Ollama and LM Studio need no key. The model must support tool calling.</source>
-            <translation>Ollama आ LM Studio के कुंजी के जरूरत नञ हे। मॉडल के टूल कॉलिंग के समर्थन करे के चाहू।</translation>
+            <translation>Ollama आ LM Studio के कुंजी के जरूरत नञ हे। मॉडल के टूल कॉलिंग के समर्थन करे के चाही।</translation>
         </message>
         <message>
             <source>Loading the list of models…</source>
@@ -1199,7 +1199,7 @@ Merge एगो merge commit बनावऽ हे; Rebase अपने commit 
         </message>
         <message>
             <source>Branch “%1” is not on the remote yet. Push it to origin and track it?</source>
-            <translation>शाखा “%1” अबहू रिमोट पर नञ हे। एकरा origin पर push करके ट्रैक करू?</translation>
+            <translation>शाखा “%1” अभी रिमोट पर नञ हे। एकरा origin पर push करके ट्रैक करू?</translation>
         </message>
         <message>
             <source>Pushed.</source>
@@ -1602,7 +1602,7 @@ Merge एगो merge commit बनावऽ हे; Rebase अपने commit 
         </message>
         <message>
             <source>No translation file found for "%1" yet (translations/ssheditor_%2.qm) — staying in English.</source>
-            <translation>“%1” लागी अबहू अनुवाद फ़ाइल नञ हे (translations/ssheditor_%2.qm) — इंटरफ़ेस अंग्रेज़ी में रही।</translation>
+            <translation>“%1” लागी अभी अनुवाद फ़ाइल नञ हे (translations/ssheditor_%2.qm) — इंटरफ़ेस अंग्रेज़ी में रही।</translation>
         </message>
         <message>
             <source>The connection to “%1” was lost. Reconnecting…</source>
@@ -1680,7 +1680,7 @@ Merge एगो merge commit बनावऽ हे; Rebase अपने commit 
         </message>
         <message>
             <source>Reconnect Now</source>
-            <translation>अबहू फेर से जोड़ू</translation>
+            <translation>अभी फेर से जोड़ू</translation>
         </message>
         <message>
             <source>Connections…</source>
@@ -2390,7 +2390,7 @@ Saving will replace those changes with your version.</source>
         </message>
         <message>
             <source>No servers yet. Add one, or import the list from Claude Desktop, Claude Code (.mcp.json) or Cursor.</source>
-            <translation>अबहू कवनो सर्वर नञ हे। एगो जोड़ू, भा Claude Desktop, Claude Code (.mcp.json) भा Cursor से सूची आयात करू।</translation>
+            <translation>अभी कवनो सर्वर नञ हे। एगो जोड़ू, भा Claude Desktop, Claude Code (.mcp.json) भा Cursor से सूची आयात करू।</translation>
         </message>
         <message>
             <source>Command:</source>
@@ -2552,7 +2552,7 @@ Open a file from the tree — it appears in the active pane.</source>
         <name>Terminal</name>
         <message>
             <source>The built-in terminal needs Windows 10 version 1809 or later.</source>
-            <translation>बिल्ट-इन टर्मिनल लागी Windows 10 संस्करण 1809 भा बाद के चाहू।</translation>
+            <translation>बिल्ट-इन टर्मिनल लागी Windows 10 संस्करण 1809 भा बाद के चाही।</translation>
         </message>
         <message>
             <source>Cannot create the terminal pipes</source>
@@ -2596,6 +2596,26 @@ Open a file from the tree — it appears in the active pane.</source>
         <message>
             <source>Open an SSH connection first.</source>
             <translation>पहिले SSH कनेक्शन खोलू।</translation>
+        </message>
+        <message>
+            <source>[Session closed]</source>
+            <translation>[सत्र बंद भेल]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[कनेक्शन टूट गेल — फेर से जुड़ रहल हे…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[फेर से नञ जुड़ सकल: %1। अगिला कोसिस %2 सेकंड में — अभी कोसिस करे लागी Enter दबाऊ]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[फेर से जुड़ गेल]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[फेर से जुड़ गेल — %1]</translation>
         </message>
         <message>
             <source>Connecting…</source>

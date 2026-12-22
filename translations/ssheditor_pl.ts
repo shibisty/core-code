@@ -2618,6 +2618,26 @@ Otwórz plik z drzewa — pojawi się w aktywnym panelu.</translation>
             <translation>Najpierw otwórz połączenie SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sesja zamknięta]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Utracono połączenie — ponowne łączenie…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Nie udało się połączyć ponownie: %1. Kolejna próba za %2 s — naciśnij Enter, aby spróbować teraz]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Połączono ponownie]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Połączono ponownie — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Łączenie…</translation>
         </message>

@@ -2598,6 +2598,26 @@ Ağaçtan bir dosya açın — etkin bölmede görünür.</translation>
             <translation>Önce bir SSH bağlantısı açın.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Oturum kapandı]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Bağlantı koptu — yeniden bağlanılıyor…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Yeniden bağlanılamadı: %1. Sonraki deneme %2 sn sonra — şimdi denemek için Enter'a basın]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Yeniden bağlanıldı]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Yeniden bağlanıldı — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Bağlanıyor…</translation>
         </message>

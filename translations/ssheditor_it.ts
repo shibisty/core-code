@@ -2608,6 +2608,26 @@ Apri un file dall'albero: comparirà nel riquadro attivo.</translation>
             <translation>Apri prima una connessione SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sessione chiusa]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Connessione persa — riconnessione…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Impossibile riconnettersi: %1. Prossimo tentativo tra %2 s — premi Invio per riprovare subito]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Riconnesso]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Riconnesso — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Connessione…</translation>
         </message>

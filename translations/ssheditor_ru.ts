@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="ru">
 <context>
     <name>AccessibilityDialog</name>
@@ -131,12 +130,12 @@
         <translation> и ещё %1</translation>
     </message>
     <message>
-        <source>No API key is set. Open the &lt;a href=&quot;corecode://settings&quot;&gt;AI settings&lt;/a&gt;.</source>
-        <translation>Не задан ключ API. Откройте &lt;a href=&quot;corecode://settings&quot;&gt;настройки ИИ&lt;/a&gt;.</translation>
+        <source>No API key is set. Open the &lt;a href="corecode://settings"&gt;AI settings&lt;/a&gt;.</source>
+        <translation>Не задан ключ API. Откройте &lt;a href="corecode://settings"&gt;настройки ИИ&lt;/a&gt;.</translation>
     </message>
     <message>
-        <source>No model is selected. Open the &lt;a href=&quot;corecode://settings&quot;&gt;AI settings&lt;/a&gt;.</source>
-        <translation>Не выбрана модель. Откройте &lt;a href=&quot;corecode://settings&quot;&gt;настройки ИИ&lt;/a&gt;.</translation>
+        <source>No model is selected. Open the &lt;a href="corecode://settings"&gt;AI settings&lt;/a&gt;.</source>
+        <translation>Не выбрана модель. Откройте &lt;a href="corecode://settings"&gt;настройки ИИ&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>Too many steps in a row, stopped. Write “continue” if needed.</source>
@@ -163,8 +162,8 @@
         <translation>Спросите про код: «объясни эту функцию», «найди, где загружается конфиг», «что изменилось в последнем коммите?», «добавь обработку ошибок в открытый файл». Ассистент видит открытые файлы, выделение и текущее подключение.</translation>
     </message>
     <message>
-        <source>First set an API key in the &lt;a href=&quot;corecode://settings&quot;&gt;AI settings&lt;/a&gt;.</source>
-        <translation>Сначала задайте ключ API в &lt;a href=&quot;corecode://settings&quot;&gt;настройках ИИ&lt;/a&gt;.</translation>
+        <source>First set an API key in the &lt;a href="corecode://settings"&gt;AI settings&lt;/a&gt;.</source>
+        <translation>Сначала задайте ключ API в &lt;a href="corecode://settings"&gt;настройках ИИ&lt;/a&gt;.</translation>
     </message>
     <message>
         <source>You</source>
@@ -770,7 +769,7 @@
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <source>Delete connection &quot;%1&quot;?</source>
+        <source>Delete connection "%1"?</source>
         <translation>Удалить подключение «%1»?</translation>
     </message>
     <message>
@@ -1475,11 +1474,11 @@ Merge создаёт коммит слияния; Rebase ставит ваши �
         <translation>Подтверждение</translation>
     </message>
     <message>
-        <source>Delete folder &quot;%1&quot;?</source>
+        <source>Delete folder "%1"?</source>
         <translation>Удалить папку «%1»?</translation>
     </message>
     <message>
-        <source>Delete file &quot;%1&quot;?</source>
+        <source>Delete file "%1"?</source>
         <translation>Удалить файл «%1»?</translation>
     </message>
     <message>
@@ -1631,7 +1630,7 @@ Merge создаёт коммит слияния; Rebase ставит ваши �
         <translation>Инструменты</translation>
     </message>
     <message>
-        <source>No translation file found for &quot;%1&quot; yet (translations/ssheditor_%2.qm) — staying in English.</source>
+        <source>No translation file found for "%1" yet (translations/ssheditor_%2.qm) — staying in English.</source>
         <translation>Файла перевода для «%1» пока нет (translations/ssheditor_%2.qm) — интерфейс остаётся на английском.</translation>
     </message>
     <message>
@@ -1769,7 +1768,7 @@ Merge создаёт коммит слияния; Rebase ставит ваши �
         <translation>%1 (hex)</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; has unsaved changes. Close without saving?</source>
+        <source>"%1" has unsaved changes. Close without saving?</source>
         <translation>В «%1» есть несохранённые изменения. Закрыть без сохранения?</translation>
     </message>
     <message>
@@ -1815,7 +1814,7 @@ Merge создаёт коммит слияния; Rebase ставит ваши �
     <message numerus="yes">
         <source>Imported %n connection(s) from PuTTY.
 
-Note: PuTTY does not store passwords in the registry — you&apos;ll need to enter a password (or point to a key) the first time you connect.</source>
+Note: PuTTY does not store passwords in the registry — you'll need to enter a password (or point to a key) the first time you connect.</source>
         <translation>
             <numerusform>Импортировано %n подключение из PuTTY.
 
@@ -1851,11 +1850,11 @@ PuTTY не хранит пароли в реестре — при первом �
 %1</translation>
     </message>
     <message>
-        <source>This will write your saved SSH connections directly into the Windows registry (PuTTY&apos;s session storage). Continue?</source>
+        <source>This will write your saved SSH connections directly into the Windows registry (PuTTY's session storage). Continue?</source>
         <translation>Сохранённые SSH-подключения будут записаны прямо в реестр Windows (хранилище сессий PuTTY). Продолжить?</translation>
     </message>
     <message>
-        <source>SSH connections exported to PuTTY&apos;s session list.
+        <source>SSH connections exported to PuTTY's session list.
 
 Note: passwords are not exported — PuTTY does not store them for security reasons.</source>
         <translation>SSH-подключения добавлены в список сессий PuTTY.
@@ -1879,7 +1878,7 @@ Note: passwords are not exported — PuTTY does not store them for security reas
         <translation>Рабочая область %1</translation>
     </message>
     <message>
-        <source>Workspace &quot;%1&quot; has unsaved changes. Close it without saving?</source>
+        <source>Workspace "%1" has unsaved changes. Close it without saving?</source>
         <translation>В рабочей области «%1» есть несохранённые изменения. Закрыть без сохранения?</translation>
     </message>
     <message>
@@ -2129,8 +2128,8 @@ Saving will replace those changes with your version.</source>
         <translation>О Core Code</translation>
     </message>
     <message>
-        <source>&lt;h3&gt;Core Code %1&lt;/h3&gt;&lt;p&gt;An editor for code on your servers: SSH/SFTP, FTP or a local folder, with Git, terminals and Claude.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/shibisty/core-code&quot;&gt;github.com/shibisty/core-code&lt;/a&gt;&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Core Code %1&lt;/h3&gt;&lt;p&gt;Редактор кода на ваших серверах: SSH/SFTP, FTP или локальная папка, с Git, терминалами и Claude.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/shibisty/core-code&quot;&gt;github.com/shibisty/core-code&lt;/a&gt;&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;Core Code %1&lt;/h3&gt;&lt;p&gt;An editor for code on your servers: SSH/SFTP, FTP or a local folder, with Git, terminals and Claude.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/shibisty/core-code"&gt;github.com/shibisty/core-code&lt;/a&gt;&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;Core Code %1&lt;/h3&gt;&lt;p&gt;Редактор кода на ваших серверах: SSH/SFTP, FTP или локальная папка, с Git, терминалами и Claude.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/shibisty/core-code"&gt;github.com/shibisty/core-code&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Welcome to Core Code</source>
@@ -2196,8 +2195,8 @@ Saving will replace those changes with your version.</source>
 <context>
     <name>Mcp</name>
     <message>
-        <source>No &quot;mcpServers&quot; section in this JSON.</source>
-        <translation>В этом JSON нет раздела &quot;mcpServers&quot;.</translation>
+        <source>No "mcpServers" section in this JSON.</source>
+        <translation>В этом JSON нет раздела "mcpServers".</translation>
     </message>
 </context>
 <context>
@@ -2211,7 +2210,7 @@ Saving will replace those changes with your version.</source>
         <translation>Не указана команда запуска сервера.</translation>
     </message>
     <message>
-        <source>Cannot start &quot;%1&quot;: %2</source>
+        <source>Cannot start "%1": %2</source>
         <translation>Не удалось запустить «%1»: %2</translation>
     </message>
     <message>
@@ -2227,7 +2226,7 @@ Saving will replace those changes with your version.</source>
         <translation>Не удалось получить список инструментов: %1</translation>
     </message>
     <message>
-        <source>MCP server &quot;%1&quot; is not connected: %2</source>
+        <source>MCP server "%1" is not connected: %2</source>
         <translation>MCP-сервер «%1» не подключён: %2</translation>
     </message>
     <message>
@@ -2624,6 +2623,26 @@ Open a file from the tree — it appears in the active pane.</source>
     <message>
         <source>[Connection changed — session closed]</source>
         <translation>[Подключение сменилось — сеанс закрыт]</translation>
+    </message>
+    <message>
+        <source>[Session closed]</source>
+        <translation>[Сеанс завершён]</translation>
+    </message>
+    <message>
+        <source>[Connection lost — reconnecting…]</source>
+        <translation>[Соединение потеряно — переподключаемся…]</translation>
+    </message>
+    <message>
+        <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+        <translation>[Не удалось переподключиться: %1. Следующая попытка через %2 с — нажмите Enter, чтобы попробовать сейчас]</translation>
+    </message>
+    <message>
+        <source>[Reconnected]</source>
+        <translation>[Переподключено]</translation>
+    </message>
+    <message>
+        <source>[Reconnected — %1]</source>
+        <translation>[Переподключено — %1]</translation>
     </message>
 </context>
 <context>

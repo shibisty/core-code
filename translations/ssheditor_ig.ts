@@ -2598,6 +2598,26 @@ Mepee faịlụ site na osisi — ọ ga-apụta na windo na-arụ ọrụ.</tra
             <translation>Buru ụzọ mepee njikọ SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Emechiri nnọkọ]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Njikọ efuola — na-ejikọ ọzọ…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Enweghị ike ijikọ ọzọ: %1. Mgbalị ọzọ n'ime sekọnd %2 — pịa Enter iji nwaa ugbu a]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Ejikọọla ọzọ]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Ejikọọla ọzọ — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Na-ejikọ…</translation>
         </message>

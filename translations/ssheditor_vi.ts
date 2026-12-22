@@ -2598,6 +2598,26 @@ Mở một tệp từ cây — tệp sẽ hiện trong ngăn đang hoạt độn
             <translation>Hãy mở kết nối SSH trước.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Phiên đã đóng]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Mất kết nối — đang kết nối lại…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Không thể kết nối lại: %1. Thử lại sau %2 giây — nhấn Enter để thử ngay]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Đã kết nối lại]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Đã kết nối lại — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Đang kết nối…</translation>
         </message>

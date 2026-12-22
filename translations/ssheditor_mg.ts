@@ -2608,6 +2608,26 @@ Sokafy rakitra avy amin'ny hazo — hiseho ao amin'ny varavarankely mavitrika iz
             <translation>Sokafy aloha ny fifandraisana SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Nakatona ny fivoriana]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Tapaka ny fifandraisana — mifandray indray…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Tsy afaka nifandray indray: %1. Andrana manaraka afaka %2 segondra — tsindrio Enter raha hanandrana izao]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Nifandray indray]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Nifandray indray — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Mifandray…</translation>
         </message>

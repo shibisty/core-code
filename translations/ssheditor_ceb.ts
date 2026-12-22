@@ -2598,6 +2598,26 @@ Ablihi ang file gikan sa kahoy — makita kini sa aktibong pane.</translation>
             <translation>Ablihi una ang koneksyon sa SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Gisirad-an ang session]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Naputol ang koneksyon — nagkonektar pag-usab…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Dili makakonektar pag-usab: %1. Sunod nga pagsulay sulod sa %2 segundo — pindota ang Enter aron mosulay karon]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Nakakonektar na pag-usab]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Nakakonektar na pag-usab — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Nagkonektar…</translation>
         </message>

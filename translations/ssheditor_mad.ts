@@ -2598,6 +2598,26 @@ Bukka' berkas ḍâri bit — bhâkal katon ḍâlem panel aktif.</translation>
             <translation>Bukka' ghâllu sambungan SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sesi ètotop]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Sambungan potos — nyambung polè…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Ta' bisa nyambung polè: %1. Nyoba polè ḍâlem %2 detik — pencèt Enter kaangghuy nyoba samangken]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[La nyambung polè]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[La nyambung polè — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Nyambung…</translation>
         </message>

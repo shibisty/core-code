@@ -2608,6 +2608,26 @@ Daraxtdan fayl oching — u faol bo‘limda paydo bo‘ladi.</translation>
             <translation>Avval SSH ulanishini oching.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Seans yopildi]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Ulanish uzildi — qayta ulanmoqda…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Qayta ulanib bo'lmadi: %1. Keyingi urinish %2 soniyadan keyin — hozir urinish uchun Enter bosing]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Qayta ulandi]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Qayta ulandi — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Ulanmoqda…</translation>
         </message>

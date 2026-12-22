@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>ပထမဦးစွာ SSH ချိတ်ဆက်မှု ဖွင့်ပါ။</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Session ပိတ်ပြီး]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[ချိတ်ဆက်မှု ပြတ်သွားသည် — ပြန်ချိတ်ဆက်နေသည်…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[ပြန်ချိတ်ဆက်၍ မရပါ: %1။ နောက်တစ်ကြိမ် %2 စက္ကန့်အတွင်း — ယခုကြိုးစားရန် Enter နှိပ်ပါ]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[ပြန်ချိတ်ဆက်ပြီး]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[ပြန်ချိတ်ဆက်ပြီး — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>ချိတ်ဆက်နေသည်…</translation>
         </message>

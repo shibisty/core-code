@@ -2598,6 +2598,26 @@ Nyisson meg egy fájlt a fából — az aktív panelen jelenik meg.</translation
             <translation>Előbb nyisson SSH-kapcsolatot.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[A munkamenet lezárult]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[A kapcsolat megszakadt — újracsatlakozás…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Nem sikerült újracsatlakozni: %1. Következő próbálkozás %2 mp múlva — nyomjon Entert a mostani próbához]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Újracsatlakozva]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Újracsatlakozva — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Csatlakozás…</translation>
         </message>

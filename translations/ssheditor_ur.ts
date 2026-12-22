@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>پہلے SSH کنکشن کھولیں۔</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[سیشن بند ہو گیا]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[کنکشن ٹوٹ گیا — دوبارہ جوڑا جا رہا ہے…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[دوبارہ نہیں جوڑا جا سکا: %1۔ اگلی کوشش %2 سیکنڈ میں — ابھی کوشش کے لیے Enter دبائیں]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[دوبارہ جڑ گیا]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[دوبارہ جڑ گیا — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>جڑ رہا ہے…</translation>
         </message>

@@ -2608,6 +2608,26 @@ Magbukas ng file mula sa tree — lalabas ito sa aktibong pane.</translation>
             <translation>Magbukas muna ng SSH na koneksyon.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Isinara ang session]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Naputol ang koneksyon — muling kumokonekta…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Hindi makakonekta muli: %1. Susunod na subok sa loob ng %2 s — pindutin ang Enter para subukan ngayon]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Muling nakakonekta]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Muling nakakonekta — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Kumokonekta…</translation>
         </message>

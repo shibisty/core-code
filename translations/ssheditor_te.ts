@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>ముందుగా SSH కనెక్షన్‌ను తెరవండి.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[సెషన్ మూసివేయబడింది]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[కనెక్షన్ తెగిపోయింది — మళ్లీ కనెక్ట్ అవుతోంది…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[మళ్లీ కనెక్ట్ కాలేదు: %1. తదుపరి ప్రయత్నం %2 సెకన్లలో — ఇప్పుడే ప్రయత్నించడానికి Enter నొక్కండి]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[మళ్లీ కనెక్ట్ అయింది]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[మళ్లీ కనెక్ట్ అయింది — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>కనెక్ట్ అవుతోంది…</translation>
         </message>

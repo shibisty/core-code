@@ -2618,6 +2618,26 @@ Deschideți un fișier din arbore — va apărea în panoul activ.</translation>
             <translation>Deschideți mai întâi o conexiune SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sesiune închisă]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Conexiune pierdută — reconectare…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Reconectarea a eșuat: %1. Următoarea încercare în %2 s — apăsați Enter pentru a încerca acum]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Reconectat]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Reconectat — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Conectare…</translation>
         </message>

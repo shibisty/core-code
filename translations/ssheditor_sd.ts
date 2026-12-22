@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>پهرين SSH ڪنيڪشن کوليو.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[سيشن بند ٿيو]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[ڪنيڪشن ٽٽي ويو — ٻيهر ڳنڍجي رهيو آهي…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[ٻيهر ڳنڍي نه سگهيو: %1. ايندڙ ڪوشش %2 سيڪنڊن ۾ — هاڻي ڪوشش لاءِ Enter دٻايو]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[ٻيهر ڳنڍجي ويو]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[ٻيهر ڳنڍجي ويو — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>ڳنڍجي رهيو آهي…</translation>
         </message>

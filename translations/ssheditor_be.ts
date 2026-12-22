@@ -2618,6 +2618,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>Спачатку адкрыйце SSH-злучэнне.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Сеанс завершаны]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Злучэнне страчана — перападключэнне…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Не ўдалося перападключыцца: %1. Наступная спроба праз %2 с — націсніце Enter, каб паспрабаваць зараз]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Перападключана]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Перападключана — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Падлучэнне…</translation>
         </message>

@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>முதலில் SSH இணைப்பைத் திறக்கவும்.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[அமர்வு மூடப்பட்டது]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[இணைப்பு துண்டிக்கப்பட்டது — மீண்டும் இணைக்கிறது…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[மீண்டும் இணைக்க முடியவில்லை: %1. அடுத்த முயற்சி %2 வி-இல் — இப்போதே முயல Enter அழுத்தவும்]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[மீண்டும் இணைக்கப்பட்டது]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[மீண்டும் இணைக்கப்பட்டது — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>இணைக்கிறது…</translation>
         </message>

@@ -839,7 +839,8 @@ static QString shellQuote(const QString &s)
     return QLatin1Char('\'') + r + QLatin1Char('\'');
 }
 
-static void waitForSocket(int sock, int ms)
+// true — в сокете есть данные (или он закрыт): сервер что-то прислал
+static bool waitForSocket(int sock, int ms)
 {
     fd_set fds;
     FD_ZERO(&fds);
@@ -852,9 +853,9 @@ static void waitForSocket(int sock, int ms)
     tv.tv_sec = 0;
     tv.tv_usec = ms * 1000;
 #ifdef _WIN32
-    select(0, &fds, nullptr, nullptr, &tv);
+    return select(0, &fds, nullptr, nullptr, &tv) > 0;
 #else
-    select(sock + 1, &fds, nullptr, nullptr, &tv);
+    return select(sock + 1, &fds, nullptr, nullptr, &tv) > 0;
 #endif
 }
 
@@ -945,7 +946,7 @@ bool SshManager::exec(const QString &workDir, const QString &program, const QStr
 // Интерактивная оболочка (терминал)
 // ---------------------------------------------------------------------
 
-bool SshManager::shellOpen(int cols, int rows)
+bool SshManager::shellOpen(int cols, int rows, const QString &workDir)
 {
     if (!m_session) {
         m_lastError = QStringLiteral("Not connected");
@@ -957,33 +958,116 @@ bool SshManager::shellOpen(int cols, int rows)
         setSftpError(QStringLiteral("Open shell channel"));
         return false;
     }
+    // Вместо запроса "shell" — команда через /bin/sh (работает и при csh/fish у
+    // пользователя): перейти в папку без видимого «cd … && clear», сообщить PID
+    // (OSC 7770, терминал его не показывает) и заменить себя login-оболочкой
+    // пользователя. exec сохраняет PID — по нему потом узнаём текущую папку.
+    static const QString kScript = QStringLiteral(
+        "cd -- \"$1\" 2>/dev/null; printf '\\033]7770;%s\\007' \"$$\"; exec \"${SHELL:-/bin/sh}\" -l");
+    const QByteArray cmd = (QStringLiteral("exec /bin/sh -c ") + shellQuote(kScript) + QStringLiteral(" sh ")
+                            + shellQuote(workDir)).toUtf8();
     if (libssh2_channel_request_pty_ex(m_shell, "xterm-256color", 14, nullptr, 0, cols, rows, 0, 0) != 0
-        || libssh2_channel_shell(m_shell) != 0) {
+        || libssh2_channel_exec(m_shell, cmd.constData()) != 0) {
         setSftpError(QStringLiteral("Start shell"));
         libssh2_channel_free(m_shell);
         m_shell = nullptr;
         return false;
     }
     libssh2_session_set_blocking(m_session, 0);
+    m_shellRx.start();
     return true;
 }
 
 int SshManager::shellPoll(QByteArray &out, int waitMs)
 {
     if (!m_shell)
-        return -1;
+        return -2;
     char buf[16384];
     const auto n = libssh2_channel_read(m_shell, buf, sizeof buf);
     if (n > 0) {
         out.append(buf, static_cast<int>(n));
+        m_shellRx.restart();
         return 1;
     }
-    if (n < 0 && n != LIBSSH2_ERROR_EAGAIN)
-        return -1;
-    if (libssh2_channel_eof(m_shell))
-        return -1;
-    waitForSocket(m_sock, waitMs);
+    if (n < 0 && n != LIBSSH2_ERROR_EAGAIN) {
+        noteLostConnection();
+        return -2;
+    }
+    if (libssh2_channel_eof(m_shell)) {
+        // Оболочку завершил сигнал (перезапуск sshd, перезагрузка сервера) — это
+        // обрыв, а не «exit» пользователя
+        char *sig = nullptr;
+        size_t sigLen = 0;
+        libssh2_channel_get_exit_signal(m_shell, &sig, &sigLen, nullptr, nullptr, nullptr, nullptr);
+        const bool killed = sig && sigLen > 0;
+        if (sig)
+            libssh2_free(m_session, sig);
+        return killed ? -2 : -1;
+    }
+    if (waitForSocket(m_sock, waitMs))
+        m_shellRx.restart(); // пришёл хотя бы ответ на keepalive — соединение живо
     return 0;
+}
+
+bool SshManager::shellAlive(int deadAfterMs)
+{
+    if (!m_shell || m_lost)
+        return false;
+    // keepalive@openssh.com с want_reply (см. connect): сервер отвечает, и сокет
+    // «оживает». libssh2 сам решает, пора ли отправлять (раз в 15 с).
+    int next = 0;
+    const int rc = libssh2_keepalive_send(m_session, &next);
+    if (rc < 0 && rc != LIBSSH2_ERROR_EAGAIN) {
+        noteLostConnection();
+        return false;
+    }
+    if (m_shellRx.elapsed() >= deadAfterMs) {
+        m_lost = true; // закрывать будем без прощаний с сервером — он не ответит
+        return false;
+    }
+    return true;
+}
+
+QString SshManager::shellQuery(const QString &command, int timeoutMs)
+{
+    // Короткая команда в отдельном канале, пока открыт терминал (сессия неблокирующая).
+    // Данные терминала libssh2 тем временем копит в его канале.
+    if (!m_session || !m_shell)
+        return QString();
+    QElapsedTimer t;
+    t.start();
+    LIBSSH2_CHANNEL *ch = nullptr;
+    while (!(ch = libssh2_channel_open_session(m_session))) {
+        if (libssh2_session_last_errno(m_session) != LIBSSH2_ERROR_EAGAIN || t.elapsed() > timeoutMs)
+            return QString();
+        waitForSocket(m_sock, 20);
+    }
+    const QByteArray cmd = (QStringLiteral("/bin/sh -c ") + shellQuote(command)).toUtf8();
+    int rc;
+    while ((rc = libssh2_channel_exec(ch, cmd.constData())) == LIBSSH2_ERROR_EAGAIN && t.elapsed() < timeoutMs)
+        waitForSocket(m_sock, 20);
+    QByteArray out;
+    if (rc == 0) {
+        char buf[4096];
+        while (t.elapsed() < timeoutMs) {
+            const auto n = libssh2_channel_read(ch, buf, sizeof buf);
+            if (n > 0) {
+                if (out.size() < 65536)
+                    out.append(buf, static_cast<int>(n));
+                continue;
+            }
+            if (n < 0 && n != LIBSSH2_ERROR_EAGAIN)
+                break;
+            if (libssh2_channel_eof(ch))
+                break;
+            waitForSocket(m_sock, 20);
+        }
+    }
+    while (libssh2_channel_close(ch) == LIBSSH2_ERROR_EAGAIN && t.elapsed() < timeoutMs + 2000)
+        waitForSocket(m_sock, 20);
+    while (libssh2_channel_free(ch) == LIBSSH2_ERROR_EAGAIN && t.elapsed() < timeoutMs + 3000)
+        waitForSocket(m_sock, 20);
+    return QString::fromUtf8(out).trimmed();
 }
 
 bool SshManager::shellWrite(const QByteArray &data)
@@ -1000,8 +1084,10 @@ bool SshManager::shellWrite(const QByteArray &data)
             waitForSocket(m_sock, 10);
             continue;
         }
-        if (n < 0)
+        if (n < 0) {
+            noteLostConnection();
             return false;
+        }
         off += n;
         spins = 0;
     }
@@ -1023,7 +1109,7 @@ void SshManager::shellClose()
 {
     if (!m_shell)
         return;
-    if (m_session) {
+    if (m_session && !m_lost) {
         libssh2_session_set_blocking(m_session, 1);
         libssh2_channel_close(m_shell);
     }

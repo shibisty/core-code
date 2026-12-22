@@ -183,7 +183,8 @@ private:
     QString currentRoot() const override { return m_remoteRoot; }
     QString currentDirectory() const override;
     const Theme &currentTheme() const override { return m_currentTheme; }
-    void resetToolConnection();                // подключение сменилось — старое отбросить
+    void resetToolConnection();
+    void restoreToolConnection(); // то же после переподключения к тому же серверу                // подключение сменилось — старое отбросить
     void openTool(const QString &id);
     QList<ToolView *> allTools() const;
     void setBottomVisible(bool on);

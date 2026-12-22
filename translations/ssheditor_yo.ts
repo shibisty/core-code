@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>Kọ́kọ́ ṣí ìsopọ̀ SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Ìpàdé ti dí]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Ìsopọ̀ ti já — ń tún sopọ̀…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Kò ṣeé ṣe láti tún sopọ̀: %1. Ìgbìyànjú tó kàn ní ìṣẹ́jú-àáyá %2 — tẹ Enter láti gbìyànjú báyìí]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[A ti tún sopọ̀]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[A ti tún sopọ̀ — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Ń sopọ̀…</translation>
         </message>

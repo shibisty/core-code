@@ -43,6 +43,9 @@ public:
     virtual void applyZoom(double) {}
     // Подключение сменилось/оборвалось: инструмент должен забыть старый worker.
     virtual void connectionReset() {}
+    // Основное подключение переподключилось к тому же серверу после обрыва.
+    // По умолчанию — как смена подключения; у SSH-терминала своё соединение.
+    virtual void connectionRestored() { connectionReset(); }
 
     bool loadFromBackend(FileBackend *, const QString &, qint64) override { return true; }
 };

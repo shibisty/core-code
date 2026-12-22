@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>ആദ്യം ഒരു SSH കണക്ഷൻ തുറക്കുക.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[സെഷൻ അടച്ചു]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[കണക്ഷൻ നഷ്ടമായി — വീണ്ടും കണക്റ്റ് ചെയ്യുന്നു…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[വീണ്ടും കണക്റ്റ് ചെയ്യാനായില്ല: %1. അടുത്ത ശ്രമം %2 സെക്കൻഡിൽ — ഇപ്പോൾ ശ്രമിക്കാൻ Enter അമർത്തുക]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[വീണ്ടും കണക്റ്റ് ചെയ്തു]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[വീണ്ടും കണക്റ്റ് ചെയ്തു — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>കണക്റ്റ് ചെയ്യുന്നു…</translation>
         </message>

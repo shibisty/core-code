@@ -2608,6 +2608,26 @@ Open een bestand uit de boom — het verschijnt in het actieve paneel.</translat
             <translation>Open eerst een SSH-verbinding.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sessie gesloten]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Verbinding verbroken — opnieuw verbinden…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Opnieuw verbinden mislukt: %1. Volgende poging over %2 s — druk op Enter om het nu te proberen]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Opnieuw verbonden]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Opnieuw verbonden — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Verbinden…</translation>
         </message>

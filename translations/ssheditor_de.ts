@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>Öffnen Sie zuerst eine SSH-Verbindung.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sitzung beendet]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Verbindung verloren — verbinde neu…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Neuverbindung fehlgeschlagen: %1. Nächster Versuch in %2 s — Enter drücken, um es sofort zu versuchen]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Wieder verbunden]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Wieder verbunden — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Verbinde…</translation>
         </message>

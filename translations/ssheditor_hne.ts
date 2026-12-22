@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>पहिली SSH कनेक्शन खोलव।</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[सत्र बंद होइस]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[कनेक्शन टूट गे — फेर ले कनेक्ट हो हावय…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[फेर ले कनेक्ट नइ हो सका: %1. अगला प्रयास %2 सेकंड म — अभी प्रयास करने बर Enter दबाव]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[फेर ले कनेक्ट हो गे]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[फेर ले कनेक्ट हो गे — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>कनेक्ट हो हावय…</translation>
         </message>

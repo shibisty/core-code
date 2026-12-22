@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>Ανοίξτε πρώτα μια σύνδεση SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Η συνεδρία έκλεισε]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Η σύνδεση χάθηκε — επανασύνδεση…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Αδυναμία επανασύνδεσης: %1. Επόμενη προσπάθεια σε %2 δ — πατήστε Enter για δοκιμή τώρα]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Επανασυνδέθηκε]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Επανασυνδέθηκε — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Σύνδεση…</translation>
         </message>

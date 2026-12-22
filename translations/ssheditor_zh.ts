@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>请先打开 SSH 连接。</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[会话已关闭]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[连接已断开 — 正在重新连接…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[无法重新连接：%1。%2 秒后再次尝试 — 按 Enter 立即重试]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[已重新连接]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[已重新连接 — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>连接中…</translation>
         </message>

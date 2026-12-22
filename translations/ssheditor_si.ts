@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>පළමුව SSH සම්බන්ධතාවයක් විවෘත කරන්න.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[සැසිය වසා ඇත]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[සම්බන්ධතාව නැති විය — නැවත සම්බන්ධ වෙමින්…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[නැවත සම්බන්ධ විය නොහැකි විය: %1. ඊළඟ උත්සාහය තත්පර %2 කින් — දැන් උත්සාහ කිරීමට Enter ඔබන්න]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[නැවත සම්බන්ධ විය]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[නැවත සම්බන්ධ විය — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>සම්බන්ධ වෙමින්…</translation>
         </message>

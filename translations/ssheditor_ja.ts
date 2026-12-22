@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>先に SSH 接続を開いてください。</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[セッションを終了しました]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[接続が切れました — 再接続しています…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[再接続できません: %1。%2 秒後に再試行します — 今すぐ試すには Enter を押してください]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[再接続しました]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[再接続しました — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>接続中…</translation>
         </message>

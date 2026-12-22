@@ -2608,6 +2608,26 @@ Abra um arquivo da árvore — ele aparece no painel ativo.</translation>
             <translation>Abra uma conexão SSH primeiro.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sessão encerrada]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Conexão perdida — reconectando…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Não foi possível reconectar: %1. Próxima tentativa em %2 s — pressione Enter para tentar agora]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Reconectado]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Reconectado — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Conectando…</translation>
         </message>

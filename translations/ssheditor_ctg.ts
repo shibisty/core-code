@@ -140,11 +140,11 @@
         </message>
         <message>
             <source>Too many steps in a row, stopped. Write “continue” if needed.</source>
-            <translation>পরপর অনেক বেশি ধাপ, থামানো হয়েের। দরকার অইলে “চালিয়ে যাও” লিখন।</translation>
+            <translation>পরপর অনেক বেশি ধাপ, থামানো অইয়ে। দরকার অইলে “চালিয়ে যাও” লিখন।</translation>
         </message>
         <message>
             <source>The answer was cut off at the length limit (AI settings).</source>
-            <translation>উত্তরটি দৈর্ঘ্যের সীমায় কেটে গেের (AI সেটিংস)।</translation>
+            <translation>উত্তরটি দৈর্ঘ্যের সীমায় কেটে গে (AI সেটিংস)।</translation>
         </message>
         <message>
             <source>waiting for your permission</source>
@@ -160,7 +160,7 @@
         </message>
         <message>
             <source>Ask about your code: “explain this function”, “find where the config is loaded”, “what changed in the last commit?”, “add error handling to the open file”. The assistant sees the open files, the selection and the current connection.</source>
-            <translation>অনর কোড নিয়ে জিজ্ঞাসা গরন: “এই ফাংশনটি ব্যাখ্যা করো”, “কনফিগ কোথায় লোড অয় খুঁজে দাও”, “শেষ commit-এ কী বদলেের?”, “খোলা ফাইলে এরর হ্যান্ডলিং যোগ করো”। সহকারী খোলা ফাইল, নির্বাচন আর বর্তমান সংযোগ দেখতে পায়।</translation>
+            <translation>অনর কোড নিয়ে জিজ্ঞাসা গরন: “এই ফাংশনটি ব্যাখ্যা করো”, “কনফিগ কোথায় লোড অয় খুঁজে দাও”, “শেষ commit-এ কী বদলে?”, “খোলা ফাইলে এরর হ্যান্ডলিং যোগ করো”। সহকারী খোলা ফাইল, নির্বাচন আর বর্তমান সংযোগ দেখতে পায়।</translation>
         </message>
         <message>
             <source>First set an API key in the &lt;a href="corecode://settings"&gt;AI settings&lt;/a&gt;.</source>
@@ -343,7 +343,7 @@
         </message>
         <message>
             <source>Cannot start the MCP server: %1</source>
-            <translation>MCP সার্ভার চালু গরা যাচ্ের ন: %1</translation>
+            <translation>MCP সার্ভার চালু গরা যার ন: %1</translation>
         </message>
         <message>
             <source>Get a key in the Anthropic Console (API Keys). “Load list” shows every model available to you.</source>
@@ -355,7 +355,7 @@
         </message>
         <message>
             <source>Loading the list of models…</source>
-            <translation>মডেলের তালিকা লোড হচ্ের…</translation>
+            <translation>মডেলের তালিকা লোড অর…</translation>
         </message>
         <message>
             <source>Could not get the list: %1</source>
@@ -430,11 +430,11 @@
         </message>
         <message>
             <source>Editing file</source>
-            <translation>ফাইল সম্পাদনা করের</translation>
+            <translation>ফাইল সম্পাদনা গরের</translation>
         </message>
         <message>
             <source>Creating folder</source>
-            <translation>ফোল্ডার তৈরি করের</translation>
+            <translation>ফোল্ডার তৈরি গরের</translation>
         </message>
         <message>
             <source>Deleting</source>
@@ -442,7 +442,7 @@
         </message>
         <message>
             <source>Running command</source>
-            <translation>কমান্ড চালাচ্ের</translation>
+            <translation>কমান্ড চালার</translation>
         </message>
     </context>
     <context>
@@ -461,7 +461,7 @@
         </message>
         <message>
             <source>Cannot connect to %1:%2: %3</source>
-            <translation>%1:%2-এ সংযোগ গরা যাচ্ের ন: %3</translation>
+            <translation>%1:%2-এ সংযোগ গরা যার ন: %3</translation>
         </message>
         <message>
             <source>The FTP server sent no greeting: %1</source>
@@ -477,7 +477,7 @@
         </message>
         <message>
             <source>Cannot switch to binary mode: %1</source>
-            <translation>বাইনারি মোডে যাওয়া যাচ্ের ন: %1</translation>
+            <translation>বাইনারি মোডে যাওয়া যার ন: %1</translation>
         </message>
         <message>
             <source>PASV failed: %1</source>
@@ -485,11 +485,11 @@
         </message>
         <message>
             <source>Cannot parse the PASV reply: %1</source>
-            <translation>PASV উত্তর পড়া যাচ্ের ন: %1</translation>
+            <translation>PASV উত্তর পড়া যার ন: %1</translation>
         </message>
         <message>
             <source>Cannot open the data connection %1:%2</source>
-            <translation>ডেটা সংযোগ %1:%2 খোলা যাচ্ের ন</translation>
+            <translation>ডেটা সংযোগ %1:%2 খোলা যার ন</translation>
         </message>
         <message>
             <source>LIST failed: %1</source>
@@ -501,11 +501,11 @@
         </message>
         <message>
             <source>Cannot create local file %1</source>
-            <translation>স্থানীয় ফাইল %1 তৈরি গরা যাচ্ের ন</translation>
+            <translation>স্থানীয় ফাইল %1 তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>Cannot write to the local disk</source>
-            <translation>স্থানীয় ডিস্কে লেখা যাচ্ের ন</translation>
+            <translation>স্থানীয় ডিস্কে লেখা যার ন</translation>
         </message>
         <message>
             <source>Cancelled by the user</source>
@@ -513,7 +513,7 @@
         </message>
         <message>
             <source>Cannot open local file %1</source>
-            <translation>স্থানীয় ফাইল %1 খোলা যাচ্ের ন</translation>
+            <translation>স্থানীয় ফাইল %1 খোলা যার ন</translation>
         </message>
         <message>
             <source>STOR failed: %1</source>
@@ -525,47 +525,47 @@
         </message>
         <message>
             <source>Cannot create file: %1</source>
-            <translation>ফাইল তৈরি গরা যাচ্ের ন: %1</translation>
+            <translation>ফাইল তৈরি গরা যার ন: %1</translation>
         </message>
         <message>
             <source>Cannot delete file: %1</source>
-            <translation>ফাইল মোছা যাচ্ের ন: %1</translation>
+            <translation>ফাইল মোছা যার ন: %1</translation>
         </message>
         <message>
             <source>Cannot create folder: %1</source>
-            <translation>ফোল্ডার তৈরি গরা যাচ্ের ন: %1</translation>
+            <translation>ফোল্ডার তৈরি গরা যার ন: %1</translation>
         </message>
         <message>
             <source>Cannot delete folder: %1</source>
-            <translation>ফোল্ডার মোছা যাচ্ের ন: %1</translation>
+            <translation>ফোল্ডার মোছা যার ন: %1</translation>
         </message>
         <message>
             <source>Cannot read the numbers of the .ppk key</source>
-            <translation>.ppk কীর সংখ্যাগুলো পড়া যাচ্ের ন</translation>
+            <translation>.ppk কীর সংখ্যাগুলো পড়া যার ন</translation>
         </message>
         <message>
             <source>Cannot write the converted key to a temporary file</source>
-            <translation>রূপান্তরিত কী অস্থায়ী ফাইলে লেখা যাচ্ের ন</translation>
+            <translation>রূপান্তরিত কী অস্থায়ী ফাইলে লেখা যার ন</translation>
         </message>
         <message>
             <source>The key is in .ppk format, puttygen.exe was not found and the built-in conversion failed (the key is encrypted or not RSA). Install PuTTY or export the key to OpenSSH format with PuTTYgen.</source>
-            <translation>কীটি .ppk ফরম্যাটে, puttygen.exe পাওয়া যায়নি আর বিল্ট-ইন রূপান্তর ব্যর্থ হয়েের (কীটি এনক্রিপ্টেড বা RSA নয়)। PuTTY ইনস্টল গরন বা PuTTYgen দি কীটি OpenSSH ফরম্যাটে এক্সপোর্ট গরন।</translation>
+            <translation>কীটি .ppk ফরম্যাটে, puttygen.exe পাওয়া যায়নি আর বিল্ট-ইন রূপান্তর ব্যর্থ অইয়ে (কীটি এনক্রিপ্টেড বা RSA নয়)। PuTTY ইনস্টল গরন বা PuTTYgen দি কীটি OpenSSH ফরম্যাটে এক্সপোর্ট গরন।</translation>
         </message>
         <message>
             <source>puttygen does not respond (timed out converting the .ppk key).</source>
-            <translation>puttygen সাড়া দিচ্ের ন (.ppk কী রূপান্তরে সময় শেষ)।</translation>
+            <translation>puttygen সাড়া দির ন (.ppk কী রূপান্তরে সময় শেষ)।</translation>
         </message>
         <message>
             <source>Cannot convert the .ppk key: </source>
-            <translation>.ppk কী রূপান্তর গরা যাচ্ের ন:</translation>
+            <translation>.ppk কী রূপান্তর গরা যার ন:</translation>
         </message>
         <message>
             <source>Cannot resolve host %1</source>
-            <translation>হোস্ট %1 খুঁজে পাওয়া যাচ্ের ন</translation>
+            <translation>হোস্ট %1 খুঁজে পাওয়া যার ন</translation>
         </message>
         <message>
             <source>Cannot create an SSH session</source>
-            <translation>SSH সেশন তৈরি গরা যাচ্ের ন</translation>
+            <translation>SSH সেশন তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>Authentication failed</source>
@@ -573,7 +573,7 @@
         </message>
         <message>
             <source>Cannot start SFTP</source>
-            <translation>SFTP চালু গরা যাচ্ের ন</translation>
+            <translation>SFTP চালু গরা যার ন</translation>
         </message>
         <message>
             <source>No active SFTP connection</source>
@@ -581,15 +581,15 @@
         </message>
         <message>
             <source>Cannot open folder %1</source>
-            <translation>ফোল্ডার %1 খোলা যাচ্ের ন</translation>
+            <translation>ফোল্ডার %1 খোলা যার ন</translation>
         </message>
         <message>
             <source>Cannot open file %1</source>
-            <translation>ফাইল %1 খোলা যাচ্ের ন</translation>
+            <translation>ফাইল %1 খোলা যার ন</translation>
         </message>
         <message>
             <source>Cannot write to the local disk (out of space?)</source>
-            <translation>স্থানীয় ডিস্কে লেখা যাচ্ের ন (জায়গা শেষ?)</translation>
+            <translation>স্থানীয় ডিস্কে লেখা যার ন (জায়গা শেষ?)</translation>
         </message>
         <message>
             <source>SFTP read error</source>
@@ -597,7 +597,7 @@
         </message>
         <message>
             <source>Cannot create file on the server %1</source>
-            <translation>সার্ভারে ফাইল %1 তৈরি গরা যাচ্ের ন</translation>
+            <translation>সার্ভারে ফাইল %1 তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>SFTP write error</source>
@@ -605,19 +605,19 @@
         </message>
         <message>
             <source>Cannot create file %1</source>
-            <translation>ফাইল %1 তৈরি গরা যাচ্ের ন</translation>
+            <translation>ফাইল %1 তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>Cannot delete file %1</source>
-            <translation>ফাইল %1 মোছা যাচ্ের ন</translation>
+            <translation>ফাইল %1 মোছা যার ন</translation>
         </message>
         <message>
             <source>Cannot create folder %1</source>
-            <translation>ফোল্ডার %1 তৈরি গরা যাচ্ের ন</translation>
+            <translation>ফোল্ডার %1 তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>Cannot delete folder %1</source>
-            <translation>ফোল্ডার %1 মোছা যাচ্ের ন</translation>
+            <translation>ফোল্ডার %1 মোছা যার ন</translation>
         </message>
     </context>
     <context>
@@ -632,47 +632,47 @@
         </message>
         <message>
             <source>Cancelled</source>
-            <translation>বাতিল হয়েের</translation>
+            <translation>বাতিল অইয়ে</translation>
         </message>
         <message>
             <source>Disconnecting…</source>
-            <translation>সংযোগ বিচ্ছিন্ন হচ্ের…</translation>
+            <translation>সংযোগ বিচ্ছিন্ন অর…</translation>
         </message>
         <message>
             <source>Reading folder %1…</source>
-            <translation>ফোল্ডার %1 পড়া হচ্ের…</translation>
+            <translation>ফোল্ডার %1 পড়া অর…</translation>
         </message>
         <message>
             <source>Downloading %1…</source>
-            <translation>%1 ডাউনলোড হচ্ের…</translation>
+            <translation>%1 ডাউনলোড অর…</translation>
         </message>
         <message>
             <source>Uploading %1…</source>
-            <translation>%1 আপলোড হচ্ের…</translation>
+            <translation>%1 আপলোড অর…</translation>
         </message>
         <message>
             <source>Creating %1…</source>
-            <translation>%1 তৈরি হচ্ের…</translation>
+            <translation>%1 তৈরি অর…</translation>
         </message>
         <message>
             <source>Deleting %1…</source>
-            <translation>%1 মোছা হচ্ের…</translation>
+            <translation>%1 মোছা অর…</translation>
         </message>
         <message>
             <source>Creating folder %1…</source>
-            <translation>ফোল্ডার %1 তৈরি হচ্ের…</translation>
+            <translation>ফোল্ডার %1 তৈরি অর…</translation>
         </message>
         <message>
             <source>Deleting folder %1…</source>
-            <translation>ফোল্ডার %1 মোছা হচ্ের…</translation>
+            <translation>ফোল্ডার %1 মোছা অর…</translation>
         </message>
         <message>
             <source>Renaming %1…</source>
-            <translation>%1-এর নাম বদলানো হচ্ের…</translation>
+            <translation>%1-এর নাম বদলানো অর…</translation>
         </message>
         <message>
             <source>Checking %1…</source>
-            <translation>%1 যাচাই হচ্ের…</translation>
+            <translation>%1 যাচাই অর…</translation>
         </message>
     </context>
     <context>
@@ -695,7 +695,7 @@
         </message>
         <message>
             <source>[output truncated]</source>
-            <translation>[আউটপুট ছোট গরা হয়েের]</translation>
+            <translation>[আউটপুট ছোট গরা অইয়ে]</translation>
         </message>
         <message>
             <source>[exit code %1]</source>
@@ -706,15 +706,15 @@
         <name>Connect</name>
         <message>
             <source>Connecting to %1:%2…</source>
-            <translation>%1:%2-এ সংযোগ হচ্ের…</translation>
+            <translation>%1:%2-এ সংযোগ অর…</translation>
         </message>
         <message>
             <source>Signing in as %1…</source>
-            <translation>%1 হিসেবে সাইন ইন হচ্ের…</translation>
+            <translation>%1 হিসেবে সাইন ইন অর…</translation>
         </message>
         <message>
             <source>Looking up %1…</source>
-            <translation>%1 খোঁজা হচ্ের…</translation>
+            <translation>%1 খোঁজা অর…</translation>
         </message>
         <message>
             <source>SSH handshake…</source>
@@ -722,7 +722,7 @@
         </message>
         <message>
             <source>Signing in as %1 with a key…</source>
-            <translation>%1 হিসেবে কী দি সাইন ইন হচ্ের…</translation>
+            <translation>%1 হিসেবে কী দি সাইন ইন অর…</translation>
         </message>
         <message>
             <source>Opening SFTP…</source>
@@ -733,7 +733,7 @@
         <name>ConnectTask</name>
         <message>
             <source>Starting…</source>
-            <translation>শুরু হচ্ের…</translation>
+            <translation>শুরু অর…</translation>
         </message>
     </context>
     <context>
@@ -779,7 +779,7 @@
         </message>
         <message>
             <source>Connecting to “%1”…</source>
-            <translation>“%1”-এ সংযোগ হচ্ের…</translation>
+            <translation>“%1”-এ সংযোগ অর…</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -791,18 +791,18 @@
         </message>
         <message>
             <source>Cannot connect to “%1”: %2</source>
-            <translation>“%1”-এ সংযোগ গরা যাচ্ের ন: %2</translation>
+            <translation>“%1”-এ সংযোগ গরা যার ন: %2</translation>
         </message>
         <message>
             <source>Connecting was cancelled.</source>
-            <translation>সংযোগ বাতিল গরা হয়েের।</translation>
+            <translation>সংযোগ বাতিল গরা অইয়ে।</translation>
         </message>
     </context>
     <context>
         <name>Connections</name>
         <message>
             <source>Cannot open file %1</source>
-            <translation>ফাইল %1 খোলা যাচ্ের ন</translation>
+            <translation>ফাইল %1 খোলা যার ন</translation>
         </message>
         <message>
             <source>XML error: %1 (line %2)</source>
@@ -822,7 +822,7 @@
         </message>
         <message>
             <source>Cannot create file %1</source>
-            <translation>ফাইল %1 তৈরি গরা যাচ্ের ন</translation>
+            <translation>ফাইল %1 তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>There are no connections to export (Local Folder profiles are not exported to FileZilla).</source>
@@ -937,7 +937,7 @@
         </message>
         <message>
             <source>Replaced: %1</source>
-            <translation>বদলানো হয়েের: %1</translation>
+            <translation>বদলানো অইয়ে: %1</translation>
         </message>
     </context>
     <context>
@@ -968,7 +968,7 @@
         </message>
         <message>
             <source>Searching…</source>
-            <translation>খোঁজা হচ্ের…</translation>
+            <translation>খোঁজা অর…</translation>
         </message>
         <message>
             <source>No matches.</source>
@@ -980,14 +980,14 @@
         </message>
         <message>
             <source> (first %1 shown; narrow the search)</source>
-            <translation> (প্রথম %1টি দেখানো হয়েের; খোঁজা সংকুচিত গরন)</translation>
+            <translation> (প্রথম %1টি দেখানো অইয়ে; খোঁজা সংকুচিত গরন)</translation>
         </message>
     </context>
     <context>
         <name>GitChangesView</name>
         <message>
             <source>Fetching…</source>
-            <translation>Fetch হচ্ের…</translation>
+            <translation>Fetch অর…</translation>
         </message>
         <message>
             <source>Pull</source>
@@ -1075,7 +1075,7 @@
         </message>
         <message>
             <source>Branch %1 tracking %2: %3 to push, %4 to pull. Click to switch or create a branch.</source>
-            <translation>ব্রাঞ্চ %1, %2 ট্র্যাক করের: পাঠানোর লাই %3টি, আনার লাই %4টি। ব্রাঞ্চ বদলাতে বা তৈরি গরিবার লাই ক্লিক গরন।</translation>
+            <translation>ব্রাঞ্চ %1, %2 ট্র্যাক গরের: পাঠানোর লাই %3টি, আনার লাই %4টি। ব্রাঞ্চ বদলাতে বা তৈরি গরিবার লাই ক্লিক গরন।</translation>
         </message>
         <message>
             <source>Push %1</source>
@@ -1091,11 +1091,11 @@
         </message>
         <message>
             <source>Staging…</source>
-            <translation>Stage হচ্ের…</translation>
+            <translation>Stage অর…</translation>
         </message>
         <message>
             <source>Unstaging…</source>
-            <translation>Unstage হচ্ের…</translation>
+            <translation>Unstage অর…</translation>
         </message>
         <message>
             <source>Discard changes in “%1”?</source>
@@ -1121,11 +1121,11 @@
         </message>
         <message>
             <source>Discarding…</source>
-            <translation>বাদ দেওয়া হচ্ের…</translation>
+            <translation>বাদ দেওয়া অর…</translation>
         </message>
         <message>
             <source>Committing…</source>
-            <translation>Commit হচ্ের…</translation>
+            <translation>Commit অর…</translation>
         </message>
         <message>
             <source>Nothing to commit.</source>
@@ -1147,7 +1147,7 @@
         </message>
         <message>
             <source>Switching to %1…</source>
-            <translation>%1-এ যাওয়া হচ্ের…</translation>
+            <translation>%1-এ যাওয়া অর…</translation>
         </message>
         <message>
             <source>New Branch</source>
@@ -1159,15 +1159,15 @@
         </message>
         <message>
             <source>Creating %1…</source>
-            <translation>%1 তৈরি হচ্ের…</translation>
+            <translation>%1 তৈরি অর…</translation>
         </message>
         <message>
             <source>Done.</source>
-            <translation>হয়ে গেের।</translation>
+            <translation>হয়ে গে।</translation>
         </message>
         <message>
             <source>Pulling…</source>
-            <translation>Pull হচ্ের…</translation>
+            <translation>Pull অর…</translation>
         </message>
         <message>
             <source>Your branch and the remote both have new commits.
@@ -1187,7 +1187,7 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         </message>
         <message>
             <source>Pull cancelled: the branches have diverged.</source>
-            <translation>Pull বাতিল: ব্রাঞ্চগুলো আলাদা হয়ে গেের।</translation>
+            <translation>Pull বাতিল: ব্রাঞ্চগুলো আলাদা হয়ে গে।</translation>
         </message>
         <message>
             <source>Pulled.</source>
@@ -1195,7 +1195,7 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         </message>
         <message>
             <source>Pushing…</source>
-            <translation>Push হচ্ের…</translation>
+            <translation>Push অর…</translation>
         </message>
         <message>
             <source>Branch “%1” is not on the remote yet. Push it to origin and track it?</source>
@@ -1285,11 +1285,11 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         </message>
         <message>
             <source>Connection changed — the history reloads when this tab is shown.</source>
-            <translation>সংযোগ বদলেের — এই ট্যাব দেখানো অইলে ইতিহাস আবার লোড অইবো।</translation>
+            <translation>সংযোগ বদলে — এই ট্যাব দেখানো অইলে ইতিহাস আবার লোড অইবো।</translation>
         </message>
         <message>
             <source>Looking for repository…</source>
-            <translation>রিপোজিটরি খোঁজা হচ্ের…</translation>
+            <translation>রিপোজিটরি খোঁজা অর…</translation>
         </message>
         <message>
             <source>%1 — %2</source>
@@ -1606,7 +1606,7 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         </message>
         <message>
             <source>The connection to “%1” was lost. Reconnecting…</source>
-            <translation>“%1”-এর লগে সংযোগ বিচ্ছিন্ন হয়েের। আবার সংযোগ হচ্ের…</translation>
+            <translation>“%1”-এর লগে সংযোগ বিচ্ছিন্ন অইয়ে। আবার সংযোগ অর…</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -1614,7 +1614,7 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         </message>
         <message>
             <source>Reconnecting</source>
-            <translation>আবার সংযোগ হচ্ের</translation>
+            <translation>আবার সংযোগ অর</translation>
         </message>
         <message>
             <source>Reconnect Failed</source>
@@ -1623,20 +1623,20 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         <message>
             <source>Cannot reconnect to “%1”:
 %2</source>
-            <translation>“%1”-এ আবার সংযোগ গরা যাচ্ের ন:
+            <translation>“%1”-এ আবার সংযোগ গরা যার ন:
 %2</translation>
         </message>
         <message>
             <source>Reconnecting to %1 (attempt %2 of %3)</source>
-            <translation>%1-এ আবার সংযোগ হচ্ের (%3টির মধ্যে %2 নম্বর চেষ্টা)</translation>
+            <translation>%1-এ আবার সংযোগ অর (%3টির মধ্যে %2 নম্বর চেষ্টা)</translation>
         </message>
         <message>
             <source>Connecting to %1</source>
-            <translation>%1-এ সংযোগ হচ্ের</translation>
+            <translation>%1-এ সংযোগ অর</translation>
         </message>
         <message>
             <source>Starting…</source>
-            <translation>শুরু হচ্ের…</translation>
+            <translation>শুরু অর…</translation>
         </message>
         <message>
             <source>Reconnected to %1</source>
@@ -1648,7 +1648,7 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         </message>
         <message>
             <source>cancelled</source>
-            <translation>বাতিল হয়েের</translation>
+            <translation>বাতিল অইয়ে</translation>
         </message>
         <message>
             <source>Connection to %1 lost</source>
@@ -1805,7 +1805,7 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
         <message numerus="yes">
             <source>Imported %n connection(s) from FileZilla.</source>
             <translation>
-                <numerusform>FileZilla তুন %nটি সংযোগ ইমপোর্ট হয়েের।</numerusform>
+                <numerusform>FileZilla তুন %nটি সংযোগ ইমপোর্ট অইয়ে।</numerusform>
             </translation>
         </message>
         <message>
@@ -1817,7 +1817,7 @@ Merge একটি merge commit তৈরি গরে; Rebase অনর commit 
 
 Note: PuTTY does not store passwords in the registry — you'll need to enter a password (or point to a key) the first time you connect.</source>
             <translation>
-                <numerusform>PuTTY তুন %nটি সংযোগ ইমপোর্ট হয়েের।
+                <numerusform>PuTTY তুন %nটি সংযোগ ইমপোর্ট অইয়ে।
 
 দ্রষ্টব্য: PuTTY রেজিস্ট্রিতে পাসওয়ার্ড রাখে ন — প্রথমবার সংযোগের সময় পাসওয়ার্ড দিতে (বা কী দেখাতে) অইবো।</numerusform>
             </translation>
@@ -1841,7 +1841,7 @@ Note: PuTTY does not store passwords in the registry — you'll need to enter a 
         <message>
             <source>Connections exported to:
 %1</source>
-            <translation>সংযোগ এক্সপোর্ট হয়েের এখানে:
+            <translation>সংযোগ এক্সপোর্ট অইয়ে এখানে:
 %1</translation>
         </message>
         <message>
@@ -1852,7 +1852,7 @@ Note: PuTTY does not store passwords in the registry — you'll need to enter a 
             <source>SSH connections exported to PuTTY's session list.
 
 Note: passwords are not exported — PuTTY does not store them for security reasons.</source>
-            <translation>SSH সংযোগ PuTTY-র সেশন তালিকায় এক্সপোর্ট হয়েের।
+            <translation>SSH সংযোগ PuTTY-র সেশন তালিকায় এক্সপোর্ট অইয়ে।
 
 দ্রষ্টব্য: পাসওয়ার্ড এক্সপোর্ট অয় ন — নিরাপত্তার কারণে PuTTY সেগুলো রাখে ন।</translation>
         </message>
@@ -2042,11 +2042,11 @@ Replace?</source>
         </message>
         <message>
             <source>Uploading…</source>
-            <translation>আপলোড হচ্ের…</translation>
+            <translation>আপলোড অর…</translation>
         </message>
         <message>
             <source>Uploading %1 (%2 of %3)</source>
-            <translation>%1 আপলোড হচ্ের (%3টির মধ্যে %2)</translation>
+            <translation>%1 আপলোড অর (%3টির মধ্যে %2)</translation>
         </message>
         <message>
             <source>Not uploaded:
@@ -2057,7 +2057,7 @@ Replace?</source>
         <message numerus="yes">
             <source>Uploaded %n file(s) to %1</source>
             <translation>
-                <numerusform>%nটি ফাইল %1-এ আপলোড হয়েের</numerusform>
+                <numerusform>%nটি ফাইল %1-এ আপলোড অইয়ে</numerusform>
             </translation>
         </message>
         <message>
@@ -2070,11 +2070,11 @@ Replace?</source>
         </message>
         <message>
             <source>Downloading…</source>
-            <translation>ডাউনলোড হচ্ের…</translation>
+            <translation>ডাউনলোড অর…</translation>
         </message>
         <message>
             <source>Downloading %1 (%2 of %3)</source>
-            <translation>%1 ডাউনলোড হচ্ের (%3টির মধ্যে %2)</translation>
+            <translation>%1 ডাউনলোড অর (%3টির মধ্যে %2)</translation>
         </message>
         <message>
             <source>Not downloaded:
@@ -2084,7 +2084,7 @@ Replace?</source>
         </message>
         <message>
             <source>Downloaded to %1</source>
-            <translation>%1-এ ডাউনলোড হয়েের</translation>
+            <translation>%1-এ ডাউনলোড অইয়ে</translation>
         </message>
         <message>
             <source>Not saved:
@@ -2110,16 +2110,16 @@ Save them before closing?</source>
         </message>
         <message>
             <source>Connecting to “%1”…</source>
-            <translation>“%1”-এ সংযোগ হচ্ের…</translation>
+            <translation>“%1”-এ সংযোগ অর…</translation>
         </message>
         <message>
             <source>Restoring Session</source>
-            <translation>সেশন ফিরিয়ে আনা হচ্ের</translation>
+            <translation>সেশন ফিরিয়ে আনা অর</translation>
         </message>
         <message>
             <source>Cannot connect to “%1”:
 %2</source>
-            <translation>“%1”-এ সংযোগ গরা যাচ্ের ন:
+            <translation>“%1”-এ সংযোগ গরা যার ন:
 %2</translation>
         </message>
         <message>
@@ -2136,7 +2136,7 @@ Save them before closing?</source>
         </message>
         <message>
             <source>“%1” changed on the server — reloaded</source>
-            <translation>“%1” সার্ভারে বদলেের — আবার লোড হয়েের</translation>
+            <translation>“%1” সার্ভারে বদলে — আবার লোড অইয়ে</translation>
         </message>
         <message>
             <source>Compare</source>
@@ -2156,13 +2156,13 @@ Save them before closing?</source>
         </message>
         <message>
             <source>File Changed on Server</source>
-            <translation>সার্ভারে ফাইল বদলেের</translation>
+            <translation>সার্ভারে ফাইল বদলে</translation>
         </message>
         <message>
             <source>“%1” was changed on the server after you opened it.
 
 Saving will replace those changes with your version.</source>
-            <translation>অনে খোলার পরে “%1” সার্ভারে বদলানো হয়েের।
+            <translation>অনে খোলার পরে “%1” সার্ভারে বদলানো অইয়ে।
 
 সংরক্ষণ করলে সেই পরিবর্তনগুলো অনর সংস্করণ দি বদলে যাইবো।</translation>
         </message>
@@ -2194,11 +2194,11 @@ Saving will replace those changes with your version.</source>
         </message>
         <message>
             <source>Cannot start "%1": %2</source>
-            <translation>"%1" চালু গরা যাচ্ের ন: %2</translation>
+            <translation>"%1" চালু গরা যার ন: %2</translation>
         </message>
         <message>
             <source>The server exited (code %1).</source>
-            <translation>সার্ভার বন্ধ হয়ে গেের (কোড %1)।</translation>
+            <translation>সার্ভার বন্ধ হয়ে গে (কোড %1)।</translation>
         </message>
         <message>
             <source>Initialization failed: %1</source>
@@ -2206,7 +2206,7 @@ Saving will replace those changes with your version.</source>
         </message>
         <message>
             <source>Cannot list tools: %1</source>
-            <translation>টুলের তালিকা পাওয়া যাচ্ের ন: %1</translation>
+            <translation>টুলের তালিকা পাওয়া যার ন: %1</translation>
         </message>
         <message>
             <source>MCP server "%1" is not connected: %2</source>
@@ -2214,7 +2214,7 @@ Saving will replace those changes with your version.</source>
         </message>
         <message>
             <source>starting</source>
-            <translation>শুরু হচ্ের</translation>
+            <translation>শুরু অর</translation>
         </message>
         <message>
             <source>%1: no answer from the server (timeout)</source>
@@ -2225,7 +2225,7 @@ Saving will replace those changes with your version.</source>
         <name>McpManager</name>
         <message>
             <source>MCP tool %1 is not available (server disconnected?)</source>
-            <translation>MCP টুল %1 পাওয়া যাচ্ের ন (সার্ভার বিচ্ছিন্ন?)</translation>
+            <translation>MCP টুল %1 পাওয়া যার ন (সার্ভার বিচ্ছিন্ন?)</translation>
         </message>
         <message>
             <source>MCP server not found</source>
@@ -2374,7 +2374,7 @@ Saving will replace those changes with your version.</source>
         </message>
         <message>
             <source>connecting…</source>
-            <translation>সংযোগ হচ্ের…</translation>
+            <translation>সংযোগ অর…</translation>
         </message>
         <message>
             <source>⚠ error</source>
@@ -2426,7 +2426,7 @@ Saving will replace those changes with your version.</source>
         </message>
         <message>
             <source>Added: %1. Skipped (already in the list): %2.</source>
-            <translation>যোগ হয়েের: %1। বাদ দেওয়া হয়েের (আগেই তালিকায়): %2।</translation>
+            <translation>যোগ অইয়ে: %1। বাদ দেওয়া অইয়ে (আগেই তালিকায়): %2।</translation>
         </message>
     </context>
     <context>
@@ -2556,27 +2556,27 @@ Open a file from the tree — it appears in the active pane.</source>
         </message>
         <message>
             <source>Cannot create the terminal pipes</source>
-            <translation>টার্মিনালের পাইপ তৈরি গরা যাচ্ের ন</translation>
+            <translation>টার্মিনালের পাইপ তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>Cannot create a pseudo console</source>
-            <translation>সিউডো কনসোল তৈরি গরা যাচ্ের ন</translation>
+            <translation>সিউডো কনসোল তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>Cannot start %1 (code %2)</source>
-            <translation>%1 চালু গরা যাচ্ের ন (কোড %2)</translation>
+            <translation>%1 চালু গরা যার ন (কোড %2)</translation>
         </message>
         <message>
             <source>Cannot create the pipes for the administrator terminal</source>
-            <translation>অ্যাডমিনিস্ট্রেটর টার্মিনালের পাইপ তৈরি গরা যাচ্ের ন</translation>
+            <translation>অ্যাডমিনিস্ট্রেটর টার্মিনালের পাইপ তৈরি গরা যার ন</translation>
         </message>
         <message>
             <source>Running as administrator was cancelled</source>
-            <translation>অ্যাডমিনিস্ট্রেটর হিসেবে চালানো বাতিল হয়েের</translation>
+            <translation>অ্যাডমিনিস্ট্রেটর হিসেবে চালানো বাতিল অইয়ে</translation>
         </message>
         <message>
             <source>Cannot start the terminal as administrator</source>
-            <translation>টার্মিনাল অ্যাডমিনিস্ট্রেটর হিসেবে চালু গরা যাচ্ের ন</translation>
+            <translation>টার্মিনাল অ্যাডমিনিস্ট্রেটর হিসেবে চালু গরা যার ন</translation>
         </message>
         <message>
             <source>Running as administrator is only available on Windows</source>
@@ -2584,33 +2584,53 @@ Open a file from the tree — it appears in the active pane.</source>
         </message>
         <message>
             <source>Cannot create a pseudo terminal</source>
-            <translation>সিউডো টার্মিনাল তৈরি গরা যাচ্ের ন</translation>
+            <translation>সিউডো টার্মিনাল তৈরি গরা যার ন</translation>
         </message>
     </context>
     <context>
         <name>TerminalView</name>
         <message>
             <source>[Process exited with code %1]</source>
-            <translation>[প্রসেস কোড %1 দি শেষ হয়েের]</translation>
+            <translation>[প্রসেস কোড %1 দি শেষ অইয়ে]</translation>
         </message>
         <message>
             <source>Open an SSH connection first.</source>
             <translation>প্রথমে একটি SSH সংযোগ খুলন।</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[সেশন বন্ধ অইয়ে]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[সংযোগ বিচ্ছিন্ন — আবার সংযোগ গরা অর…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[আবার সংযোগ গরা যায়নি: %1। পরের চেষ্টা %2 সেকেন্ডে — এখনই চেষ্টা গরিবার লাই Enter চাপন]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[আবার সংযুক্ত]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[আবার সংযুক্ত — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
-            <translation>সংযোগ হচ্ের…</translation>
+            <translation>সংযোগ অর…</translation>
         </message>
         <message>
             <source>[Connection changed — session closed]</source>
-            <translation>[সংযোগ বদলেের — সেশন বন্ধ]</translation>
+            <translation>[সংযোগ বদলে — সেশন বন্ধ]</translation>
         </message>
     </context>
     <context>
         <name>TextEditorView</name>
         <message>
             <source>Downloading %1...</source>
-            <translation>%1 ডাউনলোড হচ্ের...</translation>
+            <translation>%1 ডাউনলোড অর...</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -2626,7 +2646,7 @@ Open a file from the tree — it appears in the active pane.</source>
         </message>
         <message>
             <source>Uploading %1...</source>
-            <translation>%1 আপলোড হচ্ের...</translation>
+            <translation>%1 আপলোড অর...</translation>
         </message>
         <message>
             <source>Upload Error</source>
@@ -2638,11 +2658,11 @@ Open a file from the tree — it appears in the active pane.</source>
         </message>
         <message>
             <source>Loading file into editor...</source>
-            <translation>ফাইল এডিটরে লোড হচ্ের...</translation>
+            <translation>ফাইল এডিটরে লোড অর...</translation>
         </message>
         <message>
             <source>Writing file...</source>
-            <translation>ফাইল লেখা হচ্ের...</translation>
+            <translation>ফাইল লেখা অর...</translation>
         </message>
         <message>
             <source>Encoding</source>
@@ -2650,7 +2670,7 @@ Open a file from the tree — it appears in the active pane.</source>
         </message>
         <message>
             <source>Some characters cannot be stored in %1 and were saved as “?”. Use UTF-8 to keep them (status bar → encoding).</source>
-            <translation>কিছু অক্ষর %1-এ রাখা যায় ন, তাই “?” হিসেবে সংরক্ষিত হয়েের। সেগুলো রাখতে UTF-8 ব্যবহার গরন (স্ট্যাটাস বার → এনকোডিং)।</translation>
+            <translation>কিছু অক্ষর %1-এ রাখা যায় ন, তাই “?” হিসেবে সংরক্ষিত অইয়ে। সেগুলো রাখতে UTF-8 ব্যবহার গরন (স্ট্যাটাস বার → এনকোডিং)।</translation>
         </message>
         <message>
             <source>Length: %1  Lines: %2%3</source>
@@ -2678,11 +2698,11 @@ Open a file from the tree — it appears in the active pane.</source>
         </message>
         <message>
             <source>&lt;b&gt;This file was changed on the server&lt;/b&gt; while you were editing it.</source>
-            <translation>&lt;b&gt;অনে সম্পাদনা করার সময় এই ফাইলটি সার্ভারে বদলেের&lt;/b&gt;।</translation>
+            <translation>&lt;b&gt;অনে সম্পাদনা করার সময় এই ফাইলটি সার্ভারে বদলে&lt;/b&gt;।</translation>
         </message>
         <message>
             <source>&lt;b&gt;This file was changed on the server.&lt;/b&gt;</source>
-            <translation>&lt;b&gt;এই ফাইলটি সার্ভারে বদলেের।&lt;/b&gt;</translation>
+            <translation>&lt;b&gt;এই ফাইলটি সার্ভারে বদলে।&lt;/b&gt;</translation>
         </message>
         <message>
             <source>Reload</source>
@@ -2698,7 +2718,7 @@ Open a file from the tree — it appears in the active pane.</source>
         </message>
         <message>
             <source>&lt;b&gt;This file was deleted or renamed on the server.&lt;/b&gt;</source>
-            <translation>&lt;b&gt;এই ফাইলটি সার্ভারে মুের ফেলা বা নাম বদলানো হয়েের।&lt;/b&gt;</translation>
+            <translation>&lt;b&gt;এই ফাইলটি সার্ভারে মুের ফেলা বা নাম বদলানো অইয়ে।&lt;/b&gt;</translation>
         </message>
         <message>
             <source>Save to Recreate</source>

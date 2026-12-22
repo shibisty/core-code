@@ -117,8 +117,18 @@ void TerminalView::startSsh()
         return;
     }
     connect(m_session, &ShellSession::finished, this, [this](const QString &reason) {
-        note(QStringLiteral("[%1]").arg(reason));
+        note(reason == QLatin1String("Session closed") ? tr("[Session closed]") : QStringLiteral("[%1]").arg(reason));
     });
+    connect(m_session, &ShellSession::connectionLost, this, [this] {
+        note(tr("[Connection lost — reconnecting…]"), 33);
+    });
+    connect(m_session, &ShellSession::reconnectFailed, this, [this](const QString &error, int sec) {
+        note(tr("[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]").arg(error).arg(sec), 33);
+    });
+    connect(m_session, &ShellSession::reconnected, this, [this](const QString &dir) {
+        note(dir.isEmpty() ? tr("[Reconnected]") : tr("[Reconnected — %1]").arg(dir), 32);
+    });
+    connect(m_term, &TerminalWidget::workDirChanged, m_session, &ShellSession::setWorkDir);
     m_term->attachSession(m_session);
     m_term->writeLocal(tr("Connecting…").toUtf8() + "\r\n");
     m_session->start(m_host->currentDirectory(), m_term->columns(), m_term->rows());
@@ -131,6 +141,14 @@ void TerminalView::connectionReset()
     m_session->disconnect(this);
     m_session->close();
     note(tr("[Connection changed — session closed]"));
+}
+
+void TerminalView::connectionRestored()
+{
+    // У SSH-терминала своё соединение: он переподключается сам. Сеть вернулась —
+    // не ждём его паузы между попытками.
+    if (m_kind == Ssh && m_session)
+        m_session->retryNow();
 }
 
 void TerminalView::applyZoom(double factor)

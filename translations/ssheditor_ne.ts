@@ -2608,6 +2608,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>पहिले SSH जडान खोल्नुहोस्।</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[सत्र बन्द भयो]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[जडान टुट्यो — फेरि जडान हुँदैछ…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[फेरि जडान हुन सकेन: %1। अर्को प्रयास %2 सेकेन्डमा — अहिले प्रयास गर्न Enter थिच्नुहोस्]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[फेरि जडान भयो]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[फेरि जडान भयो — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>जोडिँदै…</translation>
         </message>

@@ -2608,6 +2608,26 @@ Ouvrez un fichier depuis l'arborescence — il apparaît dans le volet actif.</t
             <translation>Ouvrez d'abord une connexion SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Session fermée]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Connexion perdue — reconnexion…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Échec de la reconnexion : %1. Nouvel essai dans %2 s — appuyez sur Entrée pour réessayer maintenant]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Reconnecté]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Reconnecté — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Connexion…</translation>
         </message>

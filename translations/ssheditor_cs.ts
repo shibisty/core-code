@@ -2618,6 +2618,26 @@ Otevřete soubor ze stromu — zobrazí se v aktivním panelu.</translation>
             <translation>Nejprve otevřete připojení SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Relace ukončena]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Spojení ztraceno — znovu se připojuji…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Nelze se znovu připojit: %1. Další pokus za %2 s — stiskněte Enter pro pokus hned]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Znovu připojeno]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Znovu připojeno — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Připojování…</translation>
         </message>

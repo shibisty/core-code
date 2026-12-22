@@ -2598,6 +2598,26 @@ Buka berkas dari pohon — berkas muncul di panel aktif.</translation>
             <translation>Buka koneksi SSH terlebih dahulu.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sesi ditutup]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Koneksi terputus — menyambung ulang…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Tidak dapat menyambung ulang: %1. Percobaan berikutnya dalam %2 dtk — tekan Enter untuk mencoba sekarang]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Tersambung kembali]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Tersambung kembali — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Menyambung…</translation>
         </message>

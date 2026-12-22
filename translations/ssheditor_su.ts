@@ -2598,6 +2598,26 @@ Buka file tina tangkal — bakal katingali dina panél aktip.</translation>
             <translation>Buka heula sambungan SSH.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[Sési ditutup]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[Sambungan pegat — nyambung deui…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[Teu tiasa nyambung deui: %1. Cobian deui dina %2 detik — pencét Enter pikeun nyobian ayeuna]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[Parantos nyambung deui]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[Parantos nyambung deui — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>Nyambung…</translation>
         </message>

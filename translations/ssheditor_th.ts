@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>เปิดการเชื่อมต่อ SSH ก่อน</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[ปิดเซสชันแล้ว]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[การเชื่อมต่อขาดหาย — กำลังเชื่อมต่อใหม่…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[เชื่อมต่อใหม่ไม่ได้: %1 จะลองอีกครั้งใน %2 วินาที — กด Enter เพื่อลองทันที]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[เชื่อมต่อใหม่แล้ว]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[เชื่อมต่อใหม่แล้ว — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>กำลังเชื่อมต่อ…</translation>
         </message>

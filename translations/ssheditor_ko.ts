@@ -2598,6 +2598,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>먼저 SSH 연결을 여세요.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[세션이 닫혔습니다]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[연결이 끊어짐 — 다시 연결하는 중…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[다시 연결할 수 없음: %1. %2초 후 다시 시도 — 지금 시도하려면 Enter를 누르세요]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[다시 연결됨]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[다시 연결됨 — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>연결 중…</translation>
         </message>

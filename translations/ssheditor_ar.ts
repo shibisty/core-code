@@ -2648,6 +2648,26 @@ Open a file from the tree — it appears in the active pane.</source>
             <translation>افتح اتصال SSH أولًا.</translation>
         </message>
         <message>
+            <source>[Session closed]</source>
+            <translation>[أُغلقت الجلسة]</translation>
+        </message>
+        <message>
+            <source>[Connection lost — reconnecting…]</source>
+            <translation>[انقطع الاتصال — جارٍ إعادة الاتصال…]</translation>
+        </message>
+        <message>
+            <source>[Cannot reconnect: %1. Next attempt in %2 s — press Enter to try now]</source>
+            <translation>[تعذّرت إعادة الاتصال: %1. المحاولة التالية بعد %2 ث — اضغط Enter للمحاولة الآن]</translation>
+        </message>
+        <message>
+            <source>[Reconnected]</source>
+            <translation>[أُعيد الاتصال]</translation>
+        </message>
+        <message>
+            <source>[Reconnected — %1]</source>
+            <translation>[أُعيد الاتصال — %1]</translation>
+        </message>
+        <message>
             <source>Connecting…</source>
             <translation>جارٍ الاتصال…</translation>
         </message>
