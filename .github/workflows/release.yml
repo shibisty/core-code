@@ -54,12 +54,36 @@ jobs:
 
   publish:
     needs: [version, build]
+    # Publish even if the macOS build failed or never got a runner: Linux and Windows
+    # packages are required (checked below), macOS is added later by re-running its job.
+    if: ${{ !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: packages
           merge-multiple: true
+      - name: Required packages
+        id: check
+        run: |
+          cd packages
+          ls -la
+          v="${{ needs.version.outputs.version }}"
+          missing=""
+          for f in "CoreCode-$v-linux-x86_64.tar.gz" "CoreCode-$v-linux-aarch64.tar.gz" \
+                   "CoreCode-$v-windows-x64.zip" "CoreCode-$v-windows-arm64.zip"; do
+            [ -f "$f" ] || missing="$missing $f"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing packages:$missing"
+            exit 1
+          fi
+          if ls *.dmg >/dev/null 2>&1; then
+            echo "notes=" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No macOS package — re-run the failed macOS job to add it to this release"
+            echo "notes=The macOS package is not in this release yet: it will be added once the macOS build finishes." >> "$GITHUB_OUTPUT"
+          fi
       - name: Checksums
         run: |
           cd packages
@@ -75,5 +99,6 @@ jobs:
             gh release upload "$TAG" packages/* --clobber
           else
             gh release create "$TAG" packages/* --target "$GITHUB_SHA" \
-              --title "Core Code ${{ needs.version.outputs.version }}" --generate-notes
+              --title "Core Code ${{ needs.version.outputs.version }}" --generate-notes \
+              --notes "${{ steps.check.outputs.notes }}"
           fi

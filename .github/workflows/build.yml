@@ -66,6 +66,9 @@ jobs:
 
   macos:
     runs-on: macos-15
+    # GitHub may not give out a macOS arm64 machine for hours ("job was not acquired");
+    # this must not turn the whole build red or block a release.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - name: Dependencies
