@@ -25,6 +25,7 @@ public:
     QString toolId() const override { return QStringLiteral("terminal"); }
     QString toolTitle() const override;
     void connectionReset() override;
+    void applyZoom(double factor) override;
 
     static QString titleFor(Kind kind, bool elevated);
 

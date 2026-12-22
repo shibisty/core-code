@@ -19,6 +19,28 @@
 #include "bottompanel.h"
 #include "backendworker.h"
 #include "toolregistry.h"
+#include "findinfilesview.h"
+#include "connectionindicator.h"
+#include "connecttask.h"
+#include "accessibilitydialog.h"
+#include "uizoom.h"
+#include "textcodec.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QCloseEvent>
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QStyleHints>
+#include <QGuiApplication>
+#include <QWheelEvent>
+#include <QSignalBlocker>
+#include <QClipboard>
+#include <algorithm>
+#include <functional>
+#include <QDirIterator>
+#include <QFontDialog>
+#include <QStandardPaths>
 #include "aitools.h"
 #include "mcpclient.h"
 #include "mcpserver.h"
@@ -48,6 +70,11 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QEvent>
+#include <QEventLoop>
+#include <QPointer>
+#include <QProgressDialog>
+#include <QThread>
+#include <QTimer>
 #include <climits>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
@@ -65,8 +92,25 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     buildActions();
     setConnectedState(false);
 
-    m_darkTheme = settings.value("ui/darkTheme", false).toBool();
-    applyTheme(m_darkTheme);
+    // Тема: раньше хранилась флагом ui/darkTheme — переносим в ui/theme
+    if (!settings.contains("ui/theme"))
+        settings.setValue("ui/theme", settings.contains("ui/darkTheme")
+                                          ? (settings.value("ui/darkTheme").toBool() ? "dark" : "light")
+                                          : "system");
+    UiZoom::rememberSystemFont(QApplication::font());
+    applyAppearanceSettings();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
+        if (m_themeId == QLatin1String("system"))
+            applyTheme(m_themeId); // система сменила светлую/тёмную схему
+    });
+#endif
+    qApp->installEventFilter(this); // Ctrl + колесо мыши — масштаб области под курсором
+
+    m_keepAliveTimer = new QTimer(this);
+    m_keepAliveTimer->setInterval(30000);
+    connect(m_keepAliveTimer, &QTimer::timeout, this, &MainWindow::onKeepAlive);
+    m_keepAliveTimer->start();
 
     AiTools::setHost(this); // инструменты чата видят этот редактор
     McpManager::instance()->reload(); // MCP-серверы для чата запускаются в фоне
@@ -74,11 +118,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         McpServer::instance()->start(); // наш MCP-сервер для Claude Code, Cursor…
 
     resize(1200, 750);
+    if (!settings.value("ui/geometry").toByteArray().isEmpty())
+        restoreGeometry(settings.value("ui/geometry").toByteArray());
     updateWindowTitle();
 }
 
 MainWindow::~MainWindow()
 {
+    saveSession(); // closeEvent мог не прийти (выход из приложения иначе, чем закрытием окна)
     QSettings s;
     if (!m_chatPanel->isHidden())
         s.setValue("ui/mainSplitter", m_splitter->saveState()); // скрытая панель дала бы нулевую ширину
@@ -97,7 +144,13 @@ void MainWindow::buildUi()
     m_treePanel = new FileTreePanel(this);
     connect(m_treePanel, &FileTreePanel::fileActivated, this, &MainWindow::onFileActivated);
     connect(m_treePanel, &FileTreePanel::contextMenuRequestedFor, this, &MainWindow::onTreeContextMenu);
-    connect(m_treePanel, &FileTreePanel::backendDisconnected, this, &MainWindow::onTreeBackendDisconnected);
+    connect(m_treePanel, &FileTreePanel::renameRequested, this, &MainWindow::renameSelected);
+    connect(m_treePanel, &FileTreePanel::deleteRequested, this, &MainWindow::onDeleteSelected);
+    connect(m_treePanel, &FileTreePanel::moveRequested, this, &MainWindow::moveItem, Qt::QueuedConnection);
+    connect(m_treePanel, &FileTreePanel::filesDropped, this, &MainWindow::uploadLocal, Qt::QueuedConnection);
+    // Очередью: переподключение заменит модель дерева, а сигнал приходит из её же кода
+    connect(m_treePanel, &FileTreePanel::backendDisconnected, this, &MainWindow::onTreeBackendDisconnected,
+            Qt::QueuedConnection);
 
     // Центр: стопка рабочих областей — в каждой до четырёх панелей со вкладками.
     m_stack = new QStackedWidget(this);
@@ -161,6 +214,10 @@ void MainWindow::buildUi()
     m_statusCharsetEol->setCursor(Qt::PointingHandCursor);
     m_statusCharsetEol->setToolTip(tr("Click to change line ending style"));
     m_statusCharsetEol->installEventFilter(this);
+    // Состояние подключения — первым слева, как в VS Code
+    m_connIndicator = new ConnectionIndicator(this);
+    connect(m_connIndicator, &ConnectionIndicator::clicked, this, &MainWindow::showConnectionMenu);
+    statusBar()->addWidget(m_connIndicator);
     statusBar()->addWidget(m_statusLenLines, 1);
     statusBar()->addWidget(m_statusLnCol, 1);
     statusBar()->addPermanentWidget(m_statusCharsetEol);
@@ -169,11 +226,22 @@ void MainWindow::buildUi()
     // меню/тулбара. Создаётся один раз (buildUi вызывается только в
     // конструкторе) и переживает retranslateUi(), т.к. corner widget не
     // трогается menuBar()->clear().
-    m_themeButton = new QToolButton(this);
-    m_themeButton->setAutoRaise(true);
-    m_themeButton->setCursor(Qt::PointingHandCursor);
-    connect(m_themeButton, &QToolButton::clicked, this, &MainWindow::onToggleTheme);
-    menuBar()->setCornerWidget(m_themeButton, Qt::TopRightCorner);
+    auto *corner = new QWidget(this);
+    auto *cornerLay = new QHBoxLayout(corner);
+    cornerLay->setContentsMargins(0, 0, 6, 0);
+    cornerLay->setSpacing(4);
+    m_themeCombo = new QComboBox(corner);
+    m_themeCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_themeCombo->setFocusPolicy(Qt::TabFocus);
+    connect(m_themeCombo, &QComboBox::activated, this, &MainWindow::onThemeSelected);
+    m_a11yButton = new QToolButton(corner);
+    m_a11yButton->setText(QStringLiteral("Aa"));
+    m_a11yButton->setAutoRaise(true);
+    m_a11yButton->setCursor(Qt::PointingHandCursor);
+    connect(m_a11yButton, &QToolButton::clicked, this, [this] { showAccessibilityDialog(false); });
+    cornerLay->addWidget(m_themeCombo);
+    cornerLay->addWidget(m_a11yButton);
+    menuBar()->setCornerWidget(corner, Qt::TopRightCorner);
 
     // Первая рабочая область — после статус-бара: её создание обновляет статус
     newWorkspace();
@@ -189,6 +257,13 @@ void MainWindow::buildActions()
     m_actSave = fileMenu->addAction(tr("Save"), this, &MainWindow::onSave);
     m_actSave->setShortcut(QKeySequence::Save);
     m_actSaveAs = fileMenu->addAction(tr("Save As..."), this, &MainWindow::onSaveAs);
+    QAction *actSaveAll = fileMenu->addAction(tr("Save All"), this, [this] { saveAll(); });
+    actSaveAll->setShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+S")));
+    fileMenu->addSeparator();
+    QAction *actRestore = fileMenu->addAction(tr("Restore Session on Startup"));
+    actRestore->setCheckable(true);
+    actRestore->setChecked(QSettings().value(QStringLiteral("session/restore"), true).toBool());
+    connect(actRestore, &QAction::toggled, this, [](bool on) { QSettings().setValue(QStringLiteral("session/restore"), on); });
     fileMenu->addSeparator();
 
     auto *importMenu = fileMenu->addMenu(tr("Import"));
@@ -198,6 +273,9 @@ void MainWindow::buildActions()
     auto *exportMenu = fileMenu->addMenu(tr("Export"));
     exportMenu->addAction(tr("Export to FileZilla..."), this, &MainWindow::onExportFileZilla);
     exportMenu->addAction(tr("Export to PuTTY"), this, &MainWindow::onExportPutty);
+    fileMenu->addSeparator();
+    QAction *actExit = fileMenu->addAction(tr("Exit"), this, &QWidget::close);
+    actExit->setShortcut(QKeySequence(QStringLiteral("Ctrl+Q")));
 
     auto *editMenu = menuBar()->addMenu(tr("Edit"));
     m_actNewFile = editMenu->addAction(tr("New File"), this, &MainWindow::onNewFile);
@@ -206,8 +284,45 @@ void MainWindow::buildActions()
     editMenu->addSeparator();
     m_actRefresh = editMenu->addAction(tr("Refresh Tree"), this, &MainWindow::onRefresh);
 
-    menuBar()->addMenu(tr("Search"));
+    auto *searchMenu = menuBar()->addMenu(tr("Search"));
+    auto addSearch = [this, searchMenu](const QString &text, const QString &keys, std::function<void(TextEditorView *)> fn) {
+        QAction *a = searchMenu->addAction(text);
+        a->setShortcut(QKeySequence(keys));
+        connect(a, &QAction::triggered, this, [this, fn] {
+            if (TextEditorView *v = currentTextView())
+                fn(v);
+        });
+        return a;
+    };
+    addSearch(tr("Find…"), QStringLiteral("Ctrl+F"), [](TextEditorView *v) { v->showFind(false); });
+    addSearch(tr("Replace…"), QStringLiteral("Ctrl+H"), [](TextEditorView *v) { v->showFind(true); });
+    addSearch(tr("Find Next"), QStringLiteral("F3"), [](TextEditorView *v) { v->findNext(false); });
+    addSearch(tr("Find Previous"), QStringLiteral("Shift+F3"), [](TextEditorView *v) { v->findNext(true); });
+    searchMenu->addSeparator();
+    QAction *actFiles = searchMenu->addAction(tr("Find in Files…"));
+    actFiles->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+F")));
+    connect(actFiles, &QAction::triggered, this, &MainWindow::findInFiles);
+    QAction *actGoto = searchMenu->addAction(tr("Go to Line…"));
+    actGoto->setShortcut(QKeySequence(QStringLiteral("Ctrl+G")));
+    connect(actGoto, &QAction::triggered, this, &MainWindow::goToLine);
     auto *viewMenu = menuBar()->addMenu(tr("View"));
+    // Масштаб — той области, где фокус (код, дерево, чат, нижняя панель)
+    QAction *zin = viewMenu->addAction(tr("Zoom In"));
+    zin->setShortcuts({QKeySequence(QStringLiteral("Ctrl+=")), QKeySequence(QStringLiteral("Ctrl++"))});
+    connect(zin, &QAction::triggered, this, [this] { zoomArea(focusedArea(), 1); });
+    QAction *zout = viewMenu->addAction(tr("Zoom Out"));
+    zout->setShortcut(QKeySequence(QStringLiteral("Ctrl+-")));
+    connect(zout, &QAction::triggered, this, [this] { zoomArea(focusedArea(), -1); });
+    QAction *zreset = viewMenu->addAction(tr("Reset Zoom"));
+    zreset->setShortcut(QKeySequence(QStringLiteral("Ctrl+0")));
+    connect(zreset, &QAction::triggered, this, [this] { zoomArea(focusedArea(), 0); });
+    viewMenu->addAction(tr("Reset Zoom Everywhere"), this, [this] {
+        for (int a : {UiZoom::Tree, UiZoom::Chat, UiZoom::Bottom, UiZoom::Center})
+            zoomArea(a, 0);
+    });
+    viewMenu->addAction(tr("Editor Font…"), this, &MainWindow::chooseEditorFont);
+    viewMenu->addAction(tr("Accessibility && Appearance…"), this, [this] { showAccessibilityDialog(false); });
+    viewMenu->addSeparator();
     m_actChat = viewMenu->addAction(tr("Chat Panel"));
     m_actChat->setCheckable(true);
     m_actChat->setChecked(!m_chatPanel->isHidden());
@@ -249,7 +364,8 @@ void MainWindow::buildActions()
         if (m_ws && m_ws->activePane())
             m_ws->closePane(m_ws->activePane());
     });
-    menuBar()->addMenu(tr("Encoding"));
+    auto *encMenu = menuBar()->addMenu(tr("Encoding"));
+    connect(encMenu, &QMenu::aboutToShow, this, [this, encMenu] { fillEncodingMenu(encMenu); });
 
     auto *toolsMenu = menuBar()->addMenu(tr("Tools"));
     for (const ToolInfo &ti : ToolRegistry::instance().all()) {
@@ -274,7 +390,7 @@ void MainWindow::buildActions()
     toolbar->addAction(m_actDelete);
     toolbar->addAction(m_actRefresh);
 
-    updateThemeButtonAppearance(); // тултип зависит от языка — обновляем при каждой пересборке меню
+    updateThemeSelector(); // тексты зависит от языка — обновляем при каждой пересборке меню
 }
 
 void MainWindow::buildLanguageMenu(QMenuBar *menuBar)
@@ -311,12 +427,9 @@ void MainWindow::buildLanguageMenu(QMenuBar *menuBar)
 
     connect(listWidget, &QListWidget::itemClicked, this, [this, languageMenu](QListWidgetItem *item) {
         QString code = item->data(Qt::UserRole).toString();
-        QSettings settings;
-        settings.setValue("ui/language", code);
-
-        bool loaded = installTranslatorForLanguage(code);
         languageMenu->close();
-        retranslateUi();
+        setLanguage(code);
+        const bool loaded = code == QLatin1String("en") || m_translator;
 
         if (!loaded) {
             QMessageBox::information(this, tr("Language"),
@@ -328,6 +441,7 @@ void MainWindow::buildLanguageMenu(QMenuBar *menuBar)
 
 void MainWindow::setConnectedState(bool connected)
 {
+    updateConnIndicator();
     m_actDisconnect->setEnabled(connected);
     m_actNewFile->setEnabled(connected);
     m_actNewFolder->setEnabled(connected);
@@ -344,30 +458,214 @@ bool MainWindow::ensureConnected()
     if (m_currentProfile.type.isEmpty())
         return false; // подключения вообще не было — реконнектить нечего
 
-    auto btn = QMessageBox::question(this, tr("Connection Lost"),
-        tr("The connection to \"%1\" was lost. Reconnect?").arg(m_connectionDisplayName));
-    if (btn != QMessageBox::Yes)
-        return false;
+    // Операция ждёт соединения: переподключаемся (или ждём уже идущее) с окном прогресса
+    if (!m_reconnecting)
+        startReconnect();
 
-    if (m_backend) {
-        delete m_backend; // старое соединение уже мертво, просто освобождаем объект
-        m_backend = nullptr;
+    QProgressDialog progress(tr("The connection to \u201c%1\u201d was lost. Reconnecting\u2026").arg(m_connectionDisplayName),
+                             tr("Cancel"), 0, 0, this);
+    progress.setWindowTitle(tr("Reconnecting"));
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(400);
+    const QString baseLabel = progress.labelText();
+    connect(this, &MainWindow::connectStage, &progress, [&progress, baseLabel](const QString &t) {
+        progress.setLabelText(baseLabel + QStringLiteral("\n") + t);
+    });
+    bool ok = false;
+    QEventLoop loop;
+    connect(this, &MainWindow::reconnectFinished, &loop, [&](bool r) { ok = r; loop.quit(); });
+    connect(&progress, &QProgressDialog::canceled, &loop, [&] { cancelReconnect(); loop.quit(); });
+    loop.exec();
+    progress.reset();
+
+    if (ok)
+        return true;
+    if (!progress.wasCanceled() && !m_reconnectError.isEmpty()) {
+        QMessageBox box(QMessageBox::Warning, tr("Reconnect Failed"),
+                        tr("Cannot reconnect to \u201c%1\u201d:\n%2").arg(m_connectionDisplayName, m_reconnectError),
+                        QMessageBox::Retry | QMessageBox::Cancel, this);
+        if (box.exec() == QMessageBox::Retry)
+            return ensureConnected();
     }
+    return false;
+}
 
-    QString error;
-    FileBackend *backend = BackendRegistry::instance().createAndConnect(m_currentProfile, &error);
-    if (!backend) {
-        QMessageBox::critical(this, tr("Reconnect Failed"), error);
-        setConnectedState(false);
+bool MainWindow::withReconnect(const std::function<bool()> &op)
+{
+    if (!ensureConnected())
         return false;
-    }
+    if (op())
+        return true;
+    if (m_backend && m_backend->isConnected())
+        return false; // обычная ошибка (нет файла, нет прав…) — её уже показали
+    if (!ensureConnected())
+        return false;
+    return op(); // один повтор после переподключения
+}
 
-    m_backend = backend;
-    resetToolConnection();
-    m_treePanel->setBackend(m_backend, m_remoteRoot);
-    setConnectedState(true);
-    updateWindowTitle();
-    return true;
+void MainWindow::startReconnect()
+{
+    if (m_reconnecting || m_currentProfile.type.isEmpty())
+        return;
+    m_reconnectTry = 0;
+    m_reconnectError.clear();
+    reconnectAttempt();
+}
+
+void MainWindow::reconnectAttempt()
+{
+    static const int kMaxTries = 5;
+    m_reconnecting = true;
+    ++m_reconnectTry;
+    const int gen = ++m_reconnectGen;
+    m_connIndicator->setState(ConnectionIndicator::Reconnecting,
+                              m_reconnectTry > 1 ? tr("Reconnecting to %1 (attempt %2 of %3)").arg(m_connectionDisplayName).arg(m_reconnectTry).arg(kMaxTries)
+                                                 : tr("Connecting to %1").arg(m_connectionDisplayName),
+                              tr("Starting\u2026"));
+
+    // Любой тип — в фоновом потоке: окно не замирает на медленном или недоступном хосте
+    if (m_reconnectTask) {
+        m_reconnectTask->cancel();
+        m_reconnectTask->deleteLater();
+    }
+    m_reconnectTask = new ConnectTask(m_currentProfile, this);
+    connect(m_reconnectTask, &ConnectTask::stage, this, [this](const QString &text) {
+        m_connIndicator->setDetail(text);
+        emit connectStage(text);
+    });
+    ConnectTask *task = m_reconnectTask;
+    connect(task, &ConnectTask::finished, this, [this, task, gen](FileBackend *b, const QString &err) {
+        task->deleteLater();
+        if (m_reconnectTask == task)
+            m_reconnectTask = nullptr;
+        onReconnectResult(gen, b, err);
+    });
+    task->start();
+}
+
+void MainWindow::onReconnectResult(int generation, FileBackend *backend, const QString &error)
+{
+    static const int kDelaysMs[] = {1000, 3000, 6000, 12000};
+    static const int kMaxTries = 5;
+    if (generation != m_reconnectGen) { // отменено или сменилось подключение
+        delete backend;
+        return;
+    }
+    if (backend) {
+        FileBackend *old = m_backend;
+        m_backend = backend;
+        delete old; // мёртвое соединение: прощаться с сервером не пытается
+        m_reconnecting = false;
+        m_reconnectTry = 0;
+        m_reconnectError.clear();
+        resetToolConnection();
+        const QStringList open = m_treePanel->expandedPaths();
+        m_treePanel->setBackend(m_backend, m_remoteRoot);
+        m_treePanel->expandPaths(open.isEmpty() ? QStringList{m_remoteRoot} : open); // как было до обрыва
+        setConnectedState(true);
+        updateWindowTitle();
+        statusBar()->showMessage(tr("Reconnected to %1").arg(m_connectionDisplayName), 4000);
+        emit reconnectFinished(true);
+        return;
+    }
+    m_reconnectError = error;
+    if (m_reconnectTry < kMaxTries) {
+        const int delay = kDelaysMs[qMin(m_reconnectTry - 1, 3)];
+        m_connIndicator->setState(ConnectionIndicator::Reconnecting,
+                                  tr("Reconnecting to %1 (attempt %2 of %3)").arg(m_connectionDisplayName).arg(m_reconnectTry).arg(kMaxTries),
+                                  error);
+        m_connIndicator->setRetryIn(delay);
+        emit connectStage(tr("%1 \u2014 next attempt in %2 s").arg(error).arg(delay / 1000));
+        const int gen = m_reconnectGen;
+        QTimer::singleShot(delay, this, [this, gen] {
+            if (gen == m_reconnectGen && m_reconnecting)
+                reconnectAttempt();
+        });
+        return;
+    }
+    m_reconnecting = false;
+    setConnectedState(false);
+    updateConnIndicator(error);
+    emit reconnectFinished(false);
+}
+
+void MainWindow::cancelReconnect()
+{
+    ++m_reconnectGen; // ответы идущих попыток будут проигнорированы
+    if (m_reconnectTask) {
+        m_reconnectTask->cancel();
+        m_reconnectTask->deleteLater();
+        m_reconnectTask = nullptr;
+    }
+    if (m_reconnecting) {
+        m_reconnecting = false;
+        updateConnIndicator(m_reconnectError.isEmpty() ? tr("cancelled") : m_reconnectError);
+        emit reconnectFinished(false);
+    }
+}
+
+QString MainWindow::connectionAddress() const
+{
+    const ConnectionProfile &p = m_currentProfile;
+    if (p.type == QLatin1String("local"))
+        return QDir::toNativeSeparators(m_remoteRoot);
+    QString addr = p.host;
+    if (!p.user.isEmpty())
+        addr = p.user + QLatin1Char('@') + addr;
+    if (p.port > 0 && !((p.type == QLatin1String("ssh") && p.port == 22) || (p.type == QLatin1String("ftp") && p.port == 21)))
+        addr += QLatin1Char(':') + QString::number(p.port);
+    return addr;
+}
+
+void MainWindow::updateConnIndicator(const QString &detail)
+{
+    if (!m_connIndicator)
+        return;
+    const BackendTypeInfo *info = BackendRegistry::instance().find(m_currentProfile.type);
+    const QString type = info ? info->displayName : m_currentProfile.type;
+    if (m_reconnecting) {
+        m_connIndicator->setDetail(detail);
+    } else if (m_backend && m_backend->isConnected()) {
+        m_connIndicator->setState(ConnectionIndicator::Connected,
+                                  QStringLiteral("%1 \u00B7 %2").arg(m_connectionDisplayName, type), connectionAddress());
+    } else if (!m_currentProfile.type.isEmpty()) {
+        m_connIndicator->setState(ConnectionIndicator::Lost, tr("Connection to %1 lost").arg(m_connectionDisplayName),
+                                  detail.isEmpty() ? tr("click to reconnect") : detail + tr(" \u2014 click to reconnect"));
+    } else {
+        m_connIndicator->setState(ConnectionIndicator::Disconnected, tr("Not connected"), tr("click to connect"));
+    }
+}
+
+void MainWindow::showConnectionMenu(const QPoint &globalPos)
+{
+    QMenu menu(this);
+    const bool connected = m_backend && m_backend->isConnected();
+    if (m_reconnecting) {
+        menu.addAction(tr("Stop Connecting"), this, [this] { cancelReconnect(); });
+    } else if (connected) {
+        menu.addAction(tr("Reconnect"), this, [this] {
+            if (m_backend)
+                m_backend->disconnectBackend(); // принудительно: новое соединение тем же профилем
+            startReconnect();
+        });
+        menu.addAction(tr("Disconnect"), this, &MainWindow::onDisconnect);
+    } else if (!m_currentProfile.type.isEmpty()) {
+        menu.addAction(tr("Reconnect Now"), this, [this] { startReconnect(); });
+        menu.addAction(tr("Disconnect"), this, &MainWindow::onDisconnect);
+    }
+    menu.addSeparator();
+    menu.addAction(tr("Connections\u2026"), this, &MainWindow::onConnect);
+    // Меню — над индикатором (он в самом низу окна)
+    const QSize sh = menu.sizeHint();
+    menu.exec(QPoint(globalPos.x(), globalPos.y() - sh.height()));
+}
+
+void MainWindow::onKeepAlive()
+{
+    if (!m_backend || m_reconnecting || m_currentProfile.type.isEmpty())
+        return;
+    if (!m_backend->keepAlive())
+        startReconnect(); // заметили обрыв, пока окно простаивало — чиним в фоне
 }
 
 void MainWindow::onTreeBackendDisconnected()
@@ -409,8 +707,16 @@ bool MainWindow::closeAllTabs()
 void MainWindow::onConnect()
 {
     ConnectionManager mgr(this);
-    if (mgr.exec() != QDialog::Accepted)
+    // Пока диалог подключается — точка внизу тоже показывает ход подключения
+    connect(&mgr, &ConnectionManager::connectStarted, this, [this](const ConnectionProfile &p) {
+        m_connIndicator->setState(ConnectionIndicator::Connecting, tr("Connecting to %1").arg(p.name), tr("Starting\u2026"));
+    });
+    connect(&mgr, &ConnectionManager::connectStage, m_connIndicator, &ConnectionIndicator::setDetail);
+    connect(&mgr, &ConnectionManager::connectEnded, this, [this](bool) { updateConnIndicator(); });
+    if (mgr.exec() != QDialog::Accepted) {
+        updateConnIndicator();
         return;
+    }
 
     FileBackend *newBackend = mgr.takeBackend();
 
@@ -420,18 +726,25 @@ void MainWindow::onConnect()
         return;
     }
 
+    activateBackend(newBackend, mgr.resultProfile(), mgr.rootPath(), mgr.displayName());
+}
+
+void MainWindow::activateBackend(FileBackend *backend, const ConnectionProfile &profile,
+                                 const QString &root, const QString &displayName)
+{
     if (m_backend) {
         m_backend->disconnectBackend();
         delete m_backend;
     }
-    m_backend = newBackend;
-    m_remoteRoot = mgr.rootPath();
-    m_currentProfile = mgr.resultProfile(); // запоминаем для реконнекта, если соединение потом оборвётся
+    cancelReconnect();
+    m_backend = backend;
+    m_remoteRoot = root;
+    m_currentProfile = profile; // запоминаем для реконнекта, если соединение потом оборвётся
     resetToolConnection();
     m_treePanel->setBackend(m_backend, m_remoteRoot);
 
-    setConnectedState(true);
-    m_connectionDisplayName = mgr.displayName();
+    m_connectionDisplayName = displayName;
+    setConnectedState(true); // после имени — индикатор показывает новое подключение
     updateWindowTitle();
     updateStatusBar();
 }
@@ -441,6 +754,7 @@ void MainWindow::onDisconnect()
     if (!closeAllTabs())
         return;
 
+    cancelReconnect();
     if (m_backend) {
         m_backend->disconnectBackend();
         delete m_backend;
@@ -508,16 +822,39 @@ void MainWindow::onFileActivated(const QString &path, qint64 sizeHint)
 void MainWindow::onTreeContextMenu(const QString &path, bool isDir, const QPoint &globalPos)
 {
     QMenu menu(this);
+    const QString dir = isDir ? path : (path.isEmpty() ? m_remoteRoot : path.left(path.lastIndexOf(QLatin1Char('/'))));
+    const bool isRoot = path.isEmpty() || path == m_remoteRoot;
     menu.addAction(tr("New File"), this, &MainWindow::onNewFile);
     menu.addAction(tr("New Folder"), this, &MainWindow::onNewFolder);
     menu.addSeparator();
-    menu.addAction(tr("Delete"), this, &MainWindow::onDeleteSelected);
+    if (!isRoot) {
+        QAction *rn = menu.addAction(tr("Rename…"), this, &MainWindow::renameSelected);
+        rn->setShortcut(QKeySequence(Qt::Key_F2));
+        QAction *del = menu.addAction(tr("Delete"), this, &MainWindow::onDeleteSelected);
+        del->setShortcut(QKeySequence(QKeySequence::Delete));
+    }
     if (!isDir && !path.isEmpty()) {
         menu.addAction(tr("Open as Hex"), this, [this, path]() {
             openFileAsHex(path, -1);
         });
     }
     menu.addSeparator();
+    menu.addAction(tr("Upload Files Here…"), this, [this, dir] { uploadDialog(false, dir); });
+    menu.addAction(tr("Upload Folder Here…"), this, [this, dir] { uploadDialog(true, dir); });
+    if (!path.isEmpty())
+        menu.addAction(isDir ? tr("Download Folder…") : tr("Download…"), this,
+                       [this, path, isDir] { downloadRemote(path, isDir); });
+    menu.addSeparator();
+    if (!path.isEmpty()) {
+        menu.addAction(tr("Copy Path"), this, [path] { QApplication::clipboard()->setText(path); });
+        menu.addAction(tr("Copy Name"), this, [path] { QApplication::clipboard()->setText(QFileInfo(path).fileName()); });
+        menu.addAction(tr("Find in This Folder…"), this, [this, dir] {
+            findInFiles();
+            if (auto *v = qobject_cast<FindInFilesView *>(m_bottom->findTool(QStringLiteral("findinfiles"))))
+                v->setFolder(dir);
+        });
+        menu.addSeparator();
+    }
     menu.addAction(tr("Refresh"), this, &MainWindow::onRefresh);
     menu.exec(globalPos);
 }
@@ -543,7 +880,7 @@ void MainWindow::openFile(const QString &path, qint64 sizeHint)
     if (auto *tev = qobject_cast<TextEditorView *>(view))
         tev->applyTheme(m_currentTheme);
 
-    if (!view->loadFromBackend(m_backend, path, sizeHint)) {
+    if (!withReconnect([&] { return view->loadFromBackend(m_backend, path, sizeHint); })) {
         delete view;
         return;
     }
@@ -636,8 +973,9 @@ void MainWindow::onNewFile()
     if (!ok || name.isEmpty()) return;
 
     QString fullPath = base + "/" + name;
-    if (!m_backend->createEmptyFile(fullPath)) {
-        QMessageBox::warning(this, tr("Error"), m_backend->lastError());
+    if (!withReconnect([&] { return m_backend->createEmptyFile(fullPath); })) {
+        if (m_backend && m_backend->isConnected())
+            QMessageBox::warning(this, tr("Error"), m_backend->lastError());
         return;
     }
     m_treePanel->refresh();
@@ -657,8 +995,9 @@ void MainWindow::onNewFolder()
     if (!ok || name.isEmpty()) return;
 
     QString fullPath = base + "/" + name;
-    if (!m_backend->createDir(fullPath)) {
-        QMessageBox::warning(this, tr("Error"), m_backend->lastError());
+    if (!withReconnect([&] { return m_backend->createDir(fullPath); })) {
+        if (m_backend && m_backend->isConnected())
+            QMessageBox::warning(this, tr("Error"), m_backend->lastError());
         return;
     }
     m_treePanel->refresh();
@@ -676,9 +1015,10 @@ void MainWindow::onDeleteSelected()
         isDir ? tr("Delete folder \"%1\"?").arg(path) : tr("Delete file \"%1\"?").arg(path));
     if (btn != QMessageBox::Yes) return;
 
-    bool ok = isDir ? m_backend->removeDirRecursive(path) : m_backend->removeFile(path);
+    const bool ok = withReconnect([&] { return isDir ? m_backend->removeDirRecursive(path) : m_backend->removeFile(path); });
     if (!ok) {
-        QMessageBox::warning(this, tr("Error"), m_backend->lastError());
+        if (m_backend && m_backend->isConnected())
+            QMessageBox::warning(this, tr("Error"), m_backend->lastError());
         return;
     }
 
@@ -720,10 +1060,7 @@ void MainWindow::onSave()
         return;
     }
 
-    if (!ensureConnected())
-        return;
-
-    if (view->saveToBackend(m_backend, view->displayPath())) {
+    if (withReconnect([&] { return view->saveToBackend(m_backend, view->displayPath()); })) {
         updateTabTitle(view);
         updateStatusBar();
         statusBar()->showMessage(tr("Saved: %1").arg(view->displayPath()), 3000);
@@ -908,19 +1245,44 @@ void MainWindow::updateWindowTitle()
         setWindowTitle(tr("Core Code"));
 }
 
-void MainWindow::onToggleTheme()
+void MainWindow::onThemeSelected(int index)
 {
-    m_darkTheme = !m_darkTheme;
-    applyTheme(m_darkTheme);
-    QSettings settings;
-    settings.setValue("ui/darkTheme", m_darkTheme);
+    const QString id = m_themeCombo->itemData(index).toString();
+    QSettings().setValue("ui/theme", id);
+    applyTheme(id);
 }
 
-void MainWindow::applyTheme(bool dark)
+void MainWindow::setLanguage(const QString &code)
 {
-    m_darkTheme = dark;
-    m_currentTheme = ThemeManager::load(dark);
+    QSettings().setValue("ui/language", code);
+    installTranslatorForLanguage(code);
+    retranslateUi();
+}
+
+void MainWindow::applyTheme(const QString &themeId)
+{
+    m_themeId = themeId;
+    m_currentTheme = ThemeManager::load(themeId);
+    m_darkTheme = m_currentTheme.isDark;
     const Theme &t = m_currentTheme;
+
+    // Ссылки (чат, подсказки) и выделение — цветами темы: иначе тёмно-синяя
+    // ссылка по умолчанию почти не видна на тёмном фоне
+    QPalette pal = QApplication::palette();
+    pal.setColor(QPalette::Link, t.syntaxKeyword);
+    pal.setColor(QPalette::LinkVisited, t.syntaxPreprocessor);
+    pal.setColor(QPalette::Highlight, t.editorSelectionBackground);
+    pal.setColor(QPalette::HighlightedText, t.editorSelectionForeground);
+    pal.setColor(QPalette::Window, t.windowBackground);
+    pal.setColor(QPalette::WindowText, t.windowForeground);
+    pal.setColor(QPalette::Base, t.panelBackground);
+    pal.setColor(QPalette::Text, t.windowForeground);
+    pal.setColor(QPalette::Button, t.panelBackground);
+    pal.setColor(QPalette::ButtonText, t.windowForeground);
+    pal.setColor(QPalette::ToolTipBase, t.panelBackground);
+    pal.setColor(QPalette::ToolTipText, t.windowForeground);
+    pal.setColor(QPalette::PlaceholderText, t.marginForeground);
+    QApplication::setPalette(pal);
 
     // Красим "родной" Qt-интерфейс через QSS. Сам текстовый редактор
     // (Scintilla) эти стили не видит вообще — у него собственный движок
@@ -940,7 +1302,13 @@ void MainWindow::applyTheme(bool dark)
         Pane QToolButton:hover { background-color: %3; }
         Pane QToolButton::menu-indicator { image: none; }
         QStatusBar { background-color: %4; color: %2; }
-        QLineEdit, QSpinBox, QComboBox { background-color: %4; color: %2; border: 1px solid %7; }
+        QLineEdit, QSpinBox, QComboBox { background-color: %4; color: %2; border: 1px solid %7; padding: 1px 4px; }
+        QLineEdit:focus, QSpinBox:focus, QComboBox:focus, QPlainTextEdit:focus, QTextEdit:focus { border: 1px solid %8; }
+        QComboBox QAbstractItemView { background-color: %4; color: %2; selection-background-color: %3; selection-color: %2; border: 1px solid %7; outline: none; }
+        QComboBoxPrivateContainer { background-color: %4; border: 1px solid %7; }
+        QComboBox { combobox-popup: 0; }
+        QComboBox QAbstractItemView::item { background-color: %4; color: %2; min-height: 1.6em; padding: 0 6px; }
+        QComboBox QAbstractItemView::item:selected { background-color: %3; }
         QPlainTextEdit { background-color: %1; color: %2; }
         QSplitter::handle:horizontal { background-color: %7; width: 4px; }
         QSplitter::handle:horizontal:hover { background-color: %3; }
@@ -971,13 +1339,22 @@ void MainWindow::applyTheme(bool dark)
     for (ToolView *tv : allTools())
         tv->applyTheme(t);
 
-    updateThemeButtonAppearance();
+    updateThemeSelector();
 }
 
-void MainWindow::updateThemeButtonAppearance()
+void MainWindow::updateThemeSelector()
 {
-    m_themeButton->setText(m_darkTheme ? QStringLiteral("\u2600") : QStringLiteral("\U0001F319")); // ☀ / 🌙 — показываем иконку ПРОТИВОПОЛОЖНОГО режима (как переход "в")
-    m_themeButton->setToolTip(m_darkTheme ? tr("Switch to Light Theme") : tr("Switch to Dark Theme"));
+    if (!m_themeCombo)
+        return;
+    QSignalBlocker block(m_themeCombo);
+    m_themeCombo->clear();
+    for (const QString &id : ThemeManager::ids())
+        m_themeCombo->addItem(ThemeManager::displayName(id), id);
+    m_themeCombo->setCurrentIndex(qMax(0, m_themeCombo->findData(m_themeId)));
+    m_themeCombo->setToolTip(tr("Theme"));
+    m_themeCombo->setAccessibleName(tr("Theme"));
+    m_a11yButton->setToolTip(tr("Accessibility and appearance: text size, contrast, zoom"));
+    m_a11yButton->setAccessibleName(tr("Accessibility and appearance"));
 }
 
 // ---------------------------------------------------------------------
@@ -986,6 +1363,22 @@ void MainWindow::updateThemeButtonAppearance()
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 {
+    // Ctrl + колесо — масштаб области под курсором (код, дерево, чат, нижняя панель)
+    if (event->type() == QEvent::Wheel) {
+        auto *we = static_cast<QWheelEvent *>(event);
+        auto *w = qobject_cast<QWidget *>(watched);
+        if ((we->modifiers() & Qt::ControlModifier) && w && w->window() == this && we->angleDelta().y() != 0) {
+            const int area = areaOf(w);
+            if (area >= 0) {
+                m_wheelAccum += we->angleDelta().y();
+                while (qAbs(m_wheelAccum) >= 120) { // тачпады шлют мелкие шаги
+                    zoomArea(area, m_wheelAccum > 0 ? 1 : -1);
+                    m_wheelAccum += m_wheelAccum > 0 ? -120 : 120;
+                }
+                return true;
+            }
+        }
+    }
     if (watched == m_statusCharsetEol && event->type() == QEvent::MouseButtonPress) {
         if (DocumentView *view = currentView()) {
             if (view->supportsEolMenu())
@@ -1323,6 +1716,9 @@ void MainWindow::openTool(const QString &id)
     if (!view)
         return;
     view->applyTheme(m_currentTheme);
+    QTimer::singleShot(0, this, [this, bottom = info->placement == ToolInfo::Bottom] {
+        applyAreaZoom(bottom ? UiZoom::Bottom : UiZoom::Center); // новый инструмент — в масштаб своей области
+    });
 
     if (info->placement == ToolInfo::Bottom) {
         m_bottom->addToolTab(view);
@@ -1409,4 +1805,710 @@ void MainWindow::openPathFromChat(const QString &localPath)
         }
     }
     QDesktopServices::openUrl(QUrl::fromLocalFile(localPath));
+}
+
+// ---------------------------------------------------------------------
+// Поиск, кодировка, шрифт
+// ---------------------------------------------------------------------
+
+TextEditorView *MainWindow::currentTextView() const
+{
+    return qobject_cast<TextEditorView *>(currentView());
+}
+
+void MainWindow::findInFiles()
+{
+    const QString sel = currentTextView() ? currentTextView()->selectedText() : QString();
+    openTool(QStringLiteral("findinfiles"));
+    if (auto *v = qobject_cast<FindInFilesView *>(m_bottom->findTool(QStringLiteral("findinfiles"))))
+        v->setQuery(sel);
+}
+
+void MainWindow::goToLine()
+{
+    TextEditorView *v = currentTextView();
+    if (!v)
+        return;
+    bool ok = false;
+    const int line = QInputDialog::getInt(this, tr("Go to Line"), tr("Line (1\u2013%1):").arg(v->lineCount()),
+                                          v->currentLine(), 1, qMax(1, v->lineCount()), 1, &ok);
+    if (ok)
+        v->goToLine(line);
+}
+
+void MainWindow::fillEncodingMenu(QMenu *menu)
+{
+    menu->clear();
+    TextEditorView *v = currentTextView();
+    QMenu *reopen = menu->addMenu(tr("Reopen with Encoding"));
+    QMenu *convert = menu->addMenu(tr("Convert to Encoding"));
+    reopen->setEnabled(v);
+    convert->setEnabled(v);
+    if (!v)
+        return;
+    for (const TextCodec::Info &e : TextCodec::all()) {
+        QAction *r = reopen->addAction(e.label);
+        r->setCheckable(true);
+        r->setChecked(e.id == v->encoding());
+        connect(r, &QAction::triggered, this, [this, v, id = e.id] {
+            v->reopenWithEncoding(id);
+            updateStatusBar();
+        });
+        QAction *c = convert->addAction(e.label);
+        c->setCheckable(true);
+        c->setChecked(e.id == v->encoding());
+        connect(c, &QAction::triggered, this, [this, v, id = e.id] {
+            v->convertToEncoding(id);
+            updateTabTitle(v);
+            updateStatusBar();
+        });
+    }
+    menu->addSeparator();
+    QAction *cur = menu->addAction(tr("Current: %1").arg(TextCodec::label(v->encoding())));
+    cur->setEnabled(false);
+}
+
+void MainWindow::applyEditorSettingsToAll()
+{
+    for (Pane *p : allPanes())
+        for (int i = 0; i < p->count(); ++i)
+            if (auto *t = qobject_cast<TextEditorView *>(p->widget(i)))
+                t->applyEditorSettings();
+}
+
+void MainWindow::zoomEditors(int delta)
+{
+    zoomArea(UiZoom::Center, delta);
+}
+
+// ---------------------------------------------------------------------
+// Доступность: шрифт интерфейса, масштаб областей
+// ---------------------------------------------------------------------
+
+void MainWindow::applyAppearanceSettings()
+{
+    UiZoom::applyInterfaceFont();                   // диалоги, меню, подсказки
+    setFont(UiZoom::interfaceFont());               // окно: с таблицей стилей шрифт приложения доходит не всегда
+    applyTheme(QSettings().value("ui/theme", "system").toString());
+    applyEditorSettingsToAll();
+    for (int a : {UiZoom::Tree, UiZoom::Chat, UiZoom::Bottom, UiZoom::Center})
+        applyAreaZoom(a);
+}
+
+int MainWindow::areaOf(const QWidget *w) const
+{
+    for (; w; w = w->parentWidget()) {
+        if (w == m_treePanel)
+            return UiZoom::Tree;
+        if (w == m_chatPanel)
+            return UiZoom::Chat;
+        if (w == m_bottom)
+            return UiZoom::Bottom;
+        if (w == m_stack)
+            return UiZoom::Center;
+    }
+    return -1;
+}
+
+int MainWindow::focusedArea() const
+{
+    const int a = areaOf(QApplication::focusWidget());
+    return a >= 0 ? a : int(UiZoom::Center);
+}
+
+void MainWindow::applyAreaZoom(int area)
+{
+    const auto a = UiZoom::Area(area);
+    const double k = UiZoom::factor(a);
+    const QFont base = UiZoom::interfaceFont();
+    switch (a) {
+    case UiZoom::Tree:
+        UiZoom::applyFontTree(m_treePanel, UiZoom::scaled(base, k));
+        break;
+    case UiZoom::Chat:
+        UiZoom::applyFontTree(m_chatPanel, UiZoom::scaled(base, k));
+        break;
+    case UiZoom::Bottom:
+        UiZoom::applyFontTree(m_bottom, UiZoom::scaled(base, k));
+        break;
+    case UiZoom::Center:
+        // Текстовые вкладки масштабирует сам QScintilla (applyEditorSettings),
+        // инструменты во вкладках (Git) — шрифт по масштабу редактора
+        for (ToolView *tv : allTools())
+            if (areaOf(tv) == UiZoom::Center)
+                UiZoom::applyFontTree(tv, UiZoom::scaled(base, k));
+        break;
+    }
+    for (ToolView *tv : allTools())
+        if (areaOf(tv) == area)
+            tv->applyZoom(k);
+}
+
+void MainWindow::zoomArea(int area, int delta)
+{
+    const auto a = UiZoom::Area(area);
+    if (a == UiZoom::Center) {
+        const int z = delta == 0 ? 0 : qBound(-8, TextEditorView::zoom() + delta, 30);
+        TextEditorView::setZoom(z);
+        applyEditorSettingsToAll();
+    } else {
+        const int p = UiZoom::percent(a);
+        UiZoom::setPercent(a, delta == 0 ? 100 : p + delta * 10);
+    }
+    applyAreaZoom(area);
+    statusBar()->showMessage(tr("%1: %2%").arg(UiZoom::areaName(a)).arg(UiZoom::percent(a)), 2000);
+}
+
+void MainWindow::showAccessibilityDialog(bool firstRun)
+{
+    AccessibilityDialog::Hooks hooks;
+    hooks.apply = [this] { applyAppearanceSettings(); };
+    hooks.setLanguage = [this](const QString &code) { setLanguage(code); };
+    AccessibilityDialog dlg(hooks, firstRun, this);
+    dlg.exec();
+    AccessibilityDialog::markFirstRunDone();
+}
+
+void MainWindow::showFirstRunSetupIfNeeded()
+{
+    if (!AccessibilityDialog::firstRunDone())
+        showAccessibilityDialog(true);
+}
+
+void MainWindow::chooseEditorFont()
+{
+    bool ok = false;
+    const QFont f = QFontDialog::getFont(&ok, TextEditorView::editorFont(), this, tr("Editor Font"),
+                                         QFontDialog::MonospacedFonts);
+    if (!ok)
+        return;
+    TextEditorView::setEditorFont(f);
+    applyEditorSettingsToAll();
+}
+
+// ---------------------------------------------------------------------
+// Операции с файлами в дереве
+// ---------------------------------------------------------------------
+
+static QString parentOf(const QString &path)
+{
+    const int i = path.lastIndexOf(QLatin1Char('/'));
+    return i > 0 ? path.left(i) : QStringLiteral("/");
+}
+
+static QString joinPath(const QString &dir, const QString &name)
+{
+    return dir.endsWith(QLatin1Char('/')) ? dir + name : dir + QLatin1Char('/') + name;
+}
+
+void MainWindow::pathsRenamed(const QString &from, const QString &to)
+{
+    for (Pane *p : allPanes()) {
+        for (int i = 0; i < p->count(); ++i) {
+            auto *v = qobject_cast<DocumentView *>(p->widget(i));
+            if (!v)
+                continue;
+            const QString dp = v->displayPath();
+            if (dp == from)
+                v->setDisplayPath(to);
+            else if (dp.startsWith(from + QLatin1Char('/')))
+                v->setDisplayPath(to + dp.mid(from.size()));
+            else
+                continue;
+            updateTabTitle(v);
+        }
+    }
+    updateStatusBar();
+}
+
+void MainWindow::renameSelected()
+{
+    bool isDir = false;
+    const QString path = m_treePanel->selectedPath(&isDir);
+    if (path.isEmpty() || path == m_remoteRoot || !ensureConnected())
+        return;
+    const QString oldName = QFileInfo(path).fileName();
+    QInputDialog dlg(this);
+    dlg.setWindowTitle(isDir ? tr("Rename Folder") : tr("Rename File"));
+    dlg.setLabelText(tr("New name:"));
+    dlg.setTextValue(oldName);
+    dlg.resize(420, dlg.sizeHint().height());
+    // Выделяем имя без расширения, как в проводнике
+    QTimer::singleShot(0, &dlg, [&dlg, oldName, isDir] {
+        if (auto *le = dlg.findChild<QLineEdit *>()) {
+            const int dot = oldName.lastIndexOf(QLatin1Char('.'));
+            le->setSelection(0, (!isDir && dot > 0) ? dot : int(oldName.size()));
+        }
+    });
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+    const QString newName = dlg.textValue().trimmed();
+    if (newName.isEmpty() || newName == oldName)
+        return;
+    if (newName.contains(QLatin1Char('/')) || newName.contains(QLatin1Char('\\'))) {
+        QMessageBox::warning(this, tr("Rename"), tr("The name cannot contain / or \\."));
+        return;
+    }
+    const QString to = joinPath(parentOf(path), newName);
+    if (!withReconnect([&] { return m_backend->rename(path, to); })) {
+        if (m_backend && m_backend->isConnected())
+            QMessageBox::warning(this, tr("Rename"), m_backend->lastError());
+        return;
+    }
+    pathsRenamed(path, to);
+    m_treePanel->refresh();
+}
+
+void MainWindow::moveItem(const QString &from, const QString &targetDir)
+{
+    if (from.isEmpty() || targetDir.isEmpty() || parentOf(from) == targetDir || from == targetDir
+        || targetDir.startsWith(from + QLatin1Char('/')) || !ensureConnected())
+        return;
+    const QString to = joinPath(targetDir, QFileInfo(from).fileName());
+    if (QMessageBox::question(this, tr("Move"), tr("Move \u201c%1\u201d to\n%2?").arg(QFileInfo(from).fileName(), targetDir))
+        != QMessageBox::Yes)
+        return;
+    if (!withReconnect([&] { return m_backend->rename(from, to); })) {
+        if (m_backend && m_backend->isConnected())
+            QMessageBox::warning(this, tr("Move"), m_backend->lastError());
+        return;
+    }
+    pathsRenamed(from, to);
+    m_treePanel->refresh();
+}
+
+void MainWindow::uploadDialog(bool folder, const QString &targetDir)
+{
+    const QString start = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+    QStringList paths;
+    if (folder) {
+        const QString d = QFileDialog::getExistingDirectory(this, tr("Upload Folder"), start);
+        if (!d.isEmpty())
+            paths << d;
+    } else {
+        paths = QFileDialog::getOpenFileNames(this, tr("Upload Files"), start);
+    }
+    if (!paths.isEmpty())
+        uploadLocal(paths, targetDir);
+}
+
+void MainWindow::uploadLocal(const QStringList &localPaths, const QString &targetDir)
+{
+    if (localPaths.isEmpty() || !ensureConnected())
+        return;
+
+    struct Item { QString local, remote; bool dir; qint64 size; };
+    QVector<Item> dirs, files;
+    qint64 total = 0;
+    for (const QString &p : localPaths) {
+        const QFileInfo fi(p);
+        const QString base = joinPath(targetDir, fi.fileName());
+        if (fi.isDir()) {
+            dirs.append({p, base, true, 0});
+            QDirIterator it(p, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden, QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                const QString lp = it.next();
+                const QFileInfo f = it.fileInfo();
+                const QString remote = joinPath(base, QDir(p).relativeFilePath(lp));
+                if (f.isDir())
+                    dirs.append({lp, remote, true, 0});
+                else if (f.isFile()) {
+                    files.append({lp, remote, false, f.size()});
+                    total += f.size();
+                }
+            }
+        } else if (fi.isFile()) {
+            files.append({p, base, false, fi.size()});
+            total += fi.size();
+        }
+    }
+    // Что уже есть в целевой папке — спросим один раз
+    QVector<FileEntry> existing;
+    m_backend->listDir(targetDir, existing);
+    QStringList clashes;
+    for (const QString &p : localPaths)
+        for (const FileEntry &e : existing)
+            if (e.name == QFileInfo(p).fileName())
+                clashes << e.name;
+    if (!clashes.isEmpty()) {
+        const auto btn = QMessageBox::question(this, tr("Upload"),
+            tr("Already in %1:\n%2\n\nReplace?").arg(targetDir, clashes.mid(0, 10).join(QLatin1Char('\n'))),
+            QMessageBox::Yes | QMessageBox::Cancel);
+        if (btn != QMessageBox::Yes)
+            return;
+    }
+    // Родительские папки раньше вложенных
+    std::sort(dirs.begin(), dirs.end(), [](const Item &a, const Item &b) { return a.remote.size() < b.remote.size(); });
+
+    QProgressDialog progress(tr("Uploading\u2026"), tr("Cancel"), 0, 1000, this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(300);
+    QStringList errors;
+    for (const Item &d : std::as_const(dirs))
+        m_backend->createDir(d.remote); // уже существует — не ошибка
+    qint64 doneBytes = 0;
+    int n = 0;
+    for (const Item &f : std::as_const(files)) {
+        if (progress.wasCanceled())
+            break;
+        progress.setLabelText(tr("Uploading %1 (%2 of %3)").arg(QFileInfo(f.local).fileName()).arg(++n).arg(files.size()));
+        const qint64 before = doneBytes;
+        const bool ok = withReconnect([&] {
+            return m_backend->uploadFile(f.local, f.remote,
+                [&](qint64 done) {
+                    progress.setValue(total > 0 ? int((before + done) * 1000 / total) : 0);
+                    QApplication::processEvents();
+                },
+                [&] { return progress.wasCanceled(); });
+        });
+        if (!ok && !progress.wasCanceled())
+            errors << QStringLiteral("%1: %2").arg(f.remote, m_backend ? m_backend->lastError() : QString());
+        doneBytes = before + f.size;
+        progress.setValue(total > 0 ? int(doneBytes * 1000 / total) : 1000);
+        if (m_backend && !m_backend->isConnected())
+            break;
+    }
+    progress.reset();
+    m_treePanel->refresh();
+    m_treePanel->expandPaths({targetDir});
+    if (!errors.isEmpty())
+        QMessageBox::warning(this, tr("Upload"), tr("Not uploaded:\n%1").arg(errors.mid(0, 15).join(QLatin1Char('\n'))));
+    else if (!progress.wasCanceled())
+        statusBar()->showMessage(tr("Uploaded %n file(s) to %1", nullptr, int(files.size())).arg(targetDir), 5000);
+}
+
+void MainWindow::downloadRemote(const QString &remotePath, bool isDir)
+{
+    if (!ensureConnected())
+        return;
+    const QString dest = QFileDialog::getExistingDirectory(this, tr("Download to"),
+        QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
+    if (dest.isEmpty())
+        return;
+
+    struct Item { QString remote, local; qint64 size; };
+    QVector<Item> files;
+    QStringList dirs;
+    const QString name = QFileInfo(remotePath).fileName();
+    if (isDir) {
+        // Обход папки на сервере
+        QStringList queue{remotePath};
+        while (!queue.isEmpty()) {
+            const QString dir = queue.takeFirst();
+            const QString localDir = QDir(dest).filePath(name + dir.mid(remotePath.size()));
+            dirs << localDir;
+            QVector<FileEntry> entries;
+            if (!withReconnect([&] { return m_backend->listDir(dir, entries); })) {
+                QMessageBox::warning(this, tr("Download"), m_backend ? m_backend->lastError() : QString());
+                return;
+            }
+            for (const FileEntry &e : entries) {
+                const QString rp = joinPath(dir, e.name);
+                if (e.isDir)
+                    queue << rp;
+                else
+                    files.append({rp, QDir(localDir).filePath(e.name), e.size});
+            }
+        }
+    } else {
+        files.append({remotePath, QDir(dest).filePath(name), -1});
+    }
+    for (const QString &d : std::as_const(dirs))
+        QDir().mkpath(d);
+
+    QProgressDialog progress(tr("Downloading\u2026"), tr("Cancel"), 0, int(files.size()), this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(300);
+    QStringList errors;
+    for (int i = 0; i < files.size(); ++i) {
+        if (progress.wasCanceled())
+            break;
+        const Item &f = files[i];
+        progress.setLabelText(tr("Downloading %1 (%2 of %3)").arg(QFileInfo(f.remote).fileName()).arg(i + 1).arg(files.size()));
+        progress.setValue(i);
+        const bool ok = withReconnect([&] {
+            return m_backend->downloadFile(f.remote, f.local, [&](qint64) { QApplication::processEvents(); },
+                                           [&] { return progress.wasCanceled(); });
+        });
+        if (!ok && !progress.wasCanceled())
+            errors << QStringLiteral("%1: %2").arg(f.remote, m_backend ? m_backend->lastError() : QString());
+        if (m_backend && !m_backend->isConnected())
+            break;
+    }
+    progress.setValue(int(files.size()));
+    if (!errors.isEmpty())
+        QMessageBox::warning(this, tr("Download"), tr("Not downloaded:\n%1").arg(errors.mid(0, 15).join(QLatin1Char('\n'))));
+    else if (!progress.wasCanceled())
+        statusBar()->showMessage(tr("Downloaded to %1").arg(QDir::toNativeSeparators(dest)), 6000);
+}
+
+// ---------------------------------------------------------------------
+// Сохранить всё, выход, сессия
+// ---------------------------------------------------------------------
+
+bool MainWindow::saveAll()
+{
+    QStringList failed;
+    int saved = 0;
+    for (Pane *p : allPanes()) {
+        for (int i = 0; i < p->count(); ++i) {
+            auto *v = qobject_cast<DocumentView *>(p->widget(i));
+            if (!v || !v->isDirty() || !v->canSave())
+                continue;
+            if (v->displayPath().isEmpty()) {
+                failed << p->tabText(i);
+                continue;
+            }
+            if (withReconnect([&] { return v->saveToBackend(m_backend, v->displayPath()); })) {
+                updateTabTitle(v);
+                ++saved;
+            } else {
+                failed << v->displayPath();
+            }
+        }
+    }
+    updateStatusBar();
+    if (!failed.isEmpty()) {
+        QMessageBox::warning(this, tr("Save All"), tr("Not saved:\n%1").arg(failed.join(QLatin1Char('\n'))));
+        return false;
+    }
+    if (saved)
+        statusBar()->showMessage(tr("Saved %n file(s)", nullptr, saved), 3000);
+    return true;
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    QStringList dirty;
+    for (Pane *p : allPanes())
+        for (int i = 0; i < p->count(); ++i)
+            if (auto *v = qobject_cast<DocumentView *>(p->widget(i)); v && v->isDirty())
+                dirty << (v->displayPath().isEmpty() ? p->tabText(i) : v->displayPath());
+    if (!dirty.isEmpty()) {
+        QMessageBox box(QMessageBox::Warning, tr("Unsaved Changes"),
+                        tr("These files have unsaved changes:\n%1\n\nSave them before closing?")
+                            .arg(dirty.mid(0, 12).join(QLatin1Char('\n'))),
+                        QMessageBox::SaveAll | QMessageBox::Discard | QMessageBox::Cancel, this);
+        box.setDefaultButton(QMessageBox::SaveAll);
+        const int r = box.exec();
+        if (r == QMessageBox::Cancel || (r == QMessageBox::SaveAll && !saveAll())) {
+            event->ignore();
+            return;
+        }
+    }
+    saveSession();
+    m_sessionSaved = true;
+    event->accept();
+}
+
+void MainWindow::saveSession()
+{
+    if (m_sessionSaved)
+        return;
+    QSettings s;
+    s.setValue("ui/geometry", saveGeometry());
+
+    QJsonObject root;
+    // Подключение: сохранённый профиль — по id (пароль в хранилище), локальная папка — по пути
+    if (!m_currentProfile.type.isEmpty()) {
+        QJsonObject conn;
+        conn["type"] = m_currentProfile.type;
+        conn["id"] = m_currentProfile.id;
+        conn["root"] = m_remoteRoot;
+        conn["name"] = m_connectionDisplayName;
+        conn["expanded"] = QJsonArray::fromStringList(m_treePanel->expandedPaths());
+        root["connection"] = conn;
+    }
+    QJsonArray wsArr;
+    for (Workspace *ws : std::as_const(m_workspaces)) {
+        QJsonObject w;
+        w["name"] = ws->name;
+        w["color"] = ws->color.name();
+        w["activePane"] = int(ws->panes().indexOf(ws->activePane()));
+        QJsonArray panes;
+        for (Pane *p : ws->panes()) {
+            QJsonObject po;
+            QJsonArray tabs;
+            int current = -1;
+            for (int i = 0; i < p->count(); ++i) {
+                QJsonObject t;
+                if (auto *tool = qobject_cast<ToolView *>(p->widget(i))) {
+                    t["tool"] = tool->toolId();
+                } else if (auto *v = qobject_cast<DocumentView *>(p->widget(i))) {
+                    if (v->displayPath().isEmpty())
+                        continue; // новый несохранённый файл
+                    t["path"] = v->displayPath();
+                    if (qobject_cast<HexView *>(v))
+                        t["hex"] = true;
+                    if (auto *tv = qobject_cast<TextEditorView *>(v)) {
+                        t["line"] = tv->currentLine();
+                        t["encoding"] = tv->encoding();
+                    }
+                } else {
+                    continue;
+                }
+                if (i == p->currentIndex())
+                    current = int(tabs.size());
+                tabs.append(t);
+            }
+            po["tabs"] = tabs;
+            po["current"] = current;
+            panes.append(po);
+        }
+        w["panes"] = panes;
+        wsArr.append(w);
+    }
+    root["workspaces"] = wsArr;
+    root["activeWorkspace"] = int(m_workspaces.indexOf(m_ws));
+    s.setValue("session/state", QJsonDocument(root).toJson(QJsonDocument::Compact));
+}
+
+void MainWindow::restoreSession()
+{
+    QSettings s;
+    if (!s.value("session/restore", true).toBool())
+        return;
+    const QJsonObject root = QJsonDocument::fromJson(s.value("session/state").toByteArray()).object();
+    if (root.isEmpty())
+        return;
+
+    // Области и панели — сразу, даже если подключиться не выйдет: раскладка останется прежней
+    const QJsonArray wsArr = root["workspaces"].toArray();
+    while (m_workspaces.size() < wsArr.size())
+        if (!newWorkspace())
+            break;
+    for (int i = 0; i < wsArr.size() && i < m_workspaces.size(); ++i) {
+        const QJsonObject w = wsArr.at(i).toObject();
+        Workspace *ws = m_workspaces.at(i);
+        if (!w["name"].toString().isEmpty())
+            ws->name = w["name"].toString();
+        if (QColor c(w["color"].toString()); c.isValid())
+            ws->color = c;
+        const int paneCount = qBound(1, int(w["panes"].toArray().size()), Workspace::kMaxPanes);
+        while (ws->panes().size() < paneCount && ws->addPane()) {}
+    }
+    refreshDock();
+
+    // Подключение
+    const QJsonObject conn = root["connection"].toObject();
+    const QString type = conn["type"].toString();
+    bool connected = false;
+    if (!type.isEmpty()) {
+        ConnectionProfile profile;
+        bool found = false;
+        if (type == QLatin1String("local") && conn["id"].toString().isEmpty()) {
+            profile.type = type;
+            profile.name = conn["name"].toString();
+            profile.remoteDir = conn["root"].toString();
+            found = QFileInfo(profile.remoteDir).isDir();
+        } else {
+            for (const ConnectionProfile &p : ConnectionStore::loadAll())
+                if (p.id == conn["id"].toString()) {
+                    profile = p;
+                    found = true;
+                }
+        }
+        if (found) {
+            // Как при обрыве: окно прогресса, повтор при ошибке, отмена
+            m_currentProfile = profile;
+            m_remoteRoot = conn["root"].toString();
+            m_connectionDisplayName = conn["name"].toString();
+            m_treePanel->clear();
+            updateWindowTitle();
+            QProgressDialog progress(tr("Connecting to \u201c%1\u201d\u2026").arg(m_connectionDisplayName),
+                                     tr("Cancel"), 0, 0, this);
+            progress.setWindowTitle(tr("Restoring Session"));
+            progress.setWindowModality(Qt::WindowModal);
+            progress.setMinimumDuration(400);
+            const QString baseLabel = progress.labelText();
+            connect(this, &MainWindow::connectStage, &progress, [&progress, baseLabel](const QString &t) {
+                progress.setLabelText(baseLabel + QStringLiteral("\n") + t);
+            });
+            bool ok = false;
+            QEventLoop loop;
+            connect(this, &MainWindow::reconnectFinished, &loop, [&](bool r) { ok = r; loop.quit(); });
+            connect(&progress, &QProgressDialog::canceled, &loop, [&] { cancelReconnect(); loop.quit(); });
+            startReconnect();
+            if (m_reconnecting)
+                loop.exec();
+            progress.reset();
+            connected = ok || (m_backend && m_backend->isConnected());
+            if (connected) {
+                QStringList exp;
+                for (const QJsonValue &v : conn["expanded"].toArray())
+                    exp << v.toString();
+                m_treePanel->expandPaths(exp);
+            } else {
+                            if (!progress.wasCanceled() && !m_reconnectError.isEmpty())
+                    QMessageBox::warning(this, tr("Restoring Session"),
+                                         tr("Cannot connect to \u201c%1\u201d:\n%2").arg(m_connectionDisplayName, m_reconnectError));
+                delete m_backend;
+                m_backend = nullptr;
+                m_currentProfile = ConnectionProfile();
+                m_currentProfile.type.clear();
+                m_connectionDisplayName.clear();
+                m_treePanel->clear();
+                setConnectedState(false);
+                updateWindowTitle();
+            }
+        }
+    }
+
+    // Вкладки
+    QStringList missing;
+    for (int i = 0; i < wsArr.size() && i < m_workspaces.size(); ++i) {
+        Workspace *ws = m_workspaces.at(i);
+        switchToWorkspace(ws);
+        const QJsonArray panes = wsArr.at(i).toObject()["panes"].toArray();
+        for (int pi = 0; pi < panes.size() && pi < ws->panes().size(); ++pi) {
+            Pane *pane = ws->panes().at(pi);
+            ws->setActivePane(pane);
+            const QJsonObject po = panes.at(pi).toObject();
+            QWidget *currentWidget = nullptr;
+            const QJsonArray tabs = po["tabs"].toArray();
+            for (int ti = 0; ti < tabs.size(); ++ti) {
+                const QJsonObject t = tabs.at(ti).toObject();
+                QWidget *opened = nullptr;
+                if (t.contains("tool")) {
+                    const ToolInfo *info = ToolRegistry::instance().find(t["tool"].toString());
+                    if (info && info->placement == ToolInfo::Tab) {
+                        openTool(info->id);
+                        opened = pane->currentWidget();
+                    }
+                } else if (connected) {
+                    const QString path = t["path"].toString();
+                    if (t["hex"].toBool())
+                        openFileAsHex(path, -1);
+                    else
+                        openFile(path, -1);
+                    DocumentView *v = findOpenView(path);
+                    if (!v) {
+                        missing << path;
+                        continue;
+                    }
+                    if (auto *tv = qobject_cast<TextEditorView *>(v)) {
+                        if (t.contains("encoding") && t["encoding"].toString() != tv->encoding())
+                            tv->reopenWithEncoding(t["encoding"].toString());
+                        if (t["line"].toInt() > 1)
+                            tv->goToLine(t["line"].toInt());
+                    }
+                    opened = v;
+                }
+                if (ti == po["current"].toInt())
+                    currentWidget = opened;
+            }
+            if (currentWidget)
+                pane->setCurrentWidget(currentWidget);
+        }
+        const int ap = wsArr.at(i).toObject()["activePane"].toInt();
+        if (ap >= 0 && ap < ws->panes().size())
+            ws->setActivePane(ws->panes().at(ap));
+    }
+    const int active = root["activeWorkspace"].toInt();
+    if (active >= 0 && active < m_workspaces.size())
+        switchToWorkspace(m_workspaces.at(active));
+    refreshDock();
+    updateStatusBar();
+    if (!missing.isEmpty())
+        statusBar()->showMessage(tr("Not reopened: %1").arg(missing.join(QStringLiteral(", "))), 8000);
 }

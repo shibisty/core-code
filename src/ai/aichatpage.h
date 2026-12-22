@@ -45,6 +45,7 @@ protected:
     bool eventFilter(QObject *obj, QEvent *e) override;
     void dragEnterEvent(QDragEnterEvent *e) override;
     void dropEvent(QDropEvent *e) override;
+    void changeEvent(QEvent *e) override; // тема сменилась — перерисовать (цвета ссылок и подписей вшиты в HTML)
 
 private:
     void send();

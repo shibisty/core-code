@@ -1,6 +1,8 @@
 #include "ftpbackend.h"
 
 #include <QTcpSocket>
+#include <QCoreApplication>
+#include <QThread>
 #include <QFile>
 #include <QRegularExpression>
 
@@ -61,10 +63,22 @@ bool FtpBackend::connectToHost(const QString &host, int port, const QString &use
 {
     disconnectBackend();
 
+    reportStage(QCoreApplication::translate("Connect", "Connecting to %1:%2\u2026").arg(host).arg(port));
     m_control = new QTcpSocket();
     m_control->connectToHost(host, port);
-    if (!m_control->waitForConnected(15000)) {
-        m_lastError = QStringLiteral("Не удалось подключиться к %1:%2").arg(host).arg(port);
+    // Ждём кусками, чтобы видеть отмену
+    bool connected = false;
+    for (int waited = 0; waited < 15000 && !connectCancelled(); waited += 250) {
+        if (m_control->waitForConnected(250)) {
+            connected = true;
+            break;
+        }
+        if (m_control->state() == QAbstractSocket::UnconnectedState)
+            break; // отказ сразу (порт закрыт, хост не найден)
+    }
+    if (!connected) {
+        m_lastError = connectCancelled() ? QStringLiteral("Cancelled")
+                                         : QStringLiteral("Не удалось подключиться к %1:%2: %3").arg(host).arg(port).arg(m_control->errorString());
         delete m_control;
         m_control = nullptr;
         return false;
@@ -78,6 +92,7 @@ bool FtpBackend::connectToHost(const QString &host, int port, const QString &use
         return false;
     }
 
+    reportStage(QCoreApplication::translate("Connect", "Signing in as %1\u2026").arg(user));
     code = sendCommand("USER " + user, &resp);
     if (code == 331) {
         code = sendCommand("PASS " + password, &resp);
@@ -101,6 +116,12 @@ bool FtpBackend::connectToHost(const QString &host, int port, const QString &use
 
     m_connected = true;
     return true;
+}
+
+void FtpBackend::moveToThreadHook(QThread *t)
+{
+    if (m_control)
+        m_control->moveToThread(t);
 }
 
 void FtpBackend::disconnectBackend()
@@ -408,6 +429,34 @@ bool FtpBackend::removeDirRecursive(const QString &path)
     int code = sendCommand("RMD " + path, &resp);
     if (code != 250) {
         m_lastError = QStringLiteral("Не удалось удалить папку: %1").arg(resp);
+        return false;
+    }
+    return true;
+}
+
+bool FtpBackend::isConnected() const
+{
+    return m_connected && m_control && m_control->state() == QAbstractSocket::ConnectedState;
+}
+
+bool FtpBackend::keepAlive()
+{
+    if (!isConnected())
+        return false;
+    if (sendCommand(QStringLiteral("NOOP")) == 0)
+        m_connected = false; // нет ответа — соединение потеряно
+    return isConnected();
+}
+
+bool FtpBackend::rename(const QString &from, const QString &to)
+{
+    QString resp;
+    if (sendCommand("RNFR " + from, &resp) != 350) {
+        m_lastError = QStringLiteral("Rename failed: %1").arg(resp.trimmed());
+        return false;
+    }
+    if (sendCommand("RNTO " + to, &resp) != 250) {
+        m_lastError = QStringLiteral("Rename failed: %1").arg(resp.trimmed());
         return false;
     }
     return true;

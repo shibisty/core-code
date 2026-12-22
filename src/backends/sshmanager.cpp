@@ -1,4 +1,12 @@
 #include "sshmanager.h"
+#ifndef _WIN32
+#include <cerrno>
+#include <cstring>
+#include <fcntl.h>
+#include <sys/select.h>
+#endif
+#include <QThread>
+#include <QCoreApplication>
 #include <cerrno>
 
 #include <QElapsedTimer>
@@ -43,8 +51,72 @@ SshManager::~SshManager()
     libssh2_exit();
 }
 
+// Ошибка из-за обрыва связи, а не из-за самой операции (нет файла, нет прав…)?
+void SshManager::noteLostConnection()
+{
+    if (!m_session)
+        return;
+    switch (libssh2_session_last_errno(m_session)) {
+    case LIBSSH2_ERROR_SOCKET_SEND:
+    case LIBSSH2_ERROR_SOCKET_RECV:
+    case LIBSSH2_ERROR_SOCKET_DISCONNECT:
+    case LIBSSH2_ERROR_SOCKET_TIMEOUT:
+    case LIBSSH2_ERROR_TIMEOUT:
+    case LIBSSH2_ERROR_BAD_SOCKET:
+        m_lost = true;
+        break;
+    case LIBSSH2_ERROR_SFTP_PROTOCOL:
+        if (m_sftp) {
+            const unsigned long fx = libssh2_sftp_last_error(m_sftp);
+            if (fx == LIBSSH2_FX_NO_CONNECTION || fx == LIBSSH2_FX_CONNECTION_LOST)
+                m_lost = true;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+bool SshManager::keepAlive()
+{
+    if (!isConnected())
+        return false;
+    // Сервер закрыл соединение (перезагрузка, kill, обрыв VPN с RST)? Сокет тогда
+    // «читается», а recv с MSG_PEEK возвращает 0 или ошибку — данные при этом не трогаем.
+    fd_set rfds;
+    FD_ZERO(&rfds);
+#ifdef _WIN32
+    FD_SET(static_cast<SOCKET>(m_sock), &rfds);
+#else
+    FD_SET(m_sock, &rfds);
+#endif
+    timeval tv{0, 0};
+    if (select(m_sock + 1, &rfds, nullptr, nullptr, &tv) > 0) {
+        char c;
+#ifdef _WIN32
+        const int n = recv(static_cast<SOCKET>(m_sock), &c, 1, MSG_PEEK);
+        const bool wouldBlock = n < 0 && WSAGetLastError() == WSAEWOULDBLOCK;
+#else
+        const int n = int(recv(m_sock, &c, 1, MSG_PEEK | MSG_DONTWAIT));
+        const bool wouldBlock = n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
+#endif
+        if (n == 0 || (n < 0 && !wouldBlock)) {
+            m_lost = true;
+            return false;
+        }
+    }
+    // Иначе — keepalive@openssh.com: держит соединение открытым для роутеров/NAT
+    // и при «тихом» обрыве даёт ошибку отправки
+    int next = 0;
+    const int rc = libssh2_keepalive_send(m_session, &next);
+    if (rc < 0 && rc != LIBSSH2_ERROR_EAGAIN)
+        m_lost = true;
+    return !m_lost;
+}
+
 void SshManager::setSftpError(const QString &context)
 {
+    noteLostConnection();
     char *errmsg = nullptr;
     int errlen = 0;
     if (m_session)
@@ -55,6 +127,7 @@ void SshManager::setSftpError(const QString &context)
 
 void SshManager::setSocketError(const QString &context)
 {
+    noteLostConnection();
 #ifdef _WIN32
     const int code = WSAGetLastError();
 #else
@@ -259,6 +332,7 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
     WSAStartup(MAKEWORD(2, 2), &wsadata);
 #endif
 
+    reportStage(QCoreApplication::translate("Connect", "Looking up %1\u2026").arg(host));
     struct addrinfo hints{};
     hints.ai_family = AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM;
@@ -271,27 +345,88 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
         m_lastError = QStringLiteral("Не удалось разрешить хост %1").arg(host);
         return false;
     }
-
-    m_sock = static_cast<int>(socket(res->ai_family, res->ai_socktype, res->ai_protocol));
-    if (m_sock < 0) {
+    if (connectCancelled()) {
         freeaddrinfo(res);
-        setSocketError("socket()");
+        m_lastError = QStringLiteral("Cancelled");
         return false;
     }
 
-    if (::connect(m_sock, res->ai_addr, static_cast<int>(res->ai_addrlen)) != 0) {
-        freeaddrinfo(res);
-        setSocketError("connect()");
+    // Неблокирующий connect с тайм-аутом по каждому адресу (IPv6, IPv4…):
+    // блокирующий ждал бы до 20 с (Windows) или минуты (Linux) и не отменялся
+    reportStage(QCoreApplication::translate("Connect", "Connecting to %1:%2\u2026").arg(host).arg(port));
+    static const int kConnectTimeoutMs = 15000;
+    QString lastErr;
+    for (struct addrinfo *ai = res; ai && m_sock < 0; ai = ai->ai_next) {
+        int s = static_cast<int>(socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol));
+        if (s < 0)
+            continue;
 #ifdef _WIN32
-        closesocket(m_sock);
+        u_long nb = 1;
+        ioctlsocket(s, FIONBIO, &nb);
 #else
-        close(m_sock);
+        fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) | O_NONBLOCK);
 #endif
-        m_sock = -1;
-        return false;
+        int rc = ::connect(s, ai->ai_addr, static_cast<int>(ai->ai_addrlen));
+        bool ok = rc == 0;
+        if (!ok) {
+#ifdef _WIN32
+            const bool inProgress = WSAGetLastError() == WSAEWOULDBLOCK;
+#else
+            const bool inProgress = errno == EINPROGRESS;
+#endif
+            QElapsedTimer t;
+            t.start();
+            while (inProgress && !connectCancelled() && t.elapsed() < kConnectTimeoutMs) {
+                fd_set wfds, efds;
+                FD_ZERO(&wfds);
+                FD_ZERO(&efds);
+                FD_SET(s, &wfds);
+                FD_SET(s, &efds);
+                timeval tv{0, 200 * 1000}; // 200 мс — проверяем отмену
+                const int sel = select(s + 1, nullptr, &wfds, &efds, &tv);
+                if (sel < 0)
+                    break;
+                if (sel > 0) {
+                    int err = 0;
+#ifdef _WIN32
+                    int len = sizeof(err);
+#else
+                    socklen_t len = sizeof(err);
+#endif
+                    getsockopt(s, SOL_SOCKET, SO_ERROR, reinterpret_cast<char *>(&err), &len);
+                    ok = err == 0;
+                    if (!ok)
+                        lastErr = QStringLiteral("connect(): socket error (code %1)").arg(err);
+                    break;
+                }
+            }
+            if (!ok && lastErr.isEmpty())
+                lastErr = connectCancelled() ? QStringLiteral("Cancelled")
+                                             : QStringLiteral("connect(): timed out after %1 s").arg(kConnectTimeoutMs / 1000);
+        }
+        if (ok) {
+#ifdef _WIN32
+            u_long blocking = 0;
+            ioctlsocket(s, FIONBIO, &blocking);
+#else
+            fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) & ~O_NONBLOCK);
+#endif
+            m_sock = s;
+        } else {
+#ifdef _WIN32
+            closesocket(s);
+#else
+            close(s);
+#endif
+        }
     }
     freeaddrinfo(res);
+    if (m_sock < 0) {
+        m_lastError = lastErr.isEmpty() ? QStringLiteral("connect(): no usable address for %1").arg(host) : lastErr;
+        return false;
+    }
 
+    reportStage(QCoreApplication::translate("Connect", "SSH handshake\u2026"));
     m_session = libssh2_session_init();
     if (!m_session) {
         m_lastError = "Не удалось создать SSH сессию";
@@ -299,6 +434,9 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
     }
 
     libssh2_session_set_blocking(m_session, 1);
+    // Без тайм-аута операция на «мёртвом» соединении висела бы минутами
+    libssh2_session_set_timeout(m_session, 30000);
+    m_lost = false;
 
     if (libssh2_session_handshake(m_session, m_sock) != 0) {
         setSftpError("SSH handshake");
@@ -306,6 +444,13 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
         return false;
     }
 
+    if (connectCancelled()) {
+        m_lastError = QStringLiteral("Cancelled");
+        disconnectFromHost();
+        return false;
+    }
+    reportStage(keyPath.isEmpty() ? QCoreApplication::translate("Connect", "Signing in as %1\u2026").arg(user)
+                                  : QCoreApplication::translate("Connect", "Signing in as %1 with a key\u2026").arg(user));
     int authRc = -1;
     if (!keyPath.isEmpty()) {
         QString usableKeyPath = preparePrivateKey(keyPath);
@@ -335,12 +480,22 @@ bool SshManager::connectToHost(const QString &host, int port, const QString &use
         return false;
     }
 
+    if (connectCancelled()) {
+        m_lastError = QStringLiteral("Cancelled");
+        disconnectFromHost();
+        return false;
+    }
+    reportStage(QCoreApplication::translate("Connect", "Opening SFTP\u2026"));
     m_sftp = libssh2_sftp_init(m_session);
     if (!m_sftp) {
         setSftpError("Не удалось инициализировать SFTP");
         disconnectFromHost();
         return false;
     }
+
+    // keepalive@openssh.com каждые 30 с (отправляет keepAlive() по таймеру окна).
+    // Только после входа: настроенный до рукопожатия, он ломает обмен ключами в libssh2.
+    libssh2_keepalive_config(m_session, 1, 15); // таймер окна — раз в 30 с, отправка каждый раз
 
     return true;
 }
@@ -349,11 +504,14 @@ void SshManager::disconnectFromHost()
 {
     shellClose();
     if (m_sftp) {
+        if (m_lost)
+            libssh2_session_set_timeout(m_session, 2000);
         libssh2_sftp_shutdown(m_sftp);
         m_sftp = nullptr;
     }
     if (m_session) {
-        libssh2_session_disconnect(m_session, "bye");
+        if (!m_lost) // по оборванному соединению прощаться бессмысленно (и долго)
+            libssh2_session_disconnect(m_session, "bye");
         libssh2_session_free(m_session);
         m_session = nullptr;
     }
@@ -807,4 +965,20 @@ void SshManager::shellClose()
     }
     libssh2_channel_free(m_shell);
     m_shell = nullptr;
+}
+
+bool SshManager::rename(const QString &from, const QString &to)
+{
+    if (!m_sftp) {
+        m_lastError = QStringLiteral("No active SFTP connection");
+        return false;
+    }
+    const QByteArray a = from.toUtf8(), b = to.toUtf8();
+    // Без флага перезаписи: существующий файл не затираем (сервер вернёт ошибку)
+    if (libssh2_sftp_rename_ex(m_sftp, a.constData(), unsigned(a.size()), b.constData(), unsigned(b.size()),
+                               LIBSSH2_SFTP_RENAME_ATOMIC | LIBSSH2_SFTP_RENAME_NATIVE) != 0) {
+        setSftpError(QStringLiteral("Failed to rename %1").arg(from));
+        return false;
+    }
+    return true;
 }

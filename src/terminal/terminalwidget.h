@@ -28,6 +28,7 @@ public:
     void attachSession(ShellSession *session);
     void sendText(const QString &text);
     void writeLocal(const QByteArray &vt) { feed(vt); } // показать текст (с VT-кодами) в окне
+    void setZoom(double factor); // 1.0 — обычный размер шрифта терминала
     int columns() const { return m_cols; }
     int rows() const { return m_rows; }
 

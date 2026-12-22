@@ -18,6 +18,7 @@ public:
     virtual QString currentRoot() const = 0;       // корень дерева файлов
     virtual QString currentDirectory() const = 0;  // папка открытого файла, иначе корень
     virtual const Theme &currentTheme() const = 0;
+    virtual void openFileAt(const QString &path, int line) = 0; // открыть во вкладке (line ≤ 0 — без перехода)
 };
 
 // Вкладка-инструмент: не привязана к файлу (displayPath пуст), живёт в
@@ -34,6 +35,10 @@ public:
     virtual QString toolId() const = 0;
     virtual QString toolTitle() const = 0;            // уже переведённый
     virtual void applyTheme(const Theme &) {}
+    // Масштаб области, где лежит инструмент (1.0 — как есть). Обычный текст
+    // наследует шрифт области сам; переопределять нужно только там, где шрифт
+    // задан явно (терминал, diff).
+    virtual void applyZoom(double) {}
     // Подключение сменилось/оборвалось: инструмент должен забыть старый worker.
     virtual void connectionReset() {}
 

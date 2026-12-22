@@ -700,6 +700,18 @@ void TerminalWidget::paintEvent(QPaintEvent *)
     }
 }
 
+void TerminalWidget::setZoom(double factor)
+{
+    QFont f = terminalFont();
+    f.setPointSizeF(qMax(5.0, f.pointSizeF() * factor));
+    setFont(f);
+    updateFontMetrics();
+    // Пересчёт строк/столбцов под новый размер клетки — как при изменении окна
+    QResizeEvent ev(size(), size());
+    resizeEvent(&ev);
+    viewport()->update();
+}
+
 void TerminalWidget::resizeEvent(QResizeEvent *e)
 {
     QAbstractScrollArea::resizeEvent(e);

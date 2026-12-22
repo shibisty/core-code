@@ -1,4 +1,5 @@
 #include "texteditorview.h"
+#include "uizoom.h"
 
 #include <QVBoxLayout>
 #include <QFile>
@@ -15,8 +16,15 @@
 #include <QKeyEvent>
 #include <QEvent>
 #include <climits>
+#include <QFontDatabase>
+#include <QInputDialog>
+#include <QSettings>
+#include "findbar.h"
+#include "textcodec.h"
 
 #include <Qsci/qsciscintilla.h>
+#include <Qsci/qscicommand.h>
+#include <Qsci/qscicommandset.h>
 #include <Qsci/qsciscintillabase.h>
 // Если сборка упадёт на каком-то конкретном заголовке ниже (значит в вашей
 // версии QScintilla этот лексер не установлен как публичный) — просто
@@ -109,6 +117,19 @@ TextEditorView::TextEditorView(QWidget *parent) : DocumentView(parent)
 {
     m_editor = new QsciScintilla(this);
     m_editor->setUtf8(true);
+    // Сочетания, которые QScintilla забирает себе, а в окне они заняты командами:
+    // Ctrl+\ — «разделить панель», Ctrl+G/H/F, Ctrl+Q и пр. уже свободны
+    if (QsciCommandSet *cmds = m_editor->standardCommands()) {
+        for (QsciCommand *c : cmds->commands()) {
+            const int k = c->key(), alt = c->alternateKey();
+            for (int bad : {int(Qt::Key_Backslash | Qt::CTRL), int(Qt::Key_Backslash | Qt::CTRL | Qt::SHIFT)}) {
+                if (k == bad)
+                    c->setKey(0);
+                if (alt == bad)
+                    c->setAlternateKey(0);
+            }
+        }
+    }
     m_editor->setMarginType(0, QsciScintilla::NumberMargin);
     m_editor->setMarginWidth(0, "0000");
     m_editor->setBraceMatching(QsciScintilla::SloppyBraceMatch);
@@ -117,9 +138,14 @@ TextEditorView::TextEditorView(QWidget *parent) : DocumentView(parent)
     m_editor->setTabWidth(4);
     m_editor->setCaretLineVisible(true);
 
+    m_findBar = new FindBar(m_editor, this);
+
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(m_editor);
+    layout->setSpacing(0);
+    layout->addWidget(m_editor, 1);
+    layout->addWidget(m_findBar);
+    applyEditorSettings();
 
     connect(m_editor, &QsciScintilla::textChanged, this, [this]() {
         m_dirty = true;
@@ -192,7 +218,7 @@ bool TextEditorView::loadFromBackend(FileBackend *backend, const QString &path, 
         }
 
         if (!downloadOk) {
-            if (!cancelled)
+            if (!cancelled && backend->isConnected()) // обрыв связи — молча: окно переподключится и повторит
                 QMessageBox::warning(this, tr("Error"), backend->lastError());
             return false;
         }
@@ -271,7 +297,7 @@ bool TextEditorView::saveToBackend(FileBackend *backend, const QString &path)
     }
 
     if (!uploadOk) {
-        if (!cancelled)
+        if (!cancelled && backend->isConnected()) // обрыв связи — молча: окно переподключится и повторит
             QMessageBox::warning(this, tr("Upload Error"), backend->lastError());
         return false;
     }
@@ -282,7 +308,7 @@ bool TextEditorView::saveToBackend(FileBackend *backend, const QString &path)
     return true;
 }
 
-void TextEditorView::loadTextIntoEditor(const QString &localPath)
+void TextEditorView::loadTextIntoEditor(const QString &localPath, const QString &forcedEncoding)
 {
     // Грузим содержимое кусками через append() — каждый кусок конвертируется
     // в QString только сам по себе (4 МБ за раз), а не весь файл целиком.
@@ -313,15 +339,24 @@ void TextEditorView::loadTextIntoEditor(const QString &localPath)
 
     bool cancelled = false;
     bool eolDetected = false;
+    // Кодировка — по первым 64 КБ (BOM, корректный UTF-8, иначе угадываем однобайтовую)
+    m_encoding = forcedEncoding.isEmpty() ? TextCodec::detect(f.peek(64 * 1024)) : forcedEncoding;
+    TextCodec::Decoder decoder(m_encoding);
+    bool first = true;
     while (!f.atEnd()) {
         QByteArray chunk = f.read(chunkSize);
+        if (first) {
+            chunk.remove(0, TextCodec::bomLength(chunk, m_encoding));
+            first = false;
+        }
+        const QString text = decoder.decode(chunk);
         if (!eolDetected) {
             // Определяем стиль переноса строк по первому куску файла — этого
             // достаточно, файлы почти никогда не смешивают стили построчно.
-            m_editor->setEolMode(detectEolMode(chunk));
+            m_editor->setEolMode(detectEolMode(text.left(1024 * 1024).toUtf8()));
             eolDetected = true;
         }
-        m_editor->append(QString::fromUtf8(chunk));
+        m_editor->append(text);
         processed += chunk.size();
         if (progress) {
             progress->setValue(int(qMin(processed / 1024, qint64(INT_MAX))));
@@ -367,8 +402,12 @@ bool TextEditorView::saveEditorToFile(const QString &localPath)
     }
 
     bool ok = true;
-    for (int i = 0; i < totalLines; ++i) {
-        QByteArray lineBytes = m_editor->text(i).toUtf8(); // включает символ(ы) конца строки
+    const QByteArray bom = TextCodec::bom(m_encoding);
+    if (!bom.isEmpty() && f.write(bom) != bom.size())
+        ok = false;
+    bool lossy = false;
+    for (int i = 0; ok && i < totalLines; ++i) {
+        QByteArray lineBytes = TextCodec::encode(m_editor->text(i), m_encoding, &lossy); // включает символ(ы) конца строки
         if (f.write(lineBytes) != lineBytes.size()) {
             ok = false;
             break;
@@ -389,6 +428,10 @@ bool TextEditorView::saveEditorToFile(const QString &localPath)
     }
 
     f.close();
+    if (ok && lossy)
+        QMessageBox::warning(this, tr("Encoding"),
+                             tr("Some characters cannot be stored in %1 and were saved as “?”. "
+                                "Use UTF-8 to keep them (status bar → encoding).").arg(TextCodec::label(m_encoding)));
     return ok;
 }
 
@@ -535,6 +578,10 @@ void TextEditorView::styleLexer(QsciLexer *lexer)
         return;
 
     const Theme &t = m_theme;
+    // Моноширинный шрифт для всех стилей: у многих лексеров QScintilla по умолчанию пропорциональный
+    const QFont font = editorFont();
+    lexer->setDefaultFont(font);
+    lexer->setFont(font);
     lexer->setDefaultPaper(t.editorBackground);
     lexer->setDefaultColor(t.editorForeground);
     lexer->setPaper(t.editorBackground);
@@ -592,7 +639,7 @@ QString TextEditorView::cursorSummary() const
 
 QString TextEditorView::eolSummary() const
 {
-    return QStringLiteral("UTF-8 / %1").arg(eolModeLabel(m_editor->eolMode()));
+    return QStringLiteral("%1 / %2").arg(TextCodec::shortLabel(m_encoding), eolModeLabel(m_editor->eolMode()));
 }
 
 void TextEditorView::showEolMenu()
@@ -616,9 +663,22 @@ void TextEditorView::showEolMenu()
         act->setData(int(opt.mode));
         group->addAction(act);
     }
+    menu.addSeparator();
+    QMenu *reopen = menu.addMenu(tr("Reopen with Encoding"));
+    QMenu *convert = menu.addMenu(tr("Convert to Encoding"));
+    for (const TextCodec::Info &e : TextCodec::all()) {
+        QAction *r = reopen->addAction(e.label);
+        r->setCheckable(true);
+        r->setChecked(e.id == m_encoding);
+        connect(r, &QAction::triggered, this, [this, id = e.id] { reopenWithEncoding(id); });
+        QAction *c = convert->addAction(e.label);
+        c->setCheckable(true);
+        c->setChecked(e.id == m_encoding);
+        connect(c, &QAction::triggered, this, [this, id = e.id] { convertToEncoding(id); });
+    }
 
     QAction *chosen = menu.exec(QCursor::pos());
-    if (!chosen)
+    if (!chosen || !group->actions().contains(chosen))
         return;
 
     auto newMode = static_cast<QsciScintilla::EolMode>(chosen->data().toInt());
@@ -647,4 +707,114 @@ void TextEditorView::goToLine(int line)
     m_editor->setCursorPosition(line - 1, 0);
     m_editor->ensureLineVisible(line - 1);
     m_editor->setFocus();
+}
+
+int TextEditorView::currentLine() const
+{
+    int line = 0, col = 0;
+    m_editor->getCursorPosition(&line, &col);
+    return line + 1;
+}
+
+int TextEditorView::lineCount() const
+{
+    return m_editor->lines();
+}
+
+void TextEditorView::showFind(bool replace)
+{
+    m_findBar->open(replace);
+}
+
+void TextEditorView::findNext(bool backwards)
+{
+    m_findBar->findNext(backwards);
+}
+
+// ---------------------------------------------------------------- кодировка
+
+bool TextEditorView::reopenWithEncoding(const QString &id)
+{
+    if (m_localTempPath.isEmpty() || id == m_encoding)
+        return false;
+    if (m_dirty && QMessageBox::question(this, tr("Reopen with Encoding"),
+                                         tr("Unsaved changes will be lost. Reopen \u201c%1\u201d in %2?")
+                                             .arg(QFileInfo(m_path).fileName(), TextCodec::label(id))) != QMessageBox::Yes)
+        return false;
+    int line = 0, col = 0;
+    m_editor->getCursorPosition(&line, &col);
+    // Копия файла (или сам файл для локальной папки) — ровно те байты, что на сервере
+    loadTextIntoEditor(m_localTempPath, id);
+    m_editor->setCursorPosition(qMin(line, m_editor->lines() - 1), 0);
+    m_dirty = false;
+    emit dirtyChanged(false);
+    emit statusChanged();
+    return true;
+}
+
+void TextEditorView::convertToEncoding(const QString &id)
+{
+    if (id == m_encoding)
+        return;
+    m_encoding = id;
+    m_dirty = true; // при сохранении файл будет записан в новой кодировке
+    emit dirtyChanged(true);
+    emit statusChanged();
+}
+
+void TextEditorView::showEncodingMenu(const QPoint &globalPos)
+{
+    Q_UNUSED(globalPos)
+    showEolMenu();
+}
+
+// ---------------------------------------------------------------- шрифт и масштаб
+
+QFont TextEditorView::editorFont()
+{
+    QFont f;
+    const QString saved = QSettings().value(QStringLiteral("editor/font")).toString();
+    if (!saved.isEmpty() && f.fromString(saved))
+        return f;
+    f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    const QStringList fams = QFontDatabase::families();
+    for (const char *name : {"Cascadia Mono", "Consolas", "JetBrains Mono", "SF Mono", "Menlo", "DejaVu Sans Mono",
+                             "Liberation Mono", "Ubuntu Mono"}) {
+        if (fams.contains(QString::fromLatin1(name))) {
+            f.setFamily(QString::fromLatin1(name));
+            break;
+        }
+    }
+    f.setStyleHint(QFont::Monospace);
+    f.setFixedPitch(true);
+    f.setPointSize(10);
+    return f;
+}
+
+void TextEditorView::setEditorFont(const QFont &f)
+{
+    QSettings().setValue(QStringLiteral("editor/font"), f.toString());
+}
+
+int TextEditorView::zoom()
+{
+    return QSettings().value(QStringLiteral("editor/zoom"), 0).toInt();
+}
+
+void TextEditorView::setZoom(int level)
+{
+    QSettings().setValue(QStringLiteral("editor/zoom"), qBound(-8, level, 20));
+}
+
+void TextEditorView::applyEditorSettings()
+{
+    const QFont f = editorFont();
+    m_editor->setFont(f);
+    m_editor->setMarginsFont(f);
+    styleLexer(m_editor->lexer());
+    m_editor->zoomTo(zoom());
+    m_editor->setMarginWidth(0, QStringLiteral("00000"));
+    // Доступность: толще и не мигающий курсор — его легче найти глазами
+    m_editor->setCaretWidth(UiZoom::caretWidth());
+    m_editor->SendScintilla(QsciScintillaBase::SCI_SETCARETPERIOD, UiZoom::caretBlink() ? 500 : 0);
 }

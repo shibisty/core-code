@@ -27,11 +27,29 @@ look through git history and run terminals, all in one window.
 - Saved connection profiles. Passwords are kept in the Windows Credential Manager (or QtKeychain
   on other systems), not in plain text. Old plain-text passwords are moved there on first start.
 - Import and export of FileZilla site lists and PuTTY sessions.
-- Automatic reconnect offer when a connection drops.
+- Connecting never freezes the window: it runs in the background with its stages shown (looking up the host,
+  connecting, SSH handshake, signing in, opening SFTP) and a seconds counter, and can be cancelled. The TCP
+  connect gives up after 15 s per address.
+- Connection status in the bottom left corner: a green dot when connected (name, type, `user@host`), a spinner
+  while connecting or reconnecting (stage, attempt, countdown to the next attempt), red when the connection is
+  lost. Click it to reconnect, stop, disconnect or open the connection list.
+- Automatic reconnect when a connection drops, like FileZilla: the next action (opening, saving, expanding
+  a folder) reconnects silently, and an idle dropped connection is retried in the background.
+- File operations in the tree: rename (`F2`), delete (`Del`), move by drag and drop, upload files or
+  folders by dragging them from Explorer/Finder or with *Upload Files Here…*, download files and folders,
+  copy path or name.
 
 **Editing**
 - Text editor on QScintilla with syntax highlighting for about 40 languages, line-ending detection
   and switching.
+- Find and replace bar (`Ctrl+F`, `Ctrl+H`, `F3` / `Shift+F3`): match case, whole word, regular
+  expressions, match counter, *Replace All* as one undo step. *Go to Line* (`Ctrl+G`).
+- *Find in Files* (`Ctrl+Shift+F`) over the current connection (grep over SSH, results grouped by file,
+  a double click opens the line).
+- Encodings: UTF-8 (with or without BOM), UTF-16, Windows-1251, KOI8-R/U, CP866, Windows-1250/1252,
+  ISO-8859-1/5. The encoding is detected on open, shown in the status bar, and can be changed with
+  *Encoding → Reopen with / Convert to*. Saving keeps the file's encoding and BOM.
+- Monospace editor font (*View → Editor Font…*) and zoom (`Ctrl+=`, `Ctrl+-`, `Ctrl+0`), kept between runs.
 - Image viewer and a read-only hex viewer (first 2 MB). "Open as Hex" works for any file.
 - Large files are transferred in chunks, not loaded into memory at once.
 
@@ -42,7 +60,22 @@ look through git history and run terminals, all in one window.
   (`Ctrl+Shift+N` new, `Ctrl+Shift+PgUp` / `PgDown` to switch).
 - AI chat in the right sidebar (`Ctrl+Shift+L`), see below.
 - Bottom tool panel (`Ctrl+J`) for terminals and commands.
-- Light and dark themes (`themes/*.ini`), English and Russian UI, switched live.
+- Theme list in the top right corner of the window: System (follows the OS light/dark setting), Light, Dark,
+  High Contrast Dark and High Contrast Light. Colors live in `themes/*.ini` next to the program; any other
+  `themes/<name>.ini` shows up in the list too. English and Russian UI, switched live.
+- The session is restored on start: the connection, workspaces, split panes, open tabs (with cursor line and
+  encoding) and expanded folders (*File → Restore Session on Startup*). Closing the window with unsaved files
+  asks to save them; *File → Save All* (`Ctrl+Alt+S`).
+
+**Accessibility**
+- On first start a short setup window asks for the language, theme, interface text size, editor font and size,
+  sizes of the side panels and the cursor width and blinking. It is always available from the **Aa** button in
+  the top bar and *View → Accessibility & Appearance…*. Changes apply at once; *Cancel* restores the previous ones.
+- Each part of the window has its own zoom: code, file tree, chat and bottom panel (terminals, search).
+  `Ctrl` + mouse wheel zooms the part under the pointer; `Ctrl+=`, `Ctrl+-` and `Ctrl+0` the part with the focus.
+  *View → Reset Zoom Everywhere* resets all of them.
+- High contrast themes use pure black or white backgrounds with text contrast above 7:1; focused input fields
+  get an accent border.
 
 **AI chat**
 - Claude (Anthropic API) or any OpenAI-compatible service: OpenAI, OpenRouter, or local Ollama and LM Studio.
@@ -81,6 +114,7 @@ look through git history and run terminals, all in one window.
 | Terminal: CMD / PowerShell / Shell | `` Ctrl+` `` | Local shell (CMD and PowerShell on Windows, your `$SHELL` on Linux and macOS) with a full VT100/xterm emulator (colors, cursor, alternate screen, so vim and htop work). |
 | Terminal: CMD / PowerShell (administrator) | | The same, elevated through a UAC prompt. |
 | Terminal: SSH | | Shell on the server of the current SSH connection, with a PTY. |
+| Find in Files | `Ctrl+Shift+F` | Searches text in the files of a folder of the current connection. |
 | Run Command | `Ctrl+Shift+R` | Runs one command in the current folder (locally or over SSH) and shows its output. |
 
 Several terminals can be open at once. Tools that talk to the server (Git, SSH terminal,
@@ -215,7 +249,10 @@ src/
     backendworker.*     BackendWorker: a dedicated connection + thread for a tool; jobs run in
                         order, results come back to the UI thread
     backendregistry.*   Connection types: id -> factory
+    connecttask.*       Connecting by profile in a background thread: stages, cancel, hand-over to the UI thread
     secretstore.*       Passwords: Windows Credential Manager / QtKeychain
+    uizoom.*            Zoom of window parts, interface font size, cursor settings (accessibility)
+    textcodec.*         Text encodings: detection, BOM, decoding/encoding (single-byte tables in textcodectables.h)
     theme.h, thememanager.*, languages.h
 
   backends/
@@ -230,6 +267,7 @@ src/
     documentview.h      DocumentView: the base class for anything shown in a tab
     viewerregistry.*    File extension -> viewer factory
     texteditorview.*, imageview.*, hexview.*
+    findbar.*           Find / replace bar of the text editor
 
   tools/
     toolview.h          ToolHost (what a tool can ask the app) and ToolView (a tab without a file)
@@ -237,6 +275,7 @@ src/
     gitclient.*, gitview.*        Git history browser
     terminalview.*, shellsessions.cpp   Terminal tab and the SSH shell session
     commandview.*       Run Command
+    findinfilesview.*   Find in Files
 
   ai/
     aiclient.*          Streaming client: Anthropic Messages and OpenAI Chat Completions (from Explorer 2)
@@ -248,16 +287,18 @@ src/
     mcpserver.*         Our MCP server for external clients (Streamable HTTP + `--mcp` stdio bridge, from Explorer 2)
 
   terminal/             Terminal emulator and ConPTY/forkpty process, taken from the Explorer 2 project
-    pty.*               PtyProcess, elevated helper over named pipes
+    ptyprocess.*        PtyProcess, elevated helper over named pipes
     terminalwidget.*    VT100/xterm emulator widget
 
   widgets/
     filetreepanel.*     File tree of the current connection
+    connectionindicator.*  Connection status dot in the status bar (connected, connecting, lost)
+    accessibilitydialog.*  First-run and View menu setup: language, theme, text sizes, cursor
     pane.*, workspace.*, workspacedock.*   Panes, workspaces, workspace tiles
     bottompanel.*, chatpanel.*
 
 resources/       logo (SVG + PNG sizes), resources.qrc
-themes/          light.ini, dark.ini
+themes/          light.ini, dark.ini, hc-dark.ini, hc-light.ini
 translations/    ssheditor_ru.ts / .qm
 packaging/       windows (app.ico, app.rc.in), macos (corecode.icns), linux (corecode.desktop),
                  msix (manifest template, store.config.json, tile assets)
@@ -296,7 +337,7 @@ appears in the *Tools* menu automatically.
 
 - The hex viewer shows only the first 2 MB of a file.
 - Git is read-only: no staging, committing or checkout yet.
-- Workspaces and their open tabs are not restored after restart.
+- Unsaved changes are not kept between runs: closing asks to save them, and the session reopens the saved files.
 - Some newer UI strings are not translated to Russian yet, and the terminal's own messages are in Russian only.
 - Plugins are compiled in; there is no runtime plugin loading.
 - The connection form in `ProfileEditorDialog` is written by hand per type, not generated from a schema.
@@ -308,4 +349,4 @@ appears in the *Tools* menu automatically.
 3. ~~Terminal~~
 4. ~~LLM chat (Anthropic and OpenAI-compatible providers) in the right sidebar~~
 5. ~~MCP client, so the chat can use tools~~
-6. Git write operations, workspace persistence
+6. Git write operations, ~~workspace persistence~~

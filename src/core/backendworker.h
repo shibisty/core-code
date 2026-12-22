@@ -55,6 +55,7 @@ public:
         using R = std::invoke_result_t<Job, FileBackend *>;
         QPointer<QObject> ctx(context);
         post([this, job = std::move(job), done = std::move(done), ctx]() mutable {
+            ensureBackend(); // соединение оборвалось — тихо переподключаемся перед заданием
             if constexpr (std::is_void_v<R>) {
                 job(m_backend);
                 if (ctx)
@@ -75,6 +76,7 @@ signals:
 
 private:
     void post(std::function<void()> fn);
+    void ensureBackend(); // в рабочем потоке
 
     ConnectionProfile m_profile;
     QThread m_thread;

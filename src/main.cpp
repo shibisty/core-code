@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QTimer>
 #include <QIcon>
 #include <cstring>
 #include "mainwindow.h"
@@ -13,6 +14,7 @@
 #include "toolregistry.h"
 #include "commandview.h"
 #include "gitview.h"
+#include "findinfilesview.h"
 #include "terminalview.h"
 #include "ptyprocess.h"
 #include "mcpserver.h"
@@ -58,6 +60,13 @@ static void registerBuiltinTools()
     cmd.shortcut = QStringLiteral("Ctrl+Shift+R");
     cmd.create = [](ToolHost *host, QWidget *parent) -> ToolView * { return new CommandView(host, parent); };
     ToolRegistry::instance().registerTool(cmd);
+
+    ToolInfo find;
+    find.id = QStringLiteral("findinfiles");
+    find.titleKey = QT_TRANSLATE_NOOP("Tools", "Find in Files");
+    find.placement = ToolInfo::Bottom; // Ctrl+Shift+F — в меню Search
+    find.create = [](ToolHost *host, QWidget *parent) -> ToolView * { return new FindInFilesView(host, parent); };
+    ToolRegistry::instance().registerTool(find);
 
     ToolInfo git;
     git.id = QStringLiteral("git");
@@ -133,9 +142,14 @@ int main(int argc, char *argv[])
     // к SshEditor.exe; FileZilla будет вызывать его как
     // "SshEditor.exe" "путь_к_временному_файлу").
     const QStringList args = QApplication::arguments();
-    if (args.size() > 1) {
-        w.openStandaloneLocalFile(args.at(1));
-    }
+    QTimer::singleShot(0, &w, [&w, args] {
+        // Первый запуск: язык, тема, размер текста — до всего остального
+        w.showFirstRunSetupIfNeeded();
+        if (args.size() > 1)
+            w.openStandaloneLocalFile(args.at(1));
+        else
+            w.restoreSession(); // прошлая сессия: подключение и вкладки (File → Restore Session on Startup)
+    });
 
     return app.exec();
 }

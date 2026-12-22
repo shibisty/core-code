@@ -598,6 +598,13 @@ void AiChatPage::appendNotice(const QString &html)
     c.insertHtml(html);
 }
 
+void AiChatPage::changeEvent(QEvent *e)
+{
+    QWidget::changeEvent(e);
+    if (e->type() == QEvent::PaletteChange && !m_busy)
+        render();
+}
+
 void AiChatPage::render()
 {
     QScrollBar *sb = m_view->verticalScrollBar();

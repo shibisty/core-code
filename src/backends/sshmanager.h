@@ -29,6 +29,7 @@ class SshManager : public QObject, public FileBackend, public CommandExecutor
 {
     Q_OBJECT
 public:
+    void moveToThreadHook(QThread *t) override { moveToThread(t); }
     explicit SshManager(QObject *parent = nullptr);
     ~SshManager() override;
 
@@ -44,7 +45,8 @@ public:
 
     void disconnectFromHost();
     void disconnectBackend() override { disconnectFromHost(); }
-    bool isConnected() const override { return m_session != nullptr; }
+    bool isConnected() const override { return m_session != nullptr && !m_lost; }
+    bool keepAlive() override;
 
     // Список файлов/папок в директории remotePath (без рекурсии).
     bool listDir(const QString &remotePath, QVector<FileEntry> &out) override;
@@ -61,6 +63,7 @@ public:
 
     bool createDir(const QString &remotePath) override;
     bool removeDirRecursive(const QString &remotePath) override;
+    bool rename(const QString &from, const QString &to) override;
 
     // Команда в exec-канале SSH (для git). Блокирующая, с таймаутом.
     bool exec(const QString &workDir, const QString &program, const QStringList &args,
@@ -89,6 +92,8 @@ private:
     LIBSSH2_SESSION *m_session = nullptr;
     LIBSSH2_SFTP *m_sftp = nullptr;
     LIBSSH2_CHANNEL *m_shell = nullptr;
+    bool m_lost = false; // соединение оборвалось (ошибка сокета/таймаут) — нужен реконнект
+    void noteLostConnection();
     QString m_convertedKeyTempPath; // временный OpenSSH-ключ, полученный из .ppk (если был)
 };
 

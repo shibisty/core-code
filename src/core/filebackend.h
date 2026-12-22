@@ -3,7 +3,9 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <atomic>
 #include <functional>
+#include <memory>
 #include "connectionprofile.h"
 
 // Единая запись о файле/папке — одинаковая для всех типов подключения.
@@ -34,12 +36,28 @@ public:
 
     virtual ~FileBackend() = default;
 
+    // --- Подключение в фоновом потоке (ConnectTask) ---
+    // Этапы ("Connecting to host…", "Authenticating…") — для строки состояния;
+    // колбэк вызывается из потока подключения.
+    using StageCallback = std::function<void(const QString &stage)>;
+    void setStageCallback(StageCallback cb) { m_stage = std::move(cb); }
+    // Флаг отмены: бэкенд проверяет его между этапами и в ожидании сокета
+    void setCancelFlag(std::shared_ptr<std::atomic_bool> flag) { m_cancelFlag = std::move(flag); }
+    // Подключение шло в другом потоке: перевести свои Qt-объекты (сокеты) в поток окна.
+    // Вызывается из потока, где бэкенд создан.
+    virtual void moveToThreadHook(class QThread *) {}
+
     // Подключается, используя поля профиля так, как это нужно конкретному
     // типу бэкенда (SSH использует host/port/user/password/keyPath, Local —
     // только remoteDir как путь на диске, и т.д.)
     virtual bool connectUsingProfile(const ConnectionProfile &profile) = 0;
 
     virtual bool isConnected() const = 0;
+
+    // Поддержание соединения (вызывается раз в ~30 с, пока окно простаивает):
+    // не даёт роутерам/файрволам закрыть «тихое» соединение и замечает обрыв.
+    // false — соединение потеряно (после этого isConnected() тоже false).
+    virtual bool keepAlive() { return isConnected(); }
     virtual void disconnectBackend() = 0;
 
     virtual bool listDir(const QString &path, QVector<FileEntry> &out) = 0;
@@ -55,6 +73,13 @@ public:
     virtual bool removeFile(const QString &path) = 0;
     virtual bool createDir(const QString &path) = 0;
     virtual bool removeDirRecursive(const QString &path) = 0;
+    // Переименовать или переместить файл/папку в пределах подключения
+    virtual bool rename(const QString &from, const QString &to)
+    {
+        Q_UNUSED(from); Q_UNUSED(to);
+        m_lastError = QStringLiteral("Renaming is not supported by this connection type");
+        return false;
+    }
 
     // Для локального бэкенда "путь на сервере" — это и есть реальный путь на
     // диске: тогда download/upload можно пропустить и редактировать файл
@@ -65,4 +90,15 @@ public:
 
 protected:
     QString m_lastError;
+
+    void reportStage(const QString &stage) const
+    {
+        if (m_stage)
+            m_stage(stage);
+    }
+    bool connectCancelled() const { return m_cancelFlag && m_cancelFlag->load(); }
+
+private:
+    StageCallback m_stage;
+    std::shared_ptr<std::atomic_bool> m_cancelFlag;
 };

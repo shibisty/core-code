@@ -32,6 +32,13 @@ const BackendTypeInfo *BackendRegistry::find(const QString &id) const
 
 FileBackend *BackendRegistry::createAndConnect(const ConnectionProfile &profile, QString *errorOut) const
 {
+    return createAndConnect(profile, errorOut, {}, {});
+}
+
+FileBackend *BackendRegistry::createAndConnect(const ConnectionProfile &profile, QString *errorOut,
+                                               FileBackend::StageCallback stage,
+                                               std::shared_ptr<std::atomic_bool> cancel) const
+{
     const BackendTypeInfo *info = find(profile.type);
     if (!info) {
         if (errorOut)
@@ -40,7 +47,12 @@ FileBackend *BackendRegistry::createAndConnect(const ConnectionProfile &profile,
     }
 
     FileBackend *backend = info->create();
-    if (!backend->connectUsingProfile(profile)) {
+    backend->setStageCallback(stage);
+    backend->setCancelFlag(cancel);
+    const bool ok = backend->connectUsingProfile(profile);
+    backend->setStageCallback({}); // после подключения этапы больше не нужны
+    backend->setCancelFlag({});
+    if (!ok) {
         if (errorOut)
             *errorOut = backend->lastError();
         delete backend;

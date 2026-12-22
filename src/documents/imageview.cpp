@@ -38,7 +38,8 @@ bool ImageView::loadFromBackend(FileBackend *backend, const QString &path, qint6
         localPath = tempDir->filePath(QFileInfo(path).fileName());
 
         if (!backend->downloadFile(path, localPath)) {
-            QMessageBox::warning(this, tr("Error"), backend->lastError());
+            if (backend->isConnected()) // обрыв связи — молча: окно переподключится и повторит
+                QMessageBox::warning(this, tr("Error"), backend->lastError());
             return false;
         }
     }

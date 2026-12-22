@@ -35,6 +35,7 @@ public:
     bool removeFile(const QString &path) override;
     bool createDir(const QString &path) override;
     bool removeDirRecursive(const QString &path) override;
+    bool rename(const QString &from, const QString &to) override;
 
 private:
     bool m_connected = false;

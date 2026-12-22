@@ -132,3 +132,8 @@ void TerminalView::connectionReset()
     m_session->close();
     note(tr("[Connection changed — session closed]"));
 }
+
+void TerminalView::applyZoom(double factor)
+{
+    m_term->setZoom(factor);
+}

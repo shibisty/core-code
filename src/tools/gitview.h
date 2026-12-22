@@ -27,6 +27,7 @@ public:
     QString toolId() const override { return QStringLiteral("git"); }
     QString toolTitle() const override;
     void connectionReset() override;
+    void applyZoom(double factor) override;
 
     void refresh();
 

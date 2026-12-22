@@ -144,3 +144,16 @@ bool LocalBackend::exec(const QString &workDir, const QString &program, const QS
     }
     return true;
 }
+
+bool LocalBackend::rename(const QString &from, const QString &to)
+{
+    if (QFileInfo::exists(to)) {
+        m_lastError = QStringLiteral("%1 already exists").arg(to);
+        return false;
+    }
+    if (!QDir().rename(from, to)) {
+        m_lastError = QStringLiteral("Failed to rename %1 to %2").arg(from, to);
+        return false;
+    }
+    return true;
+}

@@ -7,6 +7,7 @@
 
 class QsciScintilla;
 class QsciLexer;
+class FindBar;
 
 // Реализация DocumentView для обычных текстовых файлов — вся логика,
 // которая раньше жила прямо в MainWindow: чтение/запись большими файлами
@@ -33,12 +34,33 @@ public:
 
     QString selectedText() const;   // для чата с ИИ
     void goToLine(int line);        // 1-based
+    int currentLine() const;        // 1-based
+    int lineCount() const;
+
+    // ---- поиск
+    void showFind(bool replace);    // Ctrl+F / Ctrl+H: открыть панель поиска
+    void findNext(bool backwards);  // F3 / Shift+F3
+
+    // ---- кодировка
+    QString encoding() const { return m_encoding; }
+    // Перечитать файл в другой кодировке (из своей копии, без сервера). false — отказ пользователя
+    bool reopenWithEncoding(const QString &id);
+    // Сохранять дальше в другой кодировке (текст не меняется, файл — да)
+    void convertToEncoding(const QString &id);
+    void showEncodingMenu(const QPoint &globalPos);
+
+    // ---- шрифт и масштаб (общие для всех вкладок)
+    static QFont editorFont();
+    static void setEditorFont(const QFont &f);
+    static int zoom();
+    static void setZoom(int level);
+    void applyEditorSettings();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    void loadTextIntoEditor(const QString &localPath);
+    void loadTextIntoEditor(const QString &localPath, const QString &forcedEncoding = QString());
     bool saveEditorToFile(const QString &localPath);
     void applyLexerForFile(const QString &fileName);
     void styleLexer(QsciLexer *lexer);
@@ -49,4 +71,6 @@ private:
     bool m_dirty = false;
     bool m_directAccess = false; // true для Local-бэкенда: путь на "сервере" и есть реальный путь на диске
     Theme m_theme;
+    QString m_encoding = QStringLiteral("utf-8");
+    FindBar *m_findBar = nullptr;
 };

@@ -72,12 +72,21 @@ add_executable(SshEditor
     src/core/backendworker.cpp
     src/core/secretstore.h
     src/core/secretstore.cpp
+    src/core/textcodec.h
+    src/core/uizoom.h
+    src/core/connecttask.h
+    src/core/connecttask.cpp
+    src/core/uizoom.cpp
+    src/core/textcodec.cpp
+    src/core/textcodectables.h
 
     src/tools/toolview.h
     src/tools/toolregistry.h
     src/tools/toolregistry.cpp
     src/tools/commandview.h
     src/tools/commandview.cpp
+    src/tools/findinfilesview.h
+    src/tools/findinfilesview.cpp
     src/tools/gitclient.h
     src/tools/gitclient.cpp
     src/tools/gitview.h
@@ -126,6 +135,8 @@ add_executable(SshEditor
     src/documents/viewerregistry.cpp
     src/documents/texteditorview.h
     src/documents/texteditorview.cpp
+    src/documents/findbar.h
+    src/documents/findbar.cpp
     src/documents/imageview.h
     src/documents/imageview.cpp
     src/documents/hexview.h
@@ -133,6 +144,10 @@ add_executable(SshEditor
 
     src/widgets/filetreepanel.h
     src/widgets/filetreepanel.cpp
+    src/widgets/accessibilitydialog.h
+    src/widgets/connectionindicator.h
+    src/widgets/connectionindicator.cpp
+    src/widgets/accessibilitydialog.cpp
 
     src/widgets/pane.h
     src/widgets/pane.cpp

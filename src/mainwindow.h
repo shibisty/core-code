@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QMainWindow>
+#include <functional>
 #include "filebackend.h"
 #include "connectionprofile.h"
 #include "theme.h"
@@ -16,6 +17,9 @@ class QTabWidget;
 class QSplitter;
 class QStackedWidget;
 class QAction;
+class QMenu;
+class QComboBox;
+class QTimer;
 class Pane;
 class Workspace;
 class WorkspaceDock;
@@ -38,6 +42,12 @@ public:
     // (например, FileZilla "Edit" передаёт путь к скачанному временному
     // файлу через аргумент командной строки).
     void openStandaloneLocalFile(const QString &path);
+    void restoreSession(); // прошлая сессия: подключение, области, панели и вкладки
+    void showFirstRunSetupIfNeeded(); // окно доступности при первом запуске
+
+signals:
+    void reconnectFinished(bool ok); // фоновое переподключение закончилось (успех или сдались)
+    void connectStage(const QString &text); // этап идущего подключения (для окон ожидания)
 
 private slots:
     void onConnect();
@@ -56,7 +66,7 @@ private slots:
 
     void onTabChanged(int index);
 
-    void onToggleTheme();
+    void onThemeSelected(int index);
 
     void onImportFileZilla();
     void onImportPutty();
@@ -69,13 +79,23 @@ private slots:
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     void buildUi();
     void buildActions();
     void buildLanguageMenu(QMenuBar *menuBar);
-    void applyTheme(bool dark);
-    void updateThemeButtonAppearance();
+    void applyTheme(const QString &themeId);
+    void updateThemeSelector();                // список тем в верхней панели (тексты зависят от языка)
+    void setLanguage(const QString &code);
+
+    // --- Доступность и масштаб областей ---
+    void applyAppearanceSettings();            // всё из настроек: тема, шрифт интерфейса, редактор, масштабы
+    void applyAreaZoom(int area);              // UiZoom::Area
+    void zoomArea(int area, int delta);        // delta 0 — сбросить
+    int areaOf(const QWidget *w) const;        // -1 — не наша область
+    int focusedArea() const;
+    void showAccessibilityDialog(bool firstRun);
     void retranslateUi();
     void updateWindowTitle();
     bool installTranslatorForLanguage(const QString &code);
@@ -87,6 +107,21 @@ private:
     // Возвращает true, если после вызова можно продолжать работать с
     // m_backend (либо оно и так было живо, либо реконнект удался).
     bool ensureConnected();
+
+    // --- Автоматическое переподключение (как в FileZilla) ---
+    // Обрыв замечается по ошибке операции или keepalive-таймеру; переподключение идёт
+    // в фоне по тому же профилю, несколько попыток с паузами. Пользователь видит
+    // строку в статус-баре, а предупреждение — только если сервер так и не ответил.
+    void startReconnect();                      // в фоне, без окон
+    void reconnectAttempt();
+    void onReconnectResult(int generation, FileBackend *backend, const QString &error);
+    void cancelReconnect();
+    void updateConnIndicator(const QString &detail = QString()); // по текущему состоянию подключения
+    void showConnectionMenu(const QPoint &globalPos);
+    QString connectionAddress() const;  // user@host:port или путь — подсказка индикатора
+    void onKeepAlive();
+    // Выполнить операцию; если она упала из-за обрыва — переподключиться и повторить один раз
+    bool withReconnect(const std::function<bool()> &op);
 
     // Открывает файл в подходящем вьювере (через ViewerRegistry) либо
     // переключается на уже открытую вкладку с этим файлом.
@@ -119,6 +154,10 @@ private:
     // отменил (тогда ничего не закрыто и вызывающий код должен прервать
     // операцию, например не переключать подключение).
     bool closeAllTabs();
+    bool saveAll();                            // false — какой-то файл не сохранился
+    void saveSession();
+    void activateBackend(FileBackend *backend, const ConnectionProfile &profile,
+                         const QString &root, const QString &displayName);
 
     // --- Инструменты (git, терминал, команды...) ---
     BackendWorker *toolConnection() override;
@@ -141,12 +180,31 @@ private:
     void aiOpenFile(const QString &path, int line) override;
     void aiFileChanged(const QString &path) override;
     void openPathFromChat(const QString &localPath);
+    void openFileAt(const QString &path, int line) override { aiOpenFile(path, line); }
+
+    // --- Поиск, кодировка, шрифт ---
+    class TextEditorView *currentTextView() const;
+    void findInFiles();
+    void goToLine();
+    void fillEncodingMenu(QMenu *menu);
+    void zoomEditors(int delta);           // 0 — сбросить
+    void chooseEditorFont();
+    void applyEditorSettingsToAll();
+
+    // --- Операции с файлами в дереве ---
+    void renameSelected();
+    void moveItem(const QString &from, const QString &targetDir);
+    void uploadLocal(const QStringList &localPaths, const QString &targetDir);
+    void uploadDialog(bool folder, const QString &targetDir);
+    void downloadRemote(const QString &remotePath, bool isDir);
+    void pathsRenamed(const QString &from, const QString &to); // поправить открытые вкладки
 
     FileBackend *m_backend = nullptr;
     ConnectionProfile m_currentProfile; // для реконнекта после разрыва соединения
     QString m_remoteRoot;
     QString m_connectionDisplayName;
     bool m_darkTheme = false;
+    QString m_themeId = QStringLiteral("system");
     Theme m_currentTheme;
     QTranslator *m_translator = nullptr;
 
@@ -158,6 +216,8 @@ private:
     QList<Workspace *> m_workspaces;
     Workspace *m_ws = nullptr;                 // текущая область
     int m_workspaceCounter = 0;
+    bool m_sessionSaved = false;
+    int m_wheelAccum = 0;
     QAction *m_actChat = nullptr;
     QSplitter *m_centerSplit = nullptr;        // рабочие области / нижняя панель
     BottomPanel *m_bottom = nullptr;
@@ -176,7 +236,16 @@ private:
     QAction *m_actNewFolder;
     QAction *m_actDelete;
     QAction *m_actRefresh;
-    QToolButton *m_themeButton;
+    QComboBox *m_themeCombo = nullptr;          // выбор темы в правом углу строки меню
+    QToolButton *m_a11yButton = nullptr;        // «Aa» — доступность и оформление
 
     QToolBar *m_toolbar = nullptr;
+
+    QTimer *m_keepAliveTimer = nullptr;
+    class ConnectionIndicator *m_connIndicator = nullptr; // точка состояния подключения слева внизу
+    class ConnectTask *m_reconnectTask = nullptr;
+    bool m_reconnecting = false;
+    int m_reconnectTry = 0;
+    int m_reconnectGen = 0;            // отменённые/устаревшие попытки игнорируются
+    QString m_reconnectError;
 };

@@ -467,3 +467,11 @@ void GitView::updateNavButtons()
     m_back->setEnabled(canBack);
     m_fwd->setEnabled(canFwd);
 }
+
+void GitView::applyZoom(double factor)
+{
+    // Текст списков наследует шрифт области; у diff шрифт свой — моноширинный
+    QFont f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    f.setPointSizeF(qMax(5.0, f.pointSizeF() * factor));
+    m_diff->setFont(f);
+}

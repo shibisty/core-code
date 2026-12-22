@@ -84,3 +84,19 @@ void BackendWorker::runCommand(const QString &workDir, const QString &program, c
         return o;
     }, context, [done = std::move(done)](const CommandOutcome &o) { done(o); });
 }
+
+void BackendWorker::ensureBackend()
+{
+    if (m_backend && m_backend->isConnected())
+        return;
+    if (m_backend) {
+        delete m_backend;
+        m_backend = nullptr;
+    }
+    QString err;
+    m_backend = BackendRegistry::instance().createAndConnect(m_profile, &err);
+    m_ready = m_backend != nullptr;
+    m_canExec = m_backend && executorOf(m_backend) != nullptr;
+    QMutexLocker l(&m_errMutex);
+    m_error = m_backend ? QString() : err;
+}

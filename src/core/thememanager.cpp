@@ -3,6 +3,12 @@
 #include <QSettings>
 #include <QApplication>
 #include <QFile>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QPalette>
+#include <QStyleHints>
 
 static QColor readColor(QSettings &s, const QString &key, const QColor &fallback)
 {
@@ -71,17 +77,156 @@ Theme ThemeManager::builtinLight()
     return t;
 }
 
-Theme ThemeManager::load(bool dark)
+Theme ThemeManager::builtinHighContrastDark()
 {
-    Theme fallback = dark ? builtinDark() : builtinLight();
+    // Чёрный фон, белый текст, жёлтое выделение — контраст выше 7:1 (WCAG AAA)
+    Theme t;
+    t.isDark = true;
+    t.windowBackground = QColor("#000000");
+    t.windowForeground = QColor("#ffffff");
+    t.panelBackground = QColor("#000000");
+    t.border = QColor("#ffffff");
+    t.treeBackground = QColor("#000000");
+    t.treeForeground = QColor("#ffffff");
+    t.treeSelectionBackground = QColor("#1a4d8f");
+    t.editorBackground = QColor("#000000");
+    t.editorForeground = QColor("#ffffff");
+    t.editorSelectionBackground = QColor("#ffff00");
+    t.editorSelectionForeground = QColor("#000000");
+    t.caretLineBackground = QColor("#1c1c1c");
+    t.caretForeground = QColor("#ffff00");
+    t.marginBackground = QColor("#000000");
+    t.marginForeground = QColor("#ffffff");
+    t.syntaxKeyword = QColor("#7fd0ff");
+    t.syntaxComment = QColor("#8fe388");
+    t.syntaxString = QColor("#ffb86c");
+    t.syntaxNumber = QColor("#d7ffaf");
+    t.syntaxOperator = QColor("#ffffff");
+    t.syntaxPreprocessor = QColor("#ff9cf5");
+    t.syntaxClassName = QColor("#5ff5d7");
+    return t;
+}
 
-    QString fileName = dark ? "dark.ini" : "light.ini";
-    // Сначала — правимая копия рядом с программой, иначе — встроенная в ресурсы
-    QString path = QApplication::applicationDirPath() + "/themes/" + fileName;
+Theme ThemeManager::builtinHighContrastLight()
+{
+    Theme t;
+    t.isDark = false;
+    t.windowBackground = QColor("#ffffff");
+    t.windowForeground = QColor("#000000");
+    t.panelBackground = QColor("#ffffff");
+    t.border = QColor("#000000");
+    t.treeBackground = QColor("#ffffff");
+    t.treeForeground = QColor("#000000");
+    t.treeSelectionBackground = QColor("#b7d4ff");
+    t.editorBackground = QColor("#ffffff");
+    t.editorForeground = QColor("#000000");
+    t.editorSelectionBackground = QColor("#0037a6");
+    t.editorSelectionForeground = QColor("#ffffff");
+    t.caretLineBackground = QColor("#eef3ff");
+    t.caretForeground = QColor("#000000");
+    t.marginBackground = QColor("#ffffff");
+    t.marginForeground = QColor("#000000");
+    t.syntaxKeyword = QColor("#0000c8");
+    t.syntaxComment = QColor("#005a00");
+    t.syntaxString = QColor("#8b0000");
+    t.syntaxNumber = QColor("#004d40");
+    t.syntaxOperator = QColor("#000000");
+    t.syntaxPreprocessor = QColor("#6a0080");
+    t.syntaxClassName = QColor("#00536b");
+    return t;
+}
+
+Theme ThemeManager::builtin(const QString &id)
+{
+    if (id == QLatin1String("dark"))
+        return builtinDark();
+    if (id == QLatin1String("hc-dark"))
+        return builtinHighContrastDark();
+    if (id == QLatin1String("hc-light"))
+        return builtinHighContrastLight();
+    return builtinLight();
+}
+
+static const QStringList kBuiltinIds = {QStringLiteral("light"), QStringLiteral("dark"),
+                                        QStringLiteral("hc-dark"), QStringLiteral("hc-light")};
+
+static QString themeFilePath(const QString &id)
+{
+    const QString fileName = id + QStringLiteral(".ini");
+    QString path = QApplication::applicationDirPath() + QStringLiteral("/themes/") + fileName;
     if (!QFile::exists(path))
-        path = ":/themes/" + fileName;
-    if (!QFile::exists(path))
+        path = QStringLiteral(":/themes/") + fileName;
+    return QFile::exists(path) ? path : QString();
+}
+
+bool ThemeManager::systemPrefersDark()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    const Qt::ColorScheme cs = QGuiApplication::styleHints()->colorScheme();
+    if (cs != Qt::ColorScheme::Unknown)
+        return cs == Qt::ColorScheme::Dark;
+#endif
+    // Палитра системы — запомненная при первом вызове: потом её заменяет палитра темы
+    static const bool dark = [] {
+        const QPalette pal = QGuiApplication::palette();
+        return pal.color(QPalette::Window).lightness() < pal.color(QPalette::WindowText).lightness();
+    }();
+    return dark;
+}
+
+QString ThemeManager::resolve(const QString &id)
+{
+    if (id == QLatin1String("system") || id.isEmpty())
+        return systemPrefersDark() ? QStringLiteral("dark") : QStringLiteral("light");
+    if (!kBuiltinIds.contains(id) && themeFilePath(id).isEmpty())
+        return QStringLiteral("light");
+    return id;
+}
+
+QStringList ThemeManager::ids()
+{
+    QStringList out{QStringLiteral("system")};
+    out << kBuiltinIds;
+    const QDir dir(QApplication::applicationDirPath() + QStringLiteral("/themes"));
+    for (const QFileInfo &fi : dir.entryInfoList({QStringLiteral("*.ini")}, QDir::Files, QDir::Name))
+        if (!out.contains(fi.completeBaseName()))
+            out << fi.completeBaseName();
+    return out;
+}
+
+QString ThemeManager::displayName(const QString &id)
+{
+    if (id == QLatin1String("system"))
+        return QCoreApplication::translate("Themes", "System");
+    if (id == QLatin1String("light"))
+        return QCoreApplication::translate("Themes", "Light");
+    if (id == QLatin1String("dark"))
+        return QCoreApplication::translate("Themes", "Dark");
+    if (id == QLatin1String("hc-dark"))
+        return QCoreApplication::translate("Themes", "High Contrast Dark");
+    if (id == QLatin1String("hc-light"))
+        return QCoreApplication::translate("Themes", "High Contrast Light");
+    const QString path = themeFilePath(id);
+    if (!path.isEmpty()) {
+        QSettings s(path, QSettings::IniFormat);
+        const QString name = s.value(QStringLiteral("Theme/Name")).toString();
+        if (!name.isEmpty())
+            return name;
+    }
+    return id;
+}
+
+Theme ThemeManager::load(const QString &requested)
+{
+    const QString id = resolve(requested);
+    Theme fallback = builtin(id);
+    const QString path = themeFilePath(id);
+    if (path.isEmpty())
         return fallback;
+    if (!kBuiltinIds.contains(id)) // своя тема: недостающие ключи — из светлой или тёмной
+        fallback = QSettings(path, QSettings::IniFormat).value(QStringLiteral("Theme/IsDark")).toBool() ? builtinDark()
+                                                                                                    : builtinLight();
+    const bool dark = fallback.isDark;
 
     QSettings s(path, QSettings::IniFormat);
     s.beginGroup("Theme");

@@ -15,6 +15,7 @@ class QTcpSocket;
 class FtpBackend : public FileBackend
 {
 public:
+    void moveToThreadHook(QThread *t) override;
     ~FtpBackend() override;
 
     bool connectUsingProfile(const ConnectionProfile &profile) override
@@ -23,7 +24,8 @@ public:
     }
     bool connectToHost(const QString &host, int port, const QString &user, const QString &password);
 
-    bool isConnected() const override { return m_connected; }
+    bool isConnected() const override;
+    bool keepAlive() override; // NOOP
     void disconnectBackend() override;
 
     bool listDir(const QString &path, QVector<FileEntry> &out) override;
@@ -39,6 +41,7 @@ public:
     bool removeFile(const QString &path) override;
     bool createDir(const QString &path) override;
     bool removeDirRecursive(const QString &path) override;
+    bool rename(const QString &from, const QString &to) override;
 
 private:
     // Отправляет команду на control-соединении и читает один (возможно

@@ -21,6 +21,21 @@ jobs:
       tag: ${{ steps.v.outputs.tag }}
       version: ${{ steps.v.outputs.version }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag must be on master
+        run: |
+          # Тег, запушенный раньше master, указывает на коммит, которого в master ещё нет:
+          # такой релиз не выпускаем. Сначала git push origin master, потом тег.
+          sha="$(git rev-parse HEAD)"
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin master
+            if git merge-base --is-ancestor "$sha" origin/master; then echo "OK: ${sha:0:7} is on master"; exit 0; fi
+            echo "Commit ${sha:0:7} is not on master yet, waiting..."; sleep 20
+          done
+          echo "::error::Tag commit ${sha:0:7} is not on master. Push master first, then move the tag: git tag -f <tag> && git push -f origin <tag>"
+          exit 1
       - id: v
         run: |
           tag="${{ inputs.tag || github.ref_name }}"

@@ -39,6 +39,10 @@ public:
     // но-уже-удалённый объект при неудачном подключении (в обоих случаях
     // errorOut получает текст ошибки).
     FileBackend *createAndConnect(const ConnectionProfile &profile, QString *errorOut = nullptr) const;
+    // То же с этапами подключения и флагом отмены (для ConnectTask)
+    FileBackend *createAndConnect(const ConnectionProfile &profile, QString *errorOut,
+                                  FileBackend::StageCallback stage,
+                                  std::shared_ptr<std::atomic_bool> cancel) const;
 
 private:
     QVector<BackendTypeInfo> m_types;

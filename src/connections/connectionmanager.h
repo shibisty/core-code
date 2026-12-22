@@ -5,6 +5,12 @@
 #include "filebackend.h"
 
 class QListWidget;
+class QLabel;
+class QProgressBar;
+class QPushButton;
+class QDialogButtonBox;
+class QTimer;
+class ConnectTask;
 
 // Диалог со списком сохранённых профилей подключения: создание/редактирование/
 // удаление профилей и собственно подключение по выбранному. После успешного
@@ -29,6 +35,15 @@ public:
     QString displayName() const { return m_resultDisplayName; }
     ConnectionProfile resultProfile() const { return m_resultProfile; } // для реконнекта после разрыва соединения
 
+signals:
+    // Для индикатора в окне: подключение идёт (этапы), закончилось
+    void connectStarted(const ConnectionProfile &profile);
+    void connectStage(const QString &text);
+    void connectEnded(bool ok);
+
+protected:
+    void reject() override; // во время подключения — отменить его, а не закрыть окно
+
 private slots:
     void onNew();
     void onEdit();
@@ -37,6 +52,19 @@ private slots:
 
 private:
     void refreshList();
+    void setBusy(bool busy);
+    void onConnectFinished(FileBackend *backend, const QString &error);
+    void updateProgressText();
+
+    ConnectTask *m_task = nullptr;
+    QWidget *m_progressRow;
+    QProgressBar *m_progressBar;
+    QLabel *m_progressLabel;
+    QLabel *m_errorLabel;
+    QPushButton *m_connectBtn;
+    QList<QWidget *> m_lockWhileBusy;
+    QDialogButtonBox *m_closeBox;
+    QTimer *m_tick;
 
     QListWidget *m_list;
     QVector<ConnectionProfile> m_profiles;

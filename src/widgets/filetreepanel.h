@@ -27,7 +27,10 @@ public:
 
     void setBackend(FileBackend *backend, const QString &rootPath);
     void clear();
-    void refresh();
+    void refresh();                                  // перечитать, сохранив раскрытые папки
+
+    QStringList expandedPaths() const;
+    void expandPaths(const QStringList &paths);      // раскрыть (и подгрузить) папки по путям
 
     QString selectedPath(bool *isDir = nullptr) const;
     void setEnabled(bool enabled); // скрывает/показывает содержимое, не путать с QWidget::setEnabled
@@ -36,6 +39,17 @@ signals:
     void fileActivated(const QString &path, qint64 sizeHint); // двойной клик по файлу
     void contextMenuRequestedFor(const QString &path, bool isDir, const QPoint &globalPos);
     void backendDisconnected(); // populateDir() обнаружил, что m_backend больше не подключён
+    void renameRequested();                                          // F2
+    void deleteRequested();                                          // Delete
+    void filesDropped(const QStringList &localPaths, const QString &targetDir); // перетащили из системы — загрузить
+    void moveRequested(const QString &from, const QString &targetDir);          // перетащили внутри дерева
+
+protected:
+    bool eventFilter(QObject *o, QEvent *e) override;
+
+private:
+    QStandardItem *findItem(const QString &path) const;
+    QString dirAt(const QPoint &viewportPos) const;
 
 private slots:
     void onExpanded(const QModelIndex &index);
